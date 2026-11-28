@@ -73,7 +73,7 @@ module.exports = {
 		const endTs = new Date(periodRange.endStr + 'T23:59:59.999').getTime();
 
 		const dailyRes = await selectAll(util, 'hrm-attendance-daily', {
-			attendance_date: db.command.gte(startTs).and(db.command.lte(endTs))
+			attendance_date: _.gte(startTs).and(_.lte(endTs))
 		}, {
 			pageSize: 1000
 		});
@@ -92,7 +92,7 @@ module.exports = {
 		const empInfoMap = await loadEmployeeInfoMap(util, allEmployees);
 		const salaryMap = await loadSalaryMap(util, allEmployees, empInfoMap);
 
-		// ========== 6. 预加载已有月汇总（判断已签单） ==========
+		// ========== 6. 预加载已有月汇总（判断已封存单） ==========
 		const existMonthlyMap = await loadExistMonthlyMap(util, allEmployees, attendance_ym);
 
 		// ========== 7. 预加载豁免规则 ==========
@@ -136,7 +136,7 @@ module.exports = {
 				});
 
 				if (existRec && existRec.sign_status === 1) {
-					// 已签单：不覆盖签单相关字段
+					// 已封存单：不覆盖封存单相关字段
 					stats.skippedSigned++;
 					delete record.contract_days;
 					delete record.diff_days;

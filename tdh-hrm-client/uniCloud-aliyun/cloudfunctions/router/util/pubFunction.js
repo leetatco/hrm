@@ -158,5 +158,48 @@ pubFun.getRoleCompanys = async (userInfo, vk, _) => {
 	return userCompanyIds;
 }
 
+//获取字体
+pubFun.getFont = async (fontName) => {
+	const fontUrl = `https://tdhstorage.cntdh.net/public/common/fonts/${fontName}`; // 把字体传到云存储，填上链接	
+	console.log("正在从网络加载字体:", fontUrl);
+	const fontRes = await vk.request({
+		url: fontUrl,
+		method: 'GET',
+		dataType: 'default',
+		responseType: 'arraybuffer'
+	});
+	// 转换成 Buffer
+	const fontBytes = Buffer.isBuffer(fontRes) ? fontRes : Buffer.from(fontRes);
+	return fontBytes;
+	console.log("网络字体加载成功！");
+}
+
+// 查全量数据（因为微信云开发单次最多查 1000 条，超出要分页）
+pubFun.selectAll = async (util, dbName, whereJson, options = {}) => {
+	const {
+		vk
+	} = util;
+	const pageSize = options.pageSize || 1000;
+	const allRows = [];
+	let pageIndex = 1;
+	while (true) {
+		const res = await vk.baseDao.select({
+			dbName,
+			whereJson,
+			sortArr: options.sortArr || [],
+			fieldJson: options.fieldJson || {},
+			pageIndex,
+			pageSize
+		});
+		const rows = res.rows || [];
+		allRows.push(...rows);
+		if (rows.length < pageSize) break;
+		pageIndex++;
+		if (pageIndex > 1000) break; // 防止死循环
+	}
+	return {
+		rows: allRows
+	};
+}
 
 module.exports = pubFun;

@@ -84,6 +84,9 @@
 				},
 				{
 					"path": "salary/cost/listclothes"
+				},	
+				{
+					"path": "salary/cost/listclotheset"
 				},				
 				{
 					"path": "salary/cost/listloan"

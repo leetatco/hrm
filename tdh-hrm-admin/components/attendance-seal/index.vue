@@ -1,6 +1,6 @@
 <template>
-	<vk-data-dialog v-model="value.show" :title="dialogTitle" width="500px" top="10vh"
-		:close-on-click-modal="false" @open="onOpen" @closed="onClose">
+	<vk-data-dialog v-model="value.show" :title="dialogTitle" width="500px" top="10vh" :close-on-click-modal="false"
+		@open="onOpen" @closed="onClose">
 		<el-form ref="formRef" :model="form" :rules="rules" label-width="100px" style="padding: 10px 20px;">
 			<el-form-item :label="dateLabel" prop="seal_date">
 				<el-date-picker v-model="form.seal_date" type="date" value-format="yyyy-MM-dd"
@@ -113,23 +113,14 @@
 					});
 				} else {
 					confirm = await new Promise(resolve => {
-						vk.prompt(
-							`解封会允许重算覆盖历史数据，请谨慎操作。请输入"解封"确认：`,
-							'解封确认',
-							'确定',
-							'取消',
-							(res) => {
-								if (res.confirm && res.content === '解封') {
-									resolve(true);
-								} else if (res.confirm) {
-									vk.toast('输入不正确');
-									resolve(false);
-								} else {
-									resolve(false);
-								}
+						vk.confirm('解封会允许重算覆盖历史数据，请谨慎操作。', '提示', '确定', '取消', (res) => {
+							if (res.confirm) {
+								resolve(true);
+							} else {
+								resolve(false);
 							}
-						);
-					});
+						})
+					})
 				}
 				if (!confirm) return;
 

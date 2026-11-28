@@ -10,9 +10,16 @@
 		<!-- 自定义按钮区域开始 -->
 		<view>
 			<el-row>
-				<el-button type="success" size="small" icon="el-icon-circle-plus-outline"
+				<!-- <el-button type="success" size="small" icon="el-icon-circle-plus-outline"
 					v-if="$hasRole('admin') || $hasPermission('hrm-attendance-config-add')"
-					@click="addBtn">添加</el-button>
+					@click="addBtn">添加</el-button> -->
+				<el-button type="primary" size="small" icon="el-icon-circle-plus-outline"
+					v-if="$hasRole('admin') || $hasPermission('hrm-attendance-config-add')"
+					@click="importCostBtn">导入工衣申请单费用</el-button>
+				<el-button type="primary" size="small" icon="el-icon-edit-outline"
+					v-if="$hasRole('admin') || $hasPermission('hrm-attendance-config-add')" @click="exportExcelAll">
+					导出全部
+				</el-button>
 				<!-- 批量操作 -->
 			</el-row>
 		</view>
@@ -107,11 +114,11 @@
 							"key": "employees.employee_name",
 							"title": "员工姓名",
 							"type": "text",
-							"width": colWidth - 100
+							"width": colWidth - 70
 						},
 						{
 							"key": "clothes_cost",
-							"title": "工衣费用",
+							"title": "工衣费用(元)",
 							"type": "number",
 							"width": colWidth - 100
 						},
@@ -119,7 +126,7 @@
 							"key": "comment",
 							"title": "备注",
 							"type": "text",
-							"width": colWidth
+							"width": colWidth + 100
 						},
 						{
 							"key": "update_date",
@@ -367,7 +374,7 @@
 			};
 		},
 		// 监听 - 页面每次【加载时】执行(如：前进)
-		onLoad(options = {}) {			
+		onLoad(options = {}) {
 			this.options = options;
 			this.init(options);
 		},
@@ -417,6 +424,51 @@
 			selectionChange(list) {
 				this.table1.multipleSelection = list;
 			},
+			// 一键抓取并导入工衣费用
+			importCostBtn() {
+				// 1. 校验顶部搜索栏的考勤日期是否已填				
+				const targetYm = this.queryForm1.formData.attendance_ym;
+				if (vk.pubfn.isNull(targetYm)) {
+					return vk.alert(`考勤日期不能为空，请先在顶部选择考勤日期！`);
+				}
+
+				vk.confirm(`确定要根据【${targetYm}】抓取审核单并计算工衣费用吗？\n（存在的数据将被覆盖更新）`, async (res) => {
+					if (!res.confirm) return;					
+						// 调用 vk 框架后端云函数
+						const costRes = await vk.callFunction({
+							url: 'admin/hrm/salary/sys/clothes/importCost',
+							title: '处理中...',
+							data: {
+								attendance_ym: targetYm
+							}
+						});
+						if (costRes.code === 0) {
+							vk.alert(
+								`处理成功！\n共汇总 ${costRes.total} 位员工，新增 ${costRes.addCount} 条，更新 ${costRes.updateCount} 条。`,
+								"提示", "确定", () => {
+									this.refresh();
+								})
+						} 					
+				});
+
+			},
+			exportExcelAll() {
+				const targetYm = this.queryForm1.formData.attendance_ym;
+				if (vk.pubfn.isNull(targetYm)) {
+					return vk.alert(`考勤日期不能为空，请先在顶部选择考勤日期！`);
+				}
+				this.$refs.table1.exportExcel({
+					fileName: `${targetYm}工衣费用列表`,
+					title: "正在导出...",
+					columns: this.table1.columns.filter(
+						(c) => !["update_date", "users.nickname"]
+						.includes(c.key)
+					),
+					pageIndex: 1,
+					pageSize: -1
+				});
+			},
+
 			// 显示添加页面
 			addBtn() {
 				this.resetForm();

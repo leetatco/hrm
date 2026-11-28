@@ -209,6 +209,13 @@
 							width: colWidth - 150
 						},
 						{
+							key: "insurance_id",
+							title: "保险",
+							type: "text",
+							width: colWidth - 120,
+							formatter: (val) => val == '06' ? '不购买' : '购买'
+						},						
+						{
 							key: "stay",
 							title: "住宿",
 							type: "text",
@@ -621,6 +628,23 @@
 									list: "rows",
 									value: "educational_id",
 									label: "educational_name"
+								},
+								showAll: true,
+								actionData: {
+									pageSize: 1000
+								}
+							},
+							{
+								key: "insurance_id",
+								title: "保险",
+								type: "remote-select",
+								placeholder: "请选择保险",
+								width: colWidth,
+								action: "admin/hrm/insurance/sys/getList",
+								props: {
+									list: "rows",
+									value: "insurance_id",
+									label: "insurance_name"
 								},
 								showAll: true,
 								actionData: {
@@ -1150,6 +1174,13 @@
 						width: colWidth
 					},
 					{
+						key: "avatar",
+						title: "头像",
+						type: "avatar",
+						disabled: true,
+						width: colWidth
+					},
+					{
 						key: "comment",
 						title: "家庭成员",
 						type: "textarea",
@@ -1159,9 +1190,11 @@
 							maxRows: 5
 						}
 					},
+
+					// ===== 新增：身份证正反面 + 介绍人/面试人/定薪人/试用期/期望薪资 =====
 					{
-						key: "avatar",
-						title: "头像",
+						key: "id_card_front",
+						title: "身份证正面",
 						type: "avatar",
 						disabled: true,
 						width: colWidth
@@ -1171,14 +1204,6 @@
 						title: "期望薪资",
 						type: "number",
 						precision: 0,
-						width: colWidth
-					},
-					// ===== 新增：身份证正反面 + 介绍人/面试人/定薪人/试用期/期望薪资 =====
-					{
-						key: "id_card_front",
-						title: "身份证正面",
-						type: "avatar",
-						disabled: true,
 						width: colWidth
 					},
 					{
@@ -1876,7 +1901,7 @@
 					position_id: "",
 					manager_id: "",
 					hire_date: new Date().toISOString().slice(0, 10),
-					insurance_id: "",
+					insurance_id: row.insurance_id || "",
 					contract_id: "",
 					contract_date: "",
 					contract_desc: "",

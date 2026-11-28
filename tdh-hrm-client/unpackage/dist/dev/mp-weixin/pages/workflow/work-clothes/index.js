@@ -209,6 +209,13 @@ const _sfc_main = {
       };
       return map[status] || status;
     },
+    getApplyTypeText(type) {
+      const map = {
+        "receive": "领取",
+        "return": "退回"
+      };
+      return map[type] || type || "未知";
+    },
     formatDate(timestamp, formatStr) {
       if (!timestamp)
         return "-";
@@ -224,7 +231,7 @@ const _sfc_main = {
           this.useDefaultFormSchema();
         await this.loadListData();
       } catch (e) {
-        common_vendor.index.__f__("error", "at pages/workflow/work-clothes/index.vue:418", "初始化失败:", e);
+        common_vendor.index.__f__("error", "at pages/workflow/work-clothes/index.vue:425", "初始化失败:", e);
         this.useDefaultFormSchema();
       } finally {
         this.loading = false;
@@ -493,17 +500,24 @@ const _sfc_main = {
         });
         return;
       }
+      const userInfo = vk.getVuex("$user.userInfo");
       this.formDialog = {
         show: true,
         title: "新建工衣申请",
         data: {
           form_type_code: this.formTypeCode,
-          form_data: {}
+          form_data: {
+            items: [{
+              employee_id: userInfo.username,
+              employee_name: userInfo.nickname,
+              quantity: 1
+            }]
+          }
         }
       };
     },
     handleEdit(item) {
-      common_vendor.index.__f__("log", "at pages/workflow/work-clothes/index.vue:699", item);
+      common_vendor.index.__f__("log", "at pages/workflow/work-clothes/index.vue:714", item);
       const formData = {
         ...item
       };
@@ -579,7 +593,7 @@ const _sfc_main = {
           });
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/workflow/work-clothes/index.vue:780", "保存失败:", error);
+        common_vendor.index.__f__("error", "at pages/workflow/work-clothes/index.vue:795", "保存失败:", error);
         common_vendor.index.showToast({
           title: "保存失败",
           icon: "none"
@@ -630,7 +644,7 @@ const _sfc_main = {
           });
         }
       } catch (e) {
-        common_vendor.index.__f__("error", "at pages/workflow/work-clothes/index.vue:838", "提交失败:", e);
+        common_vendor.index.__f__("error", "at pages/workflow/work-clothes/index.vue:853", "提交失败:", e);
         common_vendor.index.showToast({
           title: "提交失败",
           icon: "none"
@@ -673,7 +687,7 @@ const _sfc_main = {
           });
         }
       } catch (e) {
-        common_vendor.index.__f__("error", "at pages/workflow/work-clothes/index.vue:884", "试算失败:", e);
+        common_vendor.index.__f__("error", "at pages/workflow/work-clothes/index.vue:899", "试算失败:", e);
         common_vendor.index.showToast({
           title: "试算失败",
           icon: "none"
@@ -728,7 +742,7 @@ const _sfc_main = {
           }
         }
       } catch (e) {
-        common_vendor.index.__f__("error", "at pages/workflow/work-clothes/index.vue:939", "加载审批流程失败:", e);
+        common_vendor.index.__f__("error", "at pages/workflow/work-clothes/index.vue:954", "加载审批流程失败:", e);
       }
     },
     async loadStatusHistory(item) {
@@ -763,7 +777,7 @@ const _sfc_main = {
         }
         this.statusHistory.sort((a, b) => a.operation_time - b.operation_time);
       } catch (e) {
-        common_vendor.index.__f__("error", "at pages/workflow/work-clothes/index.vue:974", "加载状态历史失败:", e);
+        common_vendor.index.__f__("error", "at pages/workflow/work-clothes/index.vue:989", "加载状态历史失败:", e);
       }
     },
     getTaskNameFromHistory(history) {
@@ -927,7 +941,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
           size: "mini",
           border: false
         }),
-        f: common_vendor.t($options.getClothesSummary((_b = item.form_data) == null ? void 0 : _b.items)),
+        f: common_vendor.t($options.getApplyTypeText((_b = item.form_data) == null ? void 0 : _b.apply_type)),
         g: common_vendor.t(((_c = item.form_data) == null ? void 0 : _c.total_quantity) || 0),
         h: common_vendor.t(item.applicant_name || "未知"),
         i: common_vendor.t($options.formatDate(item._add_time, "yyyy-MM-dd")),
@@ -971,7 +985,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     t: !$data.loading && $data.tableData.length === 0
   }, !$data.loading && $data.tableData.length === 0 ? {
-    v: common_vendor.o($options.addBtn, "ae"),
+    v: common_vendor.o($options.addBtn, "31"),
     w: common_vendor.p({
       type: "primary",
       shape: "circle",
@@ -1003,12 +1017,12 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       color: "#2979ff"
     })
   } : {
-    G: common_vendor.o($options.handleFormSave, "98"),
-    H: common_vendor.o($options.handleFormSubmit, "18"),
-    I: common_vendor.o($options.handleSimulate, "37"),
-    J: common_vendor.o($options.previewFile, "52"),
-    K: common_vendor.o($options.closeFormDialog, "9a"),
-    L: common_vendor.o($options.downloadFile, "35"),
+    G: common_vendor.o($options.handleFormSave, "47"),
+    H: common_vendor.o($options.handleFormSubmit, "a6"),
+    I: common_vendor.o($options.handleSimulate, "01"),
+    J: common_vendor.o($options.previewFile, "63"),
+    K: common_vendor.o($options.closeFormDialog, "9d"),
+    L: common_vendor.o($options.downloadFile, "16"),
     M: common_vendor.p({
       ["form-schema"]: $data.formSchema,
       ["form-type-code"]: $data.formTypeCode,
@@ -1020,7 +1034,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       simulateLoading: $data.simulateFormLoading
     })
   }, {
-    N: common_vendor.o(($event) => $data.formDialog.show = $event, "f8"),
+    N: common_vendor.o(($event) => $data.formDialog.show = $event, "44"),
     O: common_vendor.p({
       mode: $data.popupStyle.mode,
       closeable: true,
@@ -1031,7 +1045,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     P: common_vendor.p({
       ["simulate-data"]: $data.simulateDialog.data
     }),
-    Q: common_vendor.o(($event) => $data.simulateDialog.show = $event, "c5"),
+    Q: common_vendor.o(($event) => $data.simulateDialog.show = $event, "59"),
     R: common_vendor.p({
       mode: $data.popupStyle.mode,
       closeable: true,
@@ -1047,8 +1061,8 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       color: "#2979ff"
     })
   } : {
-    U: common_vendor.o($options.previewFile, "5d"),
-    V: common_vendor.o($options.downloadFile, "3a"),
+    U: common_vendor.o($options.previewFile, "ef"),
+    V: common_vendor.o($options.downloadFile, "eb"),
     W: common_vendor.p({
       ["detail-data"]: $data.detailDialog.data,
       ["form-schema"]: $data.formSchema,
@@ -1063,7 +1077,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       ["form-type-configs"]: $data.formTypeConfigs
     })
   }, {
-    X: common_vendor.o(($event) => $data.detailDialog.show = $event, "d2"),
+    X: common_vendor.o(($event) => $data.detailDialog.show = $event, "01"),
     Y: common_vendor.p({
       mode: $data.popupStyle.mode,
       closeable: true,
@@ -1071,9 +1085,9 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       height: $data.popupStyle.height,
       modelValue: $data.detailDialog.show
     }),
-    Z: common_vendor.o($options.confirmDelete, "5f"),
-    aa: common_vendor.o($options.cancelDelete, "a2"),
-    ab: common_vendor.o(($event) => $data.deleteDialog.show = $event, "00"),
+    Z: common_vendor.o($options.confirmDelete, "49"),
+    aa: common_vendor.o($options.cancelDelete, "a1"),
+    ab: common_vendor.o(($event) => $data.deleteDialog.show = $event, "d2"),
     ac: common_vendor.p({
       ["show-cancel-button"]: true,
       ["show-confirm-button"]: true,
@@ -1081,8 +1095,8 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       content: $data.deleteDialog.content,
       modelValue: $data.deleteDialog.show
     }),
-    ad: common_vendor.o($options.filePreviewClose, "0d"),
-    ae: common_vendor.o($options.downloadFile, "68"),
+    ad: common_vendor.o($options.filePreviewClose, "00"),
+    ae: common_vendor.o($options.downloadFile, "76"),
     af: common_vendor.p({
       value: $data.filePreview.show,
       ["file-data"]: $data.filePreview.data

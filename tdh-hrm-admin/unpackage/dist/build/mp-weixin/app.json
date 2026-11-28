@@ -31,6 +31,7 @@
         "salary/cost/listfree",
         "salary/cost/listrefer",
         "salary/cost/listclothes",
+        "salary/cost/listclotheset",
         "salary/cost/listloan",
         "salary/overtime/list",
         "salary/lateclock/list",

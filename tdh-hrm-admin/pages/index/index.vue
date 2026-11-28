@@ -255,8 +255,10 @@
 				});
 
 				res.rows.map((item, index) => {
-					option.xAxis.data.push(item.centers.center_name);
-					option.series.data.push(item.count);
+					if (item.centers && item.centers.center_name) {
+						option.xAxis.data.push(item.centers.center_name);
+						option.series.data.push(item.count);
+					}
 				})
 
 				chart.setOption(option);
@@ -355,10 +357,12 @@
 				})
 
 				res.rows.map((item, index) => {
-					option.series.data.push({
-						value: item.count,
-						name: item.contracts.contract_name
-					})
+					if (item.contracts && item.contracts.contract_name) {
+						option.series.data.push({
+							value: item.count,
+							name: item.contracts.contract_name
+						})
+					}
 				})
 
 				chart.setOption(option);

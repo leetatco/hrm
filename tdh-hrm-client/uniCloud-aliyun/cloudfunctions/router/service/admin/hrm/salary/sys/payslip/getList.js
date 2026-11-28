@@ -44,6 +44,14 @@ module.exports = {
 			...(otherWhereJson || {})
 		};
 
+		const lastWhereJson = _.or([{
+				...whereJson,
+			},
+			{
+				'employees._id': _.exists(false)
+			},
+		]);
+
 		let dbName = "hrm-salary-payslip";
 		let pageSize = data.pageSize !== undefined ? data.pageSize : 10;
 
@@ -84,6 +92,7 @@ module.exports = {
 						as: "users",
 						limit: 1
 					}],
+					lastWhereJson,
 					getCount: false // 循环查询不需要 count，提升性能
 				});
 
@@ -115,7 +124,6 @@ module.exports = {
 			res = await vk.baseDao.getTableData({
 				dbName,
 				data,
-				whereJson,
 				sortArr: [{
 						name: "attendance_ym",
 						type: "asc"
@@ -137,7 +145,9 @@ module.exports = {
 					foreignKey: "_id",
 					as: "users",
 					limit: 1
-				}]
+				}],
+				lastWhereJson,
+				getCount: true
 			});
 		}
 

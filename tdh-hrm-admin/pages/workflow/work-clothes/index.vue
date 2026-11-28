@@ -28,12 +28,12 @@
 		<!-- 加载状态 -->
 		<el-skeleton v-if="loading && !formSchema" :rows="10" animated />
 
-		<!-- 表格组件 -->		
+		<!-- 表格组件 -->
 		<vk-data-table v-else ref="table1" :action="table1.action" :columns="table1.columns" class="main-table"
 			:query-form-param="queryForm1" :custom-right-btns="table1.customRightBtns" :selection="false" :row-no="true"
 			:pagination="true" @update="updateBtn" @delete="deleteBtn" @current-change="currentChange"
 			@selection-change="selectionChange" />
-			
+
 		<!-- 动态表单公共组件 -->
 		<dynamic-form-dialog ref="dynamic" v-model="formDialog.show" :title="formDialog.title" :form-schema="formSchema"
 			:form-type-code="formTypeCode" :initial-data="formDialog.data" :butVisible="true"
@@ -162,7 +162,7 @@
 							title: "总件数",
 							type: "text",
 							width: 100,
-							formatter: (val) => val ? `${val}件` : '0件'
+							formatter: (val) => val ? `${val}` : '0'
 						},
 						{
 							key: "applicant_name",
@@ -176,6 +176,23 @@
 							type: "time",
 							valueFormat: "yyyy-MM-dd",
 							width: 180
+						},
+						{
+							key: "form_data.apply_type",
+							title: "申请类型",
+							type: "tag",
+							width: 100,
+							data: [{
+									value: "receive",
+									label: "领取",
+									tagType: "warning"
+								},
+								{
+									value: "return",
+									label: "退回",
+									tagType: "danger"
+								}
+							]
 						},
 						{
 							key: "status",
@@ -246,6 +263,21 @@
 								{
 									value: "approved",
 									label: "已通过"
+								}
+							]
+						},
+						{
+							key: "form_data.apply_type",
+							title: "申请类型",
+							type: "select",
+							mode: "=",
+							data: [{
+									value: "receive",
+									label: "领取"
+								},
+								{
+									value: "return",
+									label: "退回"
 								}
 							]
 						},
@@ -366,6 +398,7 @@
 					this.$message.warning('表单类型未配置');
 					return;
 				}
+				const userInfo = vk.getVuex('$user.userInfo');
 				this.formDialog = {
 					show: true,
 					title: '新建工衣申请',
@@ -373,7 +406,9 @@
 						form_type_code: this.formTypeCode,
 						form_data: {
 							items: [{
-								quantity: 1
+								employee_id: userInfo.username,
+								employee_name: userInfo.nickname,								
+								quantity: 1,
 							}]
 						}
 					}
@@ -642,14 +677,14 @@
 	};
 </script>
 
-<style lang="scss" scoped>	
+<style lang="scss" scoped>
 	.page-body {
 		padding: 20rpx;
 	}
-	
+
 	::v-deep .main-table .el-table {
-	  table-layout: fixed !important;
-	  word-break: break-all;
+		table-layout: fixed !important;
+		word-break: break-all;
 	}
 
 	.button-group {

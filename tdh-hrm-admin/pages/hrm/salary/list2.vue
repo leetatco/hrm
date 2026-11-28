@@ -902,7 +902,11 @@
 					url: 'admin/hrm/salary/sys/getSumList',
 					title: '请求中...',
 					data: {
-						attendance_ym
+						otherWhereJson: {
+							attendance_ym,
+							enable_fd1: true,
+							enable_fd2: false
+						}
 					}
 				});
 				if (res.code == 0) {
@@ -1946,7 +1950,7 @@
 				if (item.enable_fd1 === false) {
 					await this.resetPayslips({
 						attendance_ym: item.attendance_ym,
-						cards:[item.card]
+						cards: [item.card]
 					});
 				}
 				this.refresh();

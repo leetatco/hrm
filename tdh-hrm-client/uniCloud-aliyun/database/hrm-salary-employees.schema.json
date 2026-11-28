@@ -10,7 +10,7 @@
 	"properties": {
 		"_id": {
 			"description": "存储文档 ID，系统自动生成"
-		},		
+		},
 		"card": {
 			"title": "身份证号码",
 			"bsonType": "string",
@@ -34,20 +34,69 @@
 				"value": 3
 			}]
 		},
-		"salary": {
+		"total_salary": {
 			"title": "综合工资",
 			"bsonType": "int",
 			"description": "综合工资"
 		},
-		"contract_days": {
-			"title": "合同天数",
-			"bsonType": "double",
+		"rest_type": {
+			"bsonType": "text",
 			"description": "合同约定每月应出勤天数，主要用于月薪人员；日薪/时薪人员可不填",
-			"defaultValue": 0
+			"title": "休息类型",
+			"enum": [{
+				"text": "单休",
+				"value": "SINGLE_OFF"
+			}, {
+				"text": "双休",
+				"value": "DOUBLE_OFF"
+			}, {
+				"text": "大小周",
+				"value": "ALTERNATE"
+			}]
+		},
+		"base_salary": {
+			"title": "基本工资",
+			"bsonType": "int",
+			"description": "基本工资"
+		},
+		"performance_salary": {
+			"title": "绩效工资",
+			"bsonType": "int",
+			"description": "绩效工资"
+		},
+		"overtime_fee": {
+			"title": "固定加班",
+			"bsonType": "int",
+			"description": "固定加班"
+		},
+		"penalty_fund": {
+			"title": "社保补偿金",
+			"bsonType": "int",
+			"description": "社保补偿金"
+		},
+		"housing_fund": {
+			"title": "公积补偿金",
+			"bsonType": "int",
+			"description": "公积补偿金"
+		},
+		"annual_allowance": {
+			"title": "年度补偿金",
+			"bsonType": "int",
+			"description": "年度补偿金"
+		},
+		"floating_bonus": {
+			"title": "浮动奖励",
+			"bsonType": "int",
+			"description": "浮动奖励"
+		},
+		"confidentiality_fee": {
+			"title": "保密费",
+			"bsonType": "int",
+			"description": "保密费"
 		},
 		"confirm_id": {
 			"bsonType": "string",
-			"title": "确认人",			
+			"title": "确认人",
 			"description": "确认人",
 			"trim": "both"
 		},

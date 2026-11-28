@@ -143,41 +143,9 @@
 					formData: {},
 					columns: [{
 							key: "employee_id",
-							title: "员工",
-							type: "table-select",
-							placeholder: "请选择员工",
-							width: colWidth + 40,
-							action: "admin/hrm/employees/sys/getList",
-							multiple: false,
-							columns: [{
-									key: "employee_id",
-									title: "员工工号",
-									type: "text",
-									idKey: true
-								},
-								{
-									key: "employee_name",
-									title: "员工姓名",
-									type: "text",
-									nameKey: true
-								},
-							],
-							queryColumns: [{
-									key: "employee_id",
-									title: "员工工号",
-									type: "text",
-									width: 150,
-									mode: "%%"
-								},
-								{
-									key: "employee_name",
-									title: "员工姓名",
-									type: "text",
-									width: 150,
-									mode: "%%"
-								},
-							],
-							mode: "="
+							title: "工号",
+							type: "text",
+							mode: "%*"
 						},
 						{
 							key: "company_id",
@@ -523,7 +491,7 @@
 						action: 'getOriginRecords',
 						beginDate: vk.pubfn.timeFormat(new Date(clockintime[0]), 'yyyy-MM-dd'),
 						endDate: vk.pubfn.timeFormat(new Date(clockintime[1]), 'yyyy-MM-dd'),
-						personNos: ['CY048645147']
+						personNos: ['CY048646036'],
 					}
 				});
 				// 2. 组装好的记录直接传给 batchAdd

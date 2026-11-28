@@ -34,18 +34,26 @@
 				<el-form-item label="员工" prop="employee_ids">
 					<vk-data-input-table-select v-model="generateForm.employee_ids" multiple
 						action="admin/hrm/employees/sys/getList" placeholder="全部员工（留空则汇总所有）" :columns="[
-		          { key: 'employee_id', title: '员工工号', type: 'text', idKey: true },
-		          { key: 'employee_name', title: '员工姓名', type: 'text', nameKey: true }
-		        ]" :queryColumns="[
-		          { key: 'employee_id', title: '员工工号', type: 'text', width: 150, mode: '%%' },
-		          { key: 'employee_name', title: '员工姓名', type: 'text', width: 150, mode: '%%' }
-		        ]"></vk-data-input-table-select>
+              { key: 'employee_id', title: '员工工号', type: 'text', idKey: true },
+              { key: 'employee_name', title: '员工姓名', type: 'text', nameKey: true }
+            ]" :queryColumns="[
+              { key: 'employee_id', title: '员工工号', type: 'text', width: 150, mode: '%%' },
+              { key: 'employee_name', title: '员工姓名', type: 'text', width: 150, mode: '%%' }
+            ]"></vk-data-input-table-select>
 				</el-form-item>
 			</el-form>
 			<template v-slot:footer>
 				<el-button @click="generateDialog.show = false">取消</el-button>
 				<el-button type="primary" @click="doGenerate" :loading="generateLoading">开始生成</el-button>
 			</template>
+		</vk-data-dialog>
+
+		<!-- 编辑弹窗（值直接改汇总栏位） -->
+		<vk-data-dialog v-model="form1.props.show" :title="form1.props.title" width="950px" mode="form"
+			:close-on-click-modal="false">
+			<vk-data-form ref="form1" v-model="form1.data" :rules="form1.props.rules" :action="form1.props.action"
+				:form-type="form1.props.formType" :columns="form1.props.columns" label-width="130px" :inline="true"
+				:columnsNumber="2" @success="form1Success" :border="true"></vk-data-form>
 		</vk-data-dialog>
 
 		<!-- 详情弹窗 -->
@@ -164,6 +172,7 @@
 				</el-card>
 			</view>
 			<template v-slot:footer>
+				<el-button type="primary" plain size="small" @click="editFromDetail">编辑汇总</el-button>
 				<el-button @click="detailDialog.show = false">关闭</el-button>
 			</template>
 		</vk-data-dialog>
@@ -192,8 +201,11 @@
 					rightBtns: [{
 						mode: 'detail_auto',
 						title: '详细',
-						show: () => this.$hasRole('admin') || this.$hasPermission(
-							'hrm-attendance-view')
+						show: () => this.$hasRole('admin') || this.$hasPermission('hrm-attendance-view')
+					}, {
+						mode: 'update',
+						title: '编辑',
+						show: () => this.$hasRole('admin') || this.$hasPermission('hrm-attendance-add')
 					}],
 					columns: [{
 							key: "attendance_ym",
@@ -271,6 +283,13 @@
 							title: "实际出勤时长",
 							type: "text",
 							width: colWidth - 20,
+							formatter: (val) => vk.myfn.formatMinutes(val)
+						},
+						{
+							key: "overtime_minutes",
+							title: "实际加班时长",
+							type: "text",
+							width: colWidth - 40,
 							formatter: (val) => vk.myfn.formatMinutes(val)
 						},
 						{
@@ -369,6 +388,20 @@
 									tagType: "info"
 								}
 							]
+						},
+						{
+							key: "update_date",
+							title: "更新时间",
+							type: "time",
+							width: colWidth,
+							show: ["detail"]
+						},
+						{
+							key: "users.nickname",
+							title: "更新人",
+							type: "text",
+							width: colWidth,
+							show: ["detail"]
 						}
 					],
 					multipleSelection: [],
@@ -485,6 +518,137 @@
 					]
 				},
 
+				// ========== 编辑弹窗 ==========
+				form1: {
+					data: {
+						should_days: 0,
+						actual_days: 0,
+						should_minutes: 0,
+						actual_minutes: 0,
+						late_minutes: 0,
+						early_minutes: 0,
+						absent_minutes: 0,
+						overtime_compensatory_minutes: 0,
+						overtime_paid_minutes: 0,
+						leave_minutes: 0,
+						trip_minutes: 0,
+						outing_minutes: 0,
+						compensatory_minutes: 0
+					},
+					props: {
+						action: "admin/hrm/attendance/sys/monthlyAttendance/updateMonth",
+						formType: "update",
+						title: "编辑月度汇总",
+						show: false,
+						columns: [{
+								key: "should_days",
+								title: "应出勤天数",
+								type: "number",
+								width: 300,
+								min: 0,
+								unit: "天"
+							},
+							{
+								key: "actual_days",
+								title: "实出勤天数",
+								type: "number",
+								width: 300,
+								min: 0,
+								unit: "天"
+							},
+							{
+								key: "should_minutes",
+								title: "应出勤时长",
+								type: "number",
+								width: 300,
+								min: 0,
+								unit: "分钟"
+							},
+							{
+								key: "actual_minutes",
+								title: "实际出勤时长",
+								type: "number",
+								width: 300,
+								min: 0,
+								unit: "分钟"
+							},
+							{
+								key: "late_minutes",
+								title: "迟到",
+								type: "number",
+								width: 300,
+								min: 0,
+								unit: "分钟"
+							},
+							{
+								key: "early_minutes",
+								title: "早退",
+								type: "number",
+								width: 300,
+								min: 0,
+								unit: "分钟"
+							},
+							{
+								key: "absent_minutes",
+								title: "旷工",
+								type: "number",
+								width: 300,
+								min: 0,
+								unit: "分钟"
+							},
+							{
+								key: "overtime_compensatory_minutes",
+								title: "调休加班",
+								type: "number",
+								width: 300,
+								min: 0,
+								unit: "分钟"
+							},
+							{
+								key: "overtime_paid_minutes",
+								title: "计薪加班",
+								type: "number",
+								width: 300,
+								min: 0,
+								unit: "分钟"
+							},
+							{
+								key: "leave_minutes",
+								title: "请假",
+								type: "number",
+								width: 300,
+								min: 0,
+								unit: "分钟"
+							},
+							{
+								key: "trip_minutes",
+								title: "出差",
+								type: "number",
+								width: 300,
+								min: 0,
+								unit: "分钟"
+							},
+							{
+								key: "outing_minutes",
+								title: "外出",
+								type: "number",
+								width: 300,
+								min: 0,
+								unit: "分钟"
+							},
+							{
+								key: "compensatory_minutes",
+								title: "调休",
+								type: "number",
+								width: 300,
+								min: 0,
+								unit: "分钟"
+							}
+						],
+						rules: {}
+					}
+				},
+
 				// ========== 详情 ==========
 				detailDialog: {
 					show: false,
@@ -535,60 +699,51 @@
 				this.table1.multipleSelection = list;
 			},
 
+			/**
+			 * 表格「编辑」按钮 -> 打开编辑弹窗
+			 */
 			updateBtn({
 				item
 			}) {
-				this.$set(this, 'form1', {
-					data: {
-						_id: item._id,
-						attendance_ym: item.attendance_ym,
-						card: item.card,
-						sign_status: item.sign_status === 1 ? 1 : 0
-					},
-					props: {
-						action: 'admin/hrm/attendance/sys/monthlyAttendance/update',
-						formType: 'update',
-						title: '编辑签单状态',
-						show: true,
-						columns: [{
-								key: "attendance_ym",
-								title: "考勤月份",
-								type: "text",
-								disabled: true,
-								width: colWidth
-							},
-							{
-								key: "card",
-								title: "身份证号码",
-								type: "text",
-								disabled: true,
-								width: colWidth
-							},
-							{
-								key: "sign_status",
-								title: "签单状态",
-								type: "radio",
-								width: colWidth,
-								data: [{
-										value: 0,
-										label: "未签"
-									},
-									{
-										value: 1,
-										label: "已签"
-									}
-								]
-							}
-						],
-						rules: {
-							sign_status: [{
-								required: true,
-								message: '签单状态不能为空',
-								trigger: ['blur', 'change']
-							}]
-						}
-					}
+				this.openEditDialog(item);
+			},
+
+			/**
+			 * 打开编辑弹窗（表格行、详情弹窗底部按钮共用）
+			 * 只回填 / 只提交 form1.props.columns 里声明的栏位
+			 */
+			openEditDialog(item) {
+				if (!item) return;
+				const employeeName = item.employees ? item.employees.employee_name : (item.employee_name || '');
+				const data = {
+					_id: item._id
+				};
+				this.form1.props.columns.forEach(col => {
+					data[col.key] = vk.pubfn.isNull(item[col.key]) ? 0 : Number(item[col.key]) || 0;
 				});
+				this.form1.data = data;
+				this.form1.props.title = `编辑月度汇总 - ${item.attendance_ym || ''} ${employeeName}`.trim();
+				this.form1.props.show = true;
+				this.$nextTick(() => {
+					if (this.$refs.form1 && this.$refs.form1.clearValidate) this.$refs.form1.clearValidate();
+				});
+			},
+
+			/**
+			 * 从详情弹窗进入编辑
+			 */
+			editFromDetail() {
+				this.detailDialog.show = false;
+				this.openEditDialog(this.detailDialog.data);
+			},
+
+			/**
+			 * 表单提交成功（vk-data-form 的 @success 回调）
+			 */
+			form1Success(res) {
+				this.form1.props.show = false;
+				vk.toast(res && res.msg ? res.msg : '保存成功', 'success');
+				this.refresh();
 			},
 
 			deleteBtn({
@@ -776,6 +931,11 @@
 							width: 12
 						},
 						{
+							header: '实际加班时长',
+							key: 'overtime_minutes',
+							width: 12
+						},
+						{
 							header: '迟到(分)',
 							key: 'late_minutes',
 							width: 10
@@ -850,11 +1010,12 @@
 							salary_type: SALARY_TYPE_MAP[item.salary_type] || '',
 							should_days: item.should_days,
 							actual_days: item.actual_days,
-							should_minutes: item.should_minutes,
-							actual_minutes: item.actual_minutes,
+							should_minutes: vk.myfn.formatMinutes(item.should_minutes),
+							actual_minutes: vk.myfn.formatMinutes(item.actual_minutes),
 							late_minutes: item.late_minutes,
 							early_minutes: item.early_minutes,
 							absent_minutes: item.absent_minutes,
+							overtime_minutes: vk.myfn.formatMinutes(item.overtime_minutes),
 							overtime_compensatory_minutes: item.overtime_compensatory_minutes || 0,
 							overtime_paid_minutes: item.overtime_paid_minutes || 0,
 							leave_minutes: item.leave_minutes,

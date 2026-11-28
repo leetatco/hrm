@@ -642,29 +642,29 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   }, $data.contractData ? {} : {}, {
     m: $data.refreshing,
     n: common_vendor.o((...args) => $options.onRefresh && $options.onRefresh(...args), "a3"),
-    o: $data.contractData && $data.contractData.status !== 1
-  }, $data.contractData && $data.contractData.status !== 1 ? {
-    p: common_vendor.o((...args) => $options.openSignBoard && $options.openSignBoard(...args), "fc")
+    o: $data.contractData && $data.contractData.status !== 1 && $data.contractData.contract_sign_file
+  }, $data.contractData && $data.contractData.status !== 1 && $data.contractData.contract_sign_file ? {
+    p: common_vendor.o((...args) => $options.openSignBoard && $options.openSignBoard(...args), "17")
   } : $data.contractData && $data.contractData.status === 1 ? {} : {}, {
     q: $data.contractData && $data.contractData.status === 1
   }) : common_vendor.e({
-    r: common_vendor.o(($event) => $options.selectColorEvent("black", "#1A1A1A"), "63"),
+    r: common_vendor.o(($event) => $options.selectColorEvent("black", "#1A1A1A"), "db"),
     s: $data.selectColor === "black" ? "/static/other/color_black_selected.png" : "/static/other/color_black.png",
     t: $data.selectColor === "red" ? "/static/other/color_red_selected.png" : "/static/other/color_red.png",
-    v: common_vendor.o((...args) => $options.clear && $options.clear(...args), "30"),
+    v: common_vendor.o((...args) => $options.clear && $options.clear(...args), "5d"),
     w: $data.lastSignatureUrl,
-    x: common_vendor.o((...args) => $options.previewCanvasImg && $options.previewCanvasImg(...args), "93"),
+    x: common_vendor.o((...args) => $options.previewCanvasImg && $options.previewCanvasImg(...args), "16"),
     y: $data.lastSignatureUrl,
-    z: common_vendor.o((...args) => $options.undo && $options.undo(...args), "38"),
+    z: common_vendor.o((...args) => $options.undo && $options.undo(...args), "9c"),
     A: $data.lastSignatureUrl,
-    B: common_vendor.o((...args) => $options.closeSignBoard && $options.closeSignBoard(...args), "39"),
-    C: common_vendor.o((...args) => $options.submitSign && $options.submitSign(...args), "ce"),
-    D: common_vendor.o((...args) => $options.uploadScaleStart && $options.uploadScaleStart(...args), "41"),
-    E: common_vendor.o((...args) => $options.uploadScaleMove && $options.uploadScaleMove(...args), "ce"),
-    F: common_vendor.o((...args) => $options.uploadScaleEnd && $options.uploadScaleEnd(...args), "f5"),
+    B: common_vendor.o((...args) => $options.closeSignBoard && $options.closeSignBoard(...args), "95"),
+    C: common_vendor.o((...args) => $options.submitSign && $options.submitSign(...args), "84"),
+    D: common_vendor.o((...args) => $options.uploadScaleStart && $options.uploadScaleStart(...args), "6f"),
+    E: common_vendor.o((...args) => $options.uploadScaleMove && $options.uploadScaleMove(...args), "ef"),
+    F: common_vendor.o((...args) => $options.uploadScaleEnd && $options.uploadScaleEnd(...args), "aa"),
     G: $data.showPickerColor
   }, $data.showPickerColor ? {
-    H: common_vendor.o($options.getPickerColor, "34"),
+    H: common_vendor.o($options.getPickerColor, "61"),
     I: common_vendor.p({
       isShow: $data.showPickerColor,
       bottom: 0

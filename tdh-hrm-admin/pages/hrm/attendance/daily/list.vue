@@ -403,6 +403,20 @@
 							formatter: (val) => vk.myfn.formatMinutes(val)
 						},
 						{
+							key: "overtime_minutes",
+							title: "加班时数",
+							type: "text",
+							width: colWidth - 40,
+							formatter: (val) => vk.myfn.formatMinutes(val)
+						},
+						{
+							key: "rest_minutes",
+							title: "休息时数",
+							type: "text",
+							width: colWidth - 40,
+							formatter: (val) => vk.myfn.formatMinutes(val)
+						},
+						{
 							key: "punch_records",
 							title: "打卡记录",
 							type: "text",
@@ -780,144 +794,16 @@
 				if (vk.pubfn.isNull(attendance_date)) {
 					return vk.alert('请先选择日期范围');
 				}
-
 				this.$refs.table1.exportExcel({
 					fileName: `${vk.pubfn.timeFormat(new Date(), 'yyyy-MM-dd')}(日考勤明细)`,
-					title: "正在导出数据...",
-					columns: [{
-							key: "employee_id",
-							title: "员工工号",
-							type: "text"
-						},
-						{
-							key: "card",
-							title: "身份证号码",
-							type: "text"
-						},
-						{
-							key: "employee_name",
-							title: "员工姓名",
-							type: "text",
-							formatter: (val, row) => row.employees ? row.employees.employee_name : (
-								row.employee_name || '')
-						},
-						{
-							key: "attendance_date",
-							title: "日期",
-							type: "date",
-							dateType: "date",
-							valueFormat: "yyyy-MM-dd",
-							formatter: (val) => val ? vk.pubfn.timeFormat(new Date(val), 'yyyy-MM-dd') : ''
-						},
-						{
-							key: "attendance_group_name",
-							title: "考勤组",
-							type: "text"
-						},
-						{
-							key: "shift_name",
-							title: "班次",
-							type: "text"
-						},
-						{
-							key: "should_attend_minutes",
-							title: "应出勤",
-							type: "text",
-							formatter: (val) => vk.myfn.formatMinutes(val)
-						},
-						{
-							key: "actual_attend_minutes",
-							title: "实际出勤",
-							type: "text",
-							formatter: (val) => vk.myfn.formatMinutes(val)
-						},
-						{
-							key: "punch_records",
-							title: "打卡记录",
-							type: "text",
-							formatter: (val, row) => {
-								if (!row.segments || row.segments.length === 0) return '-';
-								return row.segments.map(seg =>
-									`${seg.segment_name} ${seg.clock_in || '缺卡'}~${seg.clock_out || '缺卡'}`
-								).join('；');
-							}
-						},
-						{
-							key: "late_minutes",
-							title: "迟到",
-							type: "number",
-							formatter: (val) => vk.myfn.formatMinutes(val)
-						},
-						{
-							key: "early_minutes",
-							title: "早退",
-							type: "number",
-							formatter: (val) => vk.myfn.formatMinutes(val)
-						},
-						{
-							key: "absent_minutes",
-							title: "旷工",
-							type: "number",
-							formatter: (val) => vk.myfn.formatMinutes(val)
-						},
-						{
-							key: "overtime_compensatory_minutes",
-							title: "调休加班",
-							type: "text",
-							formatter: (val) => vk.myfn.formatMinutes(val)
-						},
-						{
-							key: "overtime_paid_minutes",
-							title: "计薪加班",
-							type: "text",
-							formatter: (val) => vk.myfn.formatMinutes(val)
-						},
-						{
-							key: "leave_minutes",
-							title: "请假",
-							type: "text",
-							formatter: (val) => vk.myfn.formatMinutes(val)
-						},
-						{
-							key: "trip_minutes",
-							title: "出差",
-							type: "text",
-							formatter: (val) => vk.myfn.formatMinutes(val)
-						},
-						{
-							key: "outing_minutes",
-							title: "外出",
-							type: "text",
-							formatter: (val) => vk.myfn.formatMinutes(val)
-						},
-						{
-							key: "compensatory_minutes",
-							title: "调休",
-							type: "text",
-							formatter: (val) => vk.myfn.formatMinutes(val)
-						},
-						{
-							key: "remedy_flag",
-							title: "补卡",
-							type: "text",
-							formatter: (val) => val ? '是' : '否'
-						},
-						{
-							key: "sealed",
-							title: "封存状态",
-							type: "text",
-							formatter: (val) => val ? '已封存' : '未封存'
-						},
-						{
-							key: "attendance_status",
-							title: "状态",
-							type: "text",
-							formatter: (val) => this.getStatusText(val)
-						}
-					],
+					title: "正在导出...",
+					columns: this.table1.columns.filter(
+						(c) => !["update_date", "users.nickname"]
+						.includes(c.key)
+					),
 					pageIndex: 1,
 					pageSize: -1
-				});
+				})
 			},
 
 			// ========== 详情 ==========

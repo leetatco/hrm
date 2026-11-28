@@ -17,18 +17,18 @@
 			"description": "综合工资"
 		},
 		"rest_type": {
-			"bsonType": "int",
-			"description": "休息类型：1 单休 2 双休 3 大小周",
+			"bsonType": "text",
+			"description": "合同约定每月应出勤天数，主要用于月薪人员；日薪/时薪人员可不填",
 			"title": "休息类型",
 			"enum": [{
 				"text": "单休",
-				"value": 1
+				"value": "SINGLE_OFF"
 			}, {
 				"text": "双休",
-				"value": 2
+				"value": "DOUBLE_OFF"
 			}, {
 				"text": "大小周",
-				"value": 3
+				"value": "ALTERNATE"
 			}]
 		},
 		"base_salary": {

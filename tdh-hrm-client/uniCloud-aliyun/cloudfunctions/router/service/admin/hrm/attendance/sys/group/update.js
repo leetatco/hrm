@@ -35,7 +35,7 @@ module.exports = {
 			shift_id,
 			overtime_rule_id,
 			punch_rule_id,
-			punch_location_id,
+			punch_location_id = '',
 			calendar_code,
 			employee_ids,
 			company_id,

@@ -47,6 +47,7 @@ module.exports = {
 		let dbName = 'hrm-contract-sign'; // 表名
 		res = await vk.baseDao.getTableData({
 			dbName,
+			whereJson,
 			data,
 			// 副表
 			foreignDB: [{

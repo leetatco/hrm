@@ -90,6 +90,9 @@ export default {
     },
 
     goSign(item) {
+	  if(!item.contract_sign_file){
+		  return vk.alert('没有添加合约文件！');
+	  }	
       uni.navigateTo({
         url: `/pages/contact-sign/sign?_id=${item._id}`
       });

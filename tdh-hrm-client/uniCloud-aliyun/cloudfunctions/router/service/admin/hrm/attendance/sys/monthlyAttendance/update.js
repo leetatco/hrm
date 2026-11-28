@@ -6,22 +6,37 @@ module.exports = {
 	 * data: { _id, sign_status }
 	 */
 	main: async (event) => {
-		const { data = {}, util } = event;
-		const { vk, _ } = util;
-		const { _id, sign_status, uid } = data;
+		const {
+			data = {}, util
+		} = event;
+		const {
+			vk,
+			_
+		} = util;
+		const {
+			_id,			
+			sign_status,
+			uid
+		} = data;
 
 		if (!_id) {
-			return { code: -1, msg: 'id不能为空' };
+			return {
+				code: -1,
+				msg: 'id不能为空'
+			};
 		}
 
 		// 签单状态校验：只允许 0（未签）或 1（已签）
 		if (sign_status !== 0 && sign_status !== 1) {
-			return { code: -1, msg: '签单状态不合法' };
+			return {
+				code: -1,
+				msg: '签单状态不合法'
+			};
 		}
 
-		const dbName = 'hrm-attendance-monthly';	
+		const dbName = 'hrm-attendance-monthly';
 
-		const updateJson = {
+		const updateJson = {			
 			sign_status,
 			update_id: uid,
 			update_date: Date.now()

@@ -122,13 +122,19 @@ module.exports = {
 
 				// 拉取原始打卡记录（自动分页）
 				case 'getOriginRecords': {
-					const records = await getOriginRecords(_, vk, uid, {
+					const result = await getOriginRecords(_, vk, uid, {
 						beginDate: data.beginDate,
 						endDate: data.endDate,
 						personNos: data.personNos || []
 					});
-					res.rows = records;
-					res.total = records.length;
+					res.rows = result.records;
+					res.total = result.records.length;
+					// ========== 返回未匹配人员信息给前端展示 ==========
+					res.unmatchedEmployees = result.unmatchedEmployees;
+					res.unmatchedCount = result.unmatchedEmployees.length;
+					if (res.unmatchedCount > 0) {						
+						res.msg = `拉取 ${result.records.length} 条记录，但有 ${res.unmatchedCount} 位人员未匹配到员工信息`;
+					}
 					break;
 				}
 
@@ -220,12 +226,7 @@ async function getAppAccessToken(vk) {
 
 /**
  * 拉取原始打卡记录（自动处理分页，取全量数据）
- * @param {Object} vk
- * @param {Object} uid
- * @param {Object} options
- * @param {String} options.beginDate - 开始日期，格式 "2024-08-24"
- * @param {String} options.endDate   - 结束日期，格式 "2024-08-26"
- * @param {Array}  options.personNos - 人员编号（可选）
+ * @returns {Object} { records: 组装后的记录数组, unmatchedEmployees: 未匹配人员列表 }
  */
 async function getOriginRecords(_, vk, uid, {
 	beginDate,
@@ -366,12 +367,45 @@ async function getOriginRecords(_, vk, uid, {
 		}
 	}
 
+	// ========== 检查未匹配到 company_id 的人员，用 personName 提醒 ==========
+	const unmatchedRecords = allRecords.filter((e) => {
+		const employeeId = vk.myfn.formatJobNumber(e.jobNumber);
+		return !employeeId || !employeeCompanyMap[employeeId];
+	});
+
+	let unmatchedEmployees = [];
+	if (unmatchedRecords.length > 0) {
+		// 按 personName + jobNumber 去重，并附带打卡记录数方便排查
+		const unmatchedMap = {};
+		unmatchedRecords.forEach((e) => {
+			const name = e.personName || '(无姓名)';
+			const jobNumber = e.jobNumber || '(无工号)';
+			const key = `${name}__${jobNumber}`;
+			if (!unmatchedMap[key]) {
+				unmatchedMap[key] = {
+					personName: name,
+					jobNumber,
+					employeeId: vk.myfn.formatJobNumber(e.jobNumber) || '(空)',
+					count: 0
+				};
+			}
+			unmatchedMap[key].count++;
+		});
+		unmatchedEmployees = Object.values(unmatchedMap);
+		console.warn(`[hikOpenApi] ⚠️ 有 ${unmatchedEmployees.length} 位人员未在 hrm-employees 中匹配到 company_id：`);
+		unmatchedEmployees.forEach((u, idx) => {
+			console.warn(
+				`  ${idx + 1}. 姓名：${u.personName}，工号：${u.jobNumber}，employee_id：${u.employeeId}，打卡记录数：${u.count}`
+			);
+		});
+	}
+
 	// 3. 重新组装记录，带上 company_id
 	allRecords = allRecords.map((e) => {
 		const employeeId = vk.myfn.formatJobNumber(e.jobNumber);
 		return {
-			// ========== 主表字段 ==========
-			employee_id: employeeId,
+			// ========== 主表字段 ==========employee_id: employeeId || 'TD-00318',			
+			employee_id: employeeId || '',
 			company_id: employeeCompanyMap[employeeId] || '', // 新增：公司ID
 			position: e.deviceName || '',
 			type: '公司卡',
@@ -406,5 +440,8 @@ async function getOriginRecords(_, vk, uid, {
 	});
 
 	console.log(`[hikOpenApi] 共拉取 ${allRecords.length} 条原始打卡记录`);
-	return allRecords;
+	return {
+		records: allRecords,
+		unmatchedEmployees
+	};
 }

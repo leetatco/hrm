@@ -395,10 +395,18 @@
 								onSuccess: (data) => {
 									this.successPrefill()
 								},
-								onRemove: (file, fileList) => {									
-									vk.myfn.deleteFiles([file.url,this.form1.data.signature_url]);
-									this.$set(this.form1.data, 'signature_url', '');									
-									this.$set(this.form1.data, 'status', 4);									
+								onRemove: async (file, fileList) => {
+									await vk.myfn.deleteFiles([file.url, this.form1.data.signature_url]);
+									this.$set(this.form1.data, 'signature_url', '');
+									this.$set(this.form1.data, 'status', 4);
+									const formData = this.form1.data;
+									await vk.callFunction({
+										url: 'admin/hrm/contract-sign/sys/update',
+										title: '请求中...',
+										data: {
+											...formData
+										}
+									});
 								}
 							},
 							{
@@ -465,7 +473,7 @@
 					try {
 						// 调用云函数生成预填合同
 						let res = await vk.callFunction({
-							url: 'admin/hrm/contract-sign/sys/prefill',
+							url: 'admin/hrm/contract-sign/pub/prefill',
 							title: "员工信息填入合同，请稍候...",
 							data: {
 								template_file: formData.contract_sign_file, // 刚上传的模板
@@ -483,6 +491,7 @@
 						}
 					} catch (e) {
 						console.error(e);
+						formData.contract_sign_file = '';
 						this.$message.error('生成合同异常');
 						return false;
 					}

@@ -141,6 +141,7 @@
 				batchPickerType: 'start',
 				watchHandlers: {
 					watchEmployeeChange: this.watchEmployeeChange,
+					watchUniformChange: this.watchUniformChange,
 					watchHandoverEmployeeChange: this.watchHandoverEmployeeChange,
 					watchPositionChange: this.watchPositionChange,
 					watchNewPositionChange: this.watchNewPositionChange,
@@ -488,6 +489,7 @@
 					});
 				}
 			},
+			// 这里会在json表单设定watch属性时触发带入值，displayNameKey属性显示时带入要显示的值
 			watchEmployeeChange({
 				value,
 				formData,
@@ -497,6 +499,7 @@
 			}) {
 				if (option) {
 					formData.employee_name = option.employee_name || '';
+					formData.card = option.card || '';					
 					const companyInfo = option.companys;
 					if (companyInfo) {
 						formData.current_company_id = companyInfo.company_id || '';
@@ -555,6 +558,20 @@
 				}
 				callback();
 			},
+			watchUniformChange({
+				value,
+				formData,
+				column,
+				index,
+				option
+			}) {
+				if (value) {
+					formData.uniform_name = option.uniform_name;
+				}
+				this.$forceUpdate();
+				console.log(formData, option);
+			},
+
 			handleCascaderChange({
 				value,
 				formData,

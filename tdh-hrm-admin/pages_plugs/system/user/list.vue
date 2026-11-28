@@ -306,6 +306,23 @@
 							mode: "="
 						},
 						{
+							key: "role",
+							title: "角色",
+							type: "remote-select",
+							placeholder: "请选择角色",
+							width: 200,
+							action: "admin/system/role/sys/getList",
+							props: {
+								list: "rows",
+								value: "role_id",
+								label: "role_name"
+							},
+							showAll: true,
+							actionData: {
+								pageSize: 1000
+							}
+						},
+						{
 							key: "register_date",
 							title: "注册时间",
 							type: "datetimerange",
@@ -680,11 +697,11 @@
 				});
 			},
 			// 解绑微信按钮
-			async resetWeixinBtn() {			
-				let item = that.getCurrentRow(true);	
-				
-				console.log("item:",item[`wx_openid`]);	
-					
+			async resetWeixinBtn() {
+				let item = that.getCurrentRow(true);
+
+				console.log("item:", item[`wx_openid`]);
+
 				let res = await vk.callFunction({
 					url: 'admin/hrm/employees/sys/unBindWeixin',
 					title: '请求中...',

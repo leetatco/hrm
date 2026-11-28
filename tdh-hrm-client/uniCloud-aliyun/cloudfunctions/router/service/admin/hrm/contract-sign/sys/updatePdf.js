@@ -15,6 +15,7 @@ module.exports = {
 		} = event;
 		let {
 			vk,
+			pubFun,
 			db,
 			_
 		} = util;
@@ -161,11 +162,18 @@ module.exports = {
 		// ========== 7. 绘制动态文本（支持拆分年月日） ==========
 		if (textPositions.length > 0) {
 			pdfDoc.registerFontkit(fontkit);
-			let fontPath = path.join(__dirname, 'simsun.ttf');
-			let chineseFont;
+			const fontBytes = await pubFun.getFont('simsun.ttf');
 
-			if (fs.existsSync(fontPath)) {
-				const fontBytes = fs.readFileSync(fontPath);
+			// 没有字体文件
+			if (!fontBytes) {
+				return {
+					code: -1,
+					msg: '没有字体文件'
+				}
+			}
+
+			let chineseFont='';
+			if (fontBytes) {
 				chineseFont = await pdfDoc.embedFont(fontBytes);
 			}
 
@@ -198,7 +206,7 @@ module.exports = {
 					}
 
 					if (textValue) {
-						const fontSize = 14;						
+						const fontSize = 14;
 						// 【优化】：自适应垂直居中（框高度 - 字体高度）/ 2，确保在下划线框内居中
 						// 如果你觉得还是偏下，可以在此基础上加个固定偏移量，比如 + 2
 						const fieldHeight = Number(field.height) || 20;

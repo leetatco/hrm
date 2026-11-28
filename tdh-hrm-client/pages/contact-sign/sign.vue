@@ -49,7 +49,7 @@
 			</scroll-view>
 
 			<!-- 签名按钮 -->
-			<view class="btn-sign-wrapper" v-if="contractData && contractData.status !== 1">
+			<view class="btn-sign-wrapper" v-if="contractData && contractData.status !== 1 && contractData.contract_sign_file">
 				<button class="btn-sign" @click="openSignBoard">立即签署</button>
 			</view>
 			<view class="btn-sign-wrapper" v-else-if="contractData && contractData.status === 1">

@@ -69,6 +69,13 @@
 			"description": "学历",
 			"trim": "both"
 		},
+		"insurance_id": {
+			"title": "保险",
+			"bsonType": "string",
+			"foreignKey": "hrm-insurance.insurance_id",
+			"description": "保险",
+			"trim": "both"
+		},
 		"stay": {
 			"bsonType": "int",
 			"title": "住宿",
@@ -83,7 +90,7 @@
 		},
 		"company_id": {
 			"title": "所属公司",
-			"bsonType": "string",			
+			"bsonType": "string",
 			"description": "所属公司",
 			"trim": "both"
 		},
@@ -137,7 +144,7 @@
 			"title": "现住地址",
 			"description": "现住地址",
 			"trim": "both"
-		},		
+		},
 		"expected_salary": {
 			"title": "期望薪资",
 			"bsonType": "int",
@@ -145,7 +152,7 @@
 		},
 		"internal_name": {
 			"bsonType": "string",
-			"title": "介绍人",			
+			"title": "介绍人",
 			"description": "介绍人",
 			"trim": "both"
 		},

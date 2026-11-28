@@ -101,11 +101,12 @@
 						{
 							"key": "rest_type",
 							"title": "制",
-							"type": "number",
-							formatter: (val, row, column, index) => {
-								if (val == 1) return '单';
-								if (val == 2) return '双';
-								if (val == 3) return '大小周';
+							"type": "text",
+							"width": colWidth - 100,
+							formatter: function(val, row, column, index) {
+								if (val == 'SINGLE_OFF') return '单休';
+								if (val == 'DOUBLE_OFF') return '双休';
+								if (val == 'ALTERNATE') return '大小周';
 							}
 						},
 						{
@@ -217,20 +218,20 @@
 								"precision": 0,
 								"type": "number",
 								"width": colWidth
-							},
+							},							
 							{
 								"key": "rest_type",
 								"title": "制",
 								"type": "radio",
 								"width": colWidth,
 								"data": [{
-									"value": 1,
+									"value": 'SINGLE_OFF',
 									"label": "单"
 								}, {
-									"value": 2,
+									"value": 'DOUBLE_OFF',
 									"label": "双"
 								}, {
-									"value": 3,
+									"value": 'ALTERNATE',
 									"label": "大小周"
 								}]
 							},
@@ -357,7 +358,7 @@
 			};
 		},
 		// 监听 - 页面每次【加载时】执行(如：前进)
-		onLoad(options = {}) {			
+		onLoad(options = {}) {
 			this.options = options;
 			this.init(options);
 		},
@@ -525,58 +526,63 @@
 						"type": "number"
 					}
 				};
-				let count = 0;
-				let errorRow = "";
-				try {
-					this.$iexcel.importExcel(file.raw, typeObj, async (res) => {
-						for (const item of res) {
-							console.log("item:", item);
-							if (vk.pubfn.isNull(item.total_salary)) {
-								vk.alert('综合不能为空');
-								break;
-							}
+				this.$iexcel.importExcel(file.raw, typeObj, async (res) => {
 
-							item.rest_type = item.rest_type == '单' ? 1 : 2;
+					const validList = [];
 
-							let delRes = await vk.callFunction({
-								url: 'admin/hrm/salary/sys/refer/delete',
-								title: '请求中...',
-								data: {
-									total_salary: item.total_salary,
-									rest_type: item.rest_type
-								},
-							})
-							if (delRes.code == 0) {
-
-								let addRes = await vk.callFunction({
-									url: 'admin/hrm/salary/sys/refer/add',
-									title: '请求中...',
-									data: item,
-								});
-								if (addRes.code == 0) {
-									count++;
-								} else {
-									count = 0;
-									errorRow = JSON.stringify(item);
-									break;
-								}
-							}
+					for (const item of res) {
+						// 综合薪资不能为空
+						if (vk.pubfn.isNull(item.total_salary)) {
+							vk.alert('综合薪资不能为空');
+							return;
 						}
 
-						if (count == 0) {
-							vk.alert(`错误数据:${errorRow}`, "导入Excel失败", "确定", () => {});
-						} else {
-							vk.alert(`导入数据:${count}条`, "导入Excel成功", "确定",
-								() => {
-									this.refresh()
-								});
+						// rest_type 映射
+						const restTypeMap = {
+							"单": "SINGLE_OFF",
+							"双": "DOUBLE_OFF",
+							"大小周": "ALTERNATE"
+						};
+						item.rest_type = restTypeMap[item.rest_type] || "NO_OFF";
+						item.update_date = new Date().getTime();
+						item.update_id = vk.getVuex('$user.userInfo._id');
+
+						validList.push(item);
+					}
+
+					// 提取所有不为空的 total_salary（用于删除旧数据）
+					const salaryList = validList.map(item => item.total_salary);
+
+					// 先删除已存在的记录
+					let delRes = await vk.callFunction({
+						url: 'admin/hrm/salary/sys/refer/all/deleteAll',
+						title: '删除中...',
+						data: {
+							total_salarys: salaryList
 						}
 					});
-				} catch (error) {
-					console.log(error);
-				} finally {
-					this.fileList = [];
-				}
+
+					if (delRes.code == 0) {
+						// 再批量新增（传完整对象数组）
+						let addRes = await vk.callFunction({
+							url: 'admin/hrm/salary/sys/refer/all/addAll',
+							title: '导入中...',
+							data: {
+								items: validList
+							}
+						});
+
+						if (addRes.code == 0) {
+							vk.alert(`导入数据：${validList.length} 条`, "导入Excel成功", "确定", () => {
+								this.refresh();
+							});
+						} else {
+							vk.alert('导入失败：' + (addRes.msg || '未知错误'));
+						}
+					} else {
+						vk.alert('删除旧数据失败：' + (delRes.msg || '未知错误'));
+					}
+				});
 			},
 			// 导入xls表格文件模版
 			exportExcelModel() {
@@ -591,7 +597,12 @@
 						{
 							"key": "rest_type",
 							"title": "制",
-							"type": "number"
+							"type": "text",
+							formatter: function(val, row, column, index) {
+								if (val == 'SINGLE_OFF') return '单休';
+								if (val == 'DOUBLE_OFF') return '双休';
+								if (val == 'ALTERNATE') return '大小周';
+							}
 						},
 						{
 							"key": "base_salary",

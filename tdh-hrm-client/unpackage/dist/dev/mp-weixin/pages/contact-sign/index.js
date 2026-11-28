@@ -53,6 +53,9 @@ const _sfc_main = {
       this.loadData(true);
     },
     goSign(item) {
+      if (!item.contract_sign_file) {
+        return vk.alert("没有添加合约文件！");
+      }
       common_vendor.index.navigateTo({
         url: `/pages/contact-sign/sign?_id=${item._id}`
       });

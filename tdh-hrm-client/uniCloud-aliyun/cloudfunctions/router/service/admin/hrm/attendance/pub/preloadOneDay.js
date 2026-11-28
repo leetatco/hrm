@@ -1,16 +1,29 @@
 // admin/hrm/attendance/sys/preloadOneDay
 module.exports = {
 	main: async (event) => {
-		const { data = {}, util } = event;
-		const { vk, db, _ } = util;
-		const { date, employee_ids = [] } = data;
+		const {
+			data = {}, util
+		} = event;
+		const {
+			vk,
+			db,
+			_
+		} = util;
+		const {
+			date,
+			employee_ids = []
+		} = data;
 
-		if (!date) return { code: -1, msg: 'date不能为空' };
+		if (!date) return {
+			code: -1,
+			msg: 'date不能为空'
+		};
 
 		const dayStartTs = new Date(date + 'T00:00:00').getTime();
 		const dayEndTs = new Date(date + 'T23:59:59.999').getTime();
 		const empIn = _.in(employee_ids);
 
+		// 请假，出差，调休，补卡，加班，排班，打卡记录，外出
 		const [
 			leaveRes, tripRes, compRes, remedyRes, overtimeRes,
 			scheduleRes, clockRes, outingRes
@@ -48,7 +61,10 @@ module.exports = {
 				type: '公司卡',
 				clockintime: db.command.gte(dayStartTs).and(db.command.lte(dayEndTs))
 			}, {
-				sortArr: [{ name: 'clockintime', type: 'asc' }]
+				sortArr: [{
+					name: 'clockintime',
+					type: 'asc'
+				}]
 			}),
 			selectAll(util, 'bpmn-application-form', {
 				applicant_id: empIn,
@@ -77,7 +93,9 @@ module.exports = {
 };
 
 async function selectAll(util, dbName, whereJson, options = {}) {
-	const { vk } = util;
+	const {
+		vk
+	} = util;
 	const pageSize = options.pageSize || 1000;
 	const allRows = [];
 	let pageIndex = 1;
@@ -97,5 +115,7 @@ async function selectAll(util, dbName, whereJson, options = {}) {
 		pageIndex++;
 		if (pageIndex > 1000) break;
 	}
-	return { rows: allRows };
+	return {
+		rows: allRows
+	};
 }

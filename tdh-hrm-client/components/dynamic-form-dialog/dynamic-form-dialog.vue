@@ -78,8 +78,7 @@
 										<view v-for="(file, index) in formData[field.name]" :key="index"
 											class="file-item">
 											<view class="file-item-inner">
-												<view class="file-info"
-													@click="handleFilePreview(file, field.name)">
+												<view class="file-info" @click="handleFilePreview(file, field.name)">
 													<u-icon name="file-text" class="file-icon"></u-icon>
 													<text class="file-name">{{ getFileName(file) }}</text>
 													<text class="file-size"
@@ -523,11 +522,13 @@
 			}
 		},
 		computed: {
+			// 这里会在json表单设定watch属性时触发带入值，displayNameKey属性会在showSubRemoteSelect方法时带入值
 			watchHandlerMap() {
 				return {
 					watchEmployeeChange: (arrayItem, empData) => {
 						const emp = empData.raw || empData;
 						this.$set(arrayItem, 'employee_name', emp.employee_name || '');
+						this.$set(arrayItem, 'card', emp.card || '');
 						this.$set(arrayItem, 'current_company_id', (emp.companys && emp.companys.company_id) || '');
 						this.$set(arrayItem, 'current_company_name', (emp.companys && emp.companys.company_name) ||
 							'');
@@ -694,7 +695,29 @@
 				const {
 					currentField
 				} = this.subRemote;
-				if (!currentField || !currentField.action) return;
+				if (!currentField) return;
+
+				// ================== 核心修改：优先处理本地数据 ==================
+				const localOptions = currentField.options || currentField.data;
+				if (localOptions && Array.isArray(localOptions)) {
+					const valueKey = currentField.valueName || 'value';
+					const labelKey = currentField.labelName || 'label';
+
+					this.subRemote.options = localOptions.map(opt => ({
+						value: (opt[valueKey] !== undefined && opt[valueKey] !== null) ? opt[valueKey] :
+							opt.value,
+						label: (opt[labelKey] !== undefined && opt[labelKey] !== null) ? opt[labelKey] :
+							opt.label,
+						raw: opt,
+					}));
+					this.subRemote.total = this.subRemote.options.length;
+					this.subRemote.loading = false;
+					return; // 处理完本地数据直接 return，不请求接口
+				}
+				// ================================================================
+
+				// 下面是原本的远程接口请求逻辑
+				if (!currentField.action) return;
 				this.subRemote.loading = true;
 				try {
 					const params = {
@@ -705,31 +728,46 @@
 					if (currentField.actionData) {
 						Object.assign(params, currentField.actionData);
 					}
+
 					const res = await vk.callFunction({
 						url: currentField.action,
 						data: params
 					});
+
 					if (res.code === 0) {
 						const rows = res.rows || res.data || [];
-						const valueKey = (currentField.props && currentField.props.value) || 'value';
-						const labelKey = (currentField.props && currentField.props.label) || 'label';
-						this.subRemote.options = rows.map((item) => ({
-							value: (item[valueKey] !== undefined && item[valueKey] !== null) ? item[
-								valueKey] : (item.employee_id !== undefined && item.employee_id !==
-								null) ? item.employee_id : (item.department_id !== undefined && item
-								.department_id !== null) ? item.department_id : (item.position_id !==
-								undefined && item.position_id !== null) ? item.position_id : (item
-								._id !== undefined && item._id !== null) ? item._id : item.value,
-							label: (item[labelKey] !== undefined && item[labelKey] !== null) ? item[
-									labelKey] : (item.name !== undefined && item.name !== null) ? item
-								.name : (item.employee_name !== undefined && item.employee_name !== null) ?
-								item.employee_name : (item.department_name !== undefined && item
-									.department_name !== null) ? item.department_name : (item
-									.position_name !== undefined && item.position_name !== null) ? item
-								.position_name : (item.title !== undefined && item.title !== null) ? item
-								.title : item.label,
-							raw: item,
-						}));
+
+						// 动态提取 value 和 label 的键名 (兼容 props 和 columns)
+						let valueKey = (currentField.props && currentField.props.value) || 'value';
+						let labelKey = (currentField.props && currentField.props.label) || 'label';
+						if (currentField.columns && Array.isArray(currentField.columns)) {
+							const idCol = currentField.columns.find(c => c.idKey === true);
+							if (idCol && idCol.key) valueKey = idCol.key;
+
+							const nameCol = currentField.columns.find(c => c.nameKey === true);
+							if (nameCol && nameCol.key) labelKey = nameCol.key;
+						}
+
+						this.subRemote.options = rows.map((item) => {
+							let val = item[valueKey];
+							let lbl = item[labelKey];
+
+							// 兜底逻辑
+							if (val === undefined || val === null) {
+								val = item.value !== undefined ? item.value : (item.employee_id || item._id ||
+									item.position_id || item.department_id || '');
+							}
+							if (lbl === undefined || lbl === null) {
+								lbl = item.name !== undefined ? item.name : (item.employee_name || item
+									.position_name || item.department_name || item.title || '');
+							}
+
+							return {
+								value: val,
+								label: lbl,
+								raw: item,
+							};
+						});
 						this.subRemote.total = res.total || 0;
 					}
 				} catch (e) {
@@ -1625,7 +1663,7 @@
 					this.formData[fieldName].splice(e.index, 1);
 					uni.showToast({
 						title: '删除成功',
-							icon: 'success'
+						icon: 'success'
 					});
 				} catch (error) {
 					console.error('删除文件失败:', error);

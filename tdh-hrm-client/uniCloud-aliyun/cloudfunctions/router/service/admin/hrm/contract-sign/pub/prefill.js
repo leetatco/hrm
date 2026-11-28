@@ -11,6 +11,7 @@ module.exports = {
 		} = event;
 		let {
 			vk,
+			pubFun,
 			db,
 			_
 		} = util;
@@ -77,11 +78,19 @@ module.exports = {
 
 		// 注册中文字体 (请确保云函数目录下有 simsun.ttf)
 		pdfDoc.registerFontkit(fontkit);
-		let fontPath = path.join(__dirname, 'simsun.ttf');
-		let chineseFont;
-		if (fs.existsSync(fontPath)) {
-			console.log("fontPath:", fontPath);
-			const fontBytes = fs.readFileSync(fontPath);
+
+		const fontBytes = await pubFun.getFont('simsun.ttf');
+
+		// 没有字体文件
+		if (!fontBytes) {
+			return {
+				code: -1,
+				msg: '没有字体文件'
+			}
+		}
+
+		let chineseFont='';
+		if (fontBytes) {
 			chineseFont = await pdfDoc.embedFont(fontBytes);
 		}
 

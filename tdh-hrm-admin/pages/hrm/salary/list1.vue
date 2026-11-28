@@ -877,7 +877,10 @@
 					url: 'admin/hrm/salary/sys/getSumList',
 					title: '请求中...',
 					data: {
-						attendance_ym
+						otherWhereJson: {
+							attendance_ym,
+							enable_fd1: false
+						}
 					}
 				});
 				if (res.code == 0) {

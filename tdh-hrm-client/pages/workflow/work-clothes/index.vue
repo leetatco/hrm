@@ -69,9 +69,9 @@
 						<view class="item-content">
 							<view class="info-grid">
 								<view class="info-item">
-									<text class="info-label">总人数</text>
+									<text class="info-label">申请类型</text>
 									<text class="info-value">
-										{{ getClothesSummary(item.form_data?.items) }}
+										{{ getApplyTypeText(item.form_data?.apply_type) }}
 									</text>
 								</view>
 								<view class="info-item">
@@ -401,6 +401,13 @@
 				};
 				return map[status] || status;
 			},
+			getApplyTypeText(type) {
+			    const map = {
+			        'receive': '领取',
+			        'return': '退回'
+			    };
+			    return map[type] || type || '未知';
+			},
 			formatDate(timestamp, formatStr) {
 				if (!timestamp) return '-';
 				return vk.pubfn.timeFormat(timestamp, formatStr || 'yyyy-MM-dd hh:mm:ss');
@@ -686,12 +693,20 @@
 					});
 					return;
 				}
+				
+				const userInfo = vk.getVuex('$user.userInfo');
 				this.formDialog = {
 					show: true,
 					title: '新建工衣申请',
 					data: {
 						form_type_code: this.formTypeCode,
-						form_data: {}
+						form_data: {
+							items: [{
+								employee_id: userInfo.username,
+								employee_name: userInfo.nickname,														
+								quantity: 1,
+							}]
+						}
 					},
 				};
 			},

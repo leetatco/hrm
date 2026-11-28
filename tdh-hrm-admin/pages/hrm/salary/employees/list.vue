@@ -35,10 +35,11 @@
 		<!-- 表格组件结束 -->
 
 		<!-- 添加或编辑的弹窗开始 -->
-		<vk-data-dialog v-model="form1.props.show" :title="form1.props.title" width="500px" mode="form"
+		<vk-data-dialog v-model="form1.props.show" :title="form1.props.title" width="800px" mode="form"
 			:close-on-click-modal="false">
 			<vk-data-form v-model="form1.data" :rules="form1.props.rules" :action="form1.props.action"
-				:form-type="form1.props.formType" :columns='form1.props.columns' label-width="80px"
+				:form-type="form1.props.formType" :columns='form1.props.columns' label-width="120px"
+				:before-action="form1.props.beforeAction" :inline="true" :columnsNumber="2">
 				@success="form1.props.show = false;refresh();"></vk-data-form>
 		</vk-data-dialog>
 		<!-- 添加或编辑的弹窗结束 -->
@@ -62,6 +63,27 @@
 	let nowm1 = nowm > 9 ? nowm : `0${nowm}`;
 
 	const nowym = vk.myfn.normalizeMonth(`${nowy}-${nowm1}`);
+
+	// 薪资明细字段（月薪校验用）
+	const SALARY_DETAIL_FIELDS = [
+		'base_salary',
+		'performance_salary',
+		'overtime_fee',
+		'penalty_fund',
+		'housing_fund',
+		'annual_allowance',
+		'floating_bonus',
+		'confidentiality_fee'
+	];
+
+	// 计算薪资明细合计
+	function calcSalaryDetailSum(data) {
+		return SALARY_DETAIL_FIELDS.reduce((sum, key) => {
+			const v = Number(data[key]);
+			return sum + (isNaN(v) ? 0 : v);
+		}, 0);
+	}
+
 	export default {
 		data() {
 			// 页面数据变量
@@ -145,24 +167,76 @@
 							}
 						},
 						{
-							"key": "salary",
+							"key": "total_salary",
 							"title": "综合工资",
 							"type": "html",
 							"width": colWidth - 100,
 							formatter: function(val, row, column, index) {
-								if (row.salary_type == 1) return `<text>${row.salary}/月</text>`;
-								if (row.salary_type == 2) return `<text>${row.salary}/天</text>`;
-								if (row.salary_type == 3) return `<text>${row.salary}/时</text>`;
+								if (row.salary_type == 1) return `<text>${row.total_salary}/月</text>`;
+								if (row.salary_type == 2) return `<text>${row.total_salary}/天</text>`;
+								if (row.salary_type == 3) return `<text>${row.total_salary}/时</text>`;
 							}
 						},
+						// ===== 新增薪资明细列开始 =====
 						{
-							"key": "contract_days",
-							"title": "合同天数",
+							"key": "base_salary",
+							"title": "基本工资",
 							"type": "number",
+							"width": colWidth - 100
+						},
+						{
+							"key": "performance_salary",
+							"title": "绩效工资",
+							"type": "number",
+							"width": colWidth - 100
+						},
+						{
+							"key": "overtime_fee",
+							"title": "固定加班",
+							"type": "number",
+							"width": colWidth - 100
+						},
+						{
+							"key": "penalty_fund",
+							"title": "社保补偿金",
+							"type": "number",
+							"width": colWidth - 100
+						},
+						{
+							"key": "housing_fund",
+							"title": "公积补偿金",
+							"type": "number",
+							"width": colWidth - 100
+						},
+						{
+							"key": "annual_allowance",
+							"title": "年度补偿金",
+							"type": "number",
+							"width": colWidth - 100
+						},
+						{
+							"key": "floating_bonus",
+							"title": "浮动奖励",
+							"type": "number",
+							"width": colWidth - 100
+						},
+						{
+							"key": "confidentiality_fee",
+							"title": "保密费",
+							"type": "number",
+							"width": colWidth - 100
+						},
+						// ===== 新增薪资明细列结束 =====
+						{
+							"key": "rest_type",
+							"title": "休息制度",
+							"type": "text",
 							"width": colWidth - 100,
 							formatter: function(val, row, column, index) {
-								if (row.salary_type !== 1) return '-';
-								return val || 0;
+								if (val == 'SINGLE_OFF') return '单休';
+								if (val == 'DOUBLE_OFF') return '双休';
+								if (val == 'ALTERNATE') return '大小周';
+								if (val == 'NO_OFF') return '无休';
 							}
 						},
 						{
@@ -277,7 +351,9 @@
 				form1: {
 					// 表单请求数据，此处可以设置默认值
 					data: {
-
+						rest_type: 'NO_OFF',
+						base_salary: 2700,
+						salary_type: 1
 					},
 					// 表单属性
 					props: {
@@ -339,32 +415,106 @@
 								}],
 								watch: ({
 									value,
-									formData,
-									$set
+									formData
 								}) => {
-									// 切到非月薪时，清空合同天数
+									// 切到非月薪时，清空休息制度									
 									if (value !== 1) {
-										$set(formData, 'contract_days', 0);
+										formData.rest_type = 'NO_OFF';
 									}
 								}
 							},
 							{
-								"key": "salary",
+								"key": "total_salary",
 								"title": "综合工资",
 								"precision": 0,
 								"type": "number",
 								"width": colWidth
 							},
+							// ===== 新增薪资明细字段开始 =====
 							{
-								"key": "contract_days",
-								"title": "合同天数",
+								"key": "base_salary",
+								"title": "基本工资",
+								"precision": 0,
 								"type": "number",
-								"precision": 1,
+								"width": colWidth
+							},
+							{
+								"key": "performance_salary",
+								"title": "绩效工资",
+								"precision": 0,
+								"type": "number",
+								"width": colWidth
+							},
+							{
+								"key": "overtime_fee",
+								"title": "固定加班",
+								"precision": 0,
+								"type": "number",
+								"width": colWidth
+							},
+							{
+								"key": "penalty_fund",
+								"title": "社保补偿金",
+								"precision": 0,
+								"type": "number",
+								"width": colWidth
+							},
+							{
+								"key": "housing_fund",
+								"title": "公积补偿金",
+								"precision": 0,
+								"type": "number",
+								"width": colWidth
+							},
+							{
+								"key": "annual_allowance",
+								"title": "年度补偿金",
+								"precision": 0,
+								"type": "number",
+								"width": colWidth
+							},
+							{
+								"key": "floating_bonus",
+								"title": "浮动奖励",
+								"precision": 0,
+								"type": "number",
+								"width": colWidth
+							},
+							{
+								"key": "confidentiality_fee",
+								"title": "保密费",
+								"precision": 0,
+								"type": "number",
+								"width": colWidth
+							},
+							// ===== 新增薪资明细字段结束 =====
+							{
+								"key": "rest_type",
+								"title": "休息制度",
+								"type": "select",
 								"width": colWidth,
-								"tips": "合同约定每月应出勤天数，主要用于月薪人员",
-								show: ({
+								"data": [{
+									"value": 'NO_OFF',
+									"label": "无休"
+								}, {
+									"value": 'SINGLE_OFF',
+									"label": "单休"
+								}, {
+									"value": 'DOUBLE_OFF',
+									"label": "双休"
+								}, {
+									"value": 'ALTERNATE',
+									"label": "大小周"
+								}],
+								watch: ({
+									value,
 									formData
-								}) => formData.salary_type === 1
+								}) => {
+									// 切到非月薪时，清空休息制度									
+									if (formData.salary_type !== 1) {
+										formData.rest_type = 'NO_OFF';
+									}
+								}
 							},
 							{
 								key: "confirm_id",
@@ -385,6 +535,23 @@
 								}
 							}
 						],
+						// ===== 请求前拦截：月薪人员薪资明细合计必须等于综合工资 =====
+						beforeAction: (formData) => {
+							if (Number(formData.salary_type) === 1) {
+								const detailSum = calcSalaryDetailSum(formData);
+								const total = Number(formData.total_salary) || 0;
+								if (detailSum !== total) {
+									vk.toast(
+										`月薪人员薪资明细合计(${detailSum})必须等于综合工资(${total})`,
+										'none', 3000
+									);
+									// 返回 false 阻止表单提交
+									return false;
+								}
+							}
+							// 返回 formData 继续提交
+							return formData;
+						},
 						// 表单验证规则
 						rules: {
 							card: [{
@@ -392,7 +559,7 @@
 								message: "该项不能为空",
 								trigger: ['blur', 'change']
 							}],
-							salary: [{
+							total_salary: [{
 								required: true,
 								message: "该项不能为空",
 								trigger: ['blur', 'change']
@@ -525,13 +692,47 @@
 						"title": "工资类型",
 						"type": "text"
 					},
-					salary: {
+					total_salary: {
 						"title": "综合工资",
 						"type": "number"
 					},
-					contract_days: {
-						"title": "合同天数",
+					// ===== 新增薪资明细开始 =====
+					base_salary: {
+						"title": "基本工资",
 						"type": "number"
+					},
+					performance_salary: {
+						"title": "绩效工资",
+						"type": "number"
+					},
+					overtime_fee: {
+						"title": "固定加班",
+						"type": "number"
+					},
+					penalty_fund: {
+						"title": "社保补偿金",
+						"type": "number"
+					},
+					housing_fund: {
+						"title": "公积补偿金",
+						"type": "number"
+					},
+					annual_allowance: {
+						"title": "年度补偿金",
+						"type": "number"
+					},
+					floating_bonus: {
+						"title": "浮动奖励",
+						"type": "number"
+					},
+					confidentiality_fee: {
+						"title": "保密费",
+						"type": "number"
+					},
+					// ===== 新增薪资明细结束 =====
+					rest_type: {
+						"title": "休息制度",
+						"type": "text"
 					},
 					confirm_id: {
 						"title": "确认人",
@@ -555,7 +756,7 @@
 						}
 
 						vk.toast('获取员工信息中...');
-						const employeeMap = await vk.myfn.batchGetAttendEmployeeInfo(
+						const employeeMap = await vk.myfn.batchGetEmployeeInfo(
 							cards);
 						if (!employeeMap) {
 							return vk.alert('获取员工信息失败！');
@@ -592,9 +793,33 @@
 								item.salary_type = 3;
 							}
 
+							// 休息制度转换（SINGLE_OFF / DOUBLE_OFF / ALTERNATE / "NO_OFF"）
+							if (item.rest_type === "单休") {
+								item.rest_type = "SINGLE_OFF";
+							} else if (item.rest_type === "双休") {
+								item.rest_type = "DOUBLE_OFF";
+							} else if (item.rest_type === "大小周") {
+								item.rest_type = "ALTERNATE";
+							} else {
+								item.rest_type = "NO_OFF"
+							}
+
 							// 非月薪人员合同天数置 0
 							if (item.salary_type !== 1) {
 								item.contract_days = 0;
+							}
+
+							// 月薪人员校验薪资明细合计 == 综合工资
+							if (item.salary_type === 1) {
+								const detailSum = calcSalaryDetailSum(item);
+								const total = Number(item.total_salary) || 0;
+								if (detailSum !== total) {
+									errorData.push({
+										item,
+										reason: `月薪人员薪资明细合计(${detailSum})不等于综合工资(${total})`
+									});
+									continue;
+								}
 							}
 
 							item.update_date = new Date().getTime();
@@ -665,6 +890,10 @@
 					fileName: new Date().getFullYear() + '员工定薪表模版',
 					title: "正在导入数据...",
 					columns: [{
+							"key": "employees.employee_name",
+							"title": "员工姓名",
+							"type": "text"
+						}, {
 							"key": "card",
 							"title": "身份证号码",
 							"type": "text"
@@ -674,21 +903,77 @@
 							"title": "工资类型",
 							"type": "number",
 							formatter: function(val, row, column, index) {
-								if (row.salary_type == 1) return '月薪';
-								if (row.salary_type == 2) return '日薪';
-								if (row.salary_type == 3) return '时薪';
+								if (val == 1) return '月薪';
+								if (val == 2) return '日薪';
+								if (val == 3) return '时薪';
 							}
 						},
 						{
-							"key": "salary",
+							"key": "total_salary",
 							"title": "综合工资",
 							"precision": 0,
 							"type": "number"
 						},
+						// ===== 新增模版薪资明细开始 =====
 						{
-							"key": "contract_days",
-							"title": "合同天数",
+							"key": "base_salary",
+							"title": "基本工资",
+							"precision": 0,
 							"type": "number"
+						},
+						{
+							"key": "performance_salary",
+							"title": "绩效工资",
+							"precision": 0,
+							"type": "number"
+						},
+						{
+							"key": "overtime_fee",
+							"title": "固定加班",
+							"precision": 0,
+							"type": "number"
+						},
+						{
+							"key": "penalty_fund",
+							"title": "社保补偿金",
+							"precision": 0,
+							"type": "number"
+						},
+						{
+							"key": "housing_fund",
+							"title": "公积补偿金",
+							"precision": 0,
+							"type": "number"
+						},
+						{
+							"key": "annual_allowance",
+							"title": "年度补偿金",
+							"precision": 0,
+							"type": "number"
+						},
+						{
+							"key": "floating_bonus",
+							"title": "浮动奖励",
+							"precision": 0,
+							"type": "number"
+						},
+						{
+							"key": "confidentiality_fee",
+							"title": "保密费",
+							"precision": 0,
+							"type": "number"
+						},
+						// ===== 新增模版薪资明细结束 =====
+						{
+							"key": "rest_type",
+							"title": "休息制度",
+							"type": "text",
+							formatter: function(val, row, column, index) {
+								if (val == 'SINGLE_OFF') return '单休';
+								if (val == 'DOUBLE_OFF') return '双休';
+								if (val == 'ALTERNATE') return '大小周';
+								if (val == 'NO_OFF') return '无休';
+							}
 						},
 						{
 							"key": "confirm_id",
@@ -710,65 +995,10 @@
 				this.$refs.table1.exportExcel({
 					fileName: new Date().getFullYear() + '人员定薪信息',
 					title: "正在导出数据...",
-					columns: [{
-							"key": "employees.employee_name",
-							"title": "员工姓名",
-							"type": "text"
-						},
-						{
-							"key": "card",
-							"title": "身份证号码",
-							"type": "text"
-						},
-						{
-							"key": "employees.position_name",
-							"title": "职位名称",
-							"type": "text"
-						},
-						{
-							"key": "employees.department_name",
-							"title": "所属部门",
-							"type": "text"
-						},
-						{
-							"key": "employees.hire_date",
-							"title": "入职日期",
-							"type": "date",
-							"dateType": "date",
-							"valueFormat": "yyyy-MM-dd",
-						},
-						{
-							"key": "salary_type",
-							"title": "工资类型",
-							"type": "number",
-							formatter: function(val, row, column, index) {
-								if (row.salary_type == 1) return '月薪';
-								if (row.salary_type == 2) return '日薪';
-								if (row.salary_type == 3) return '时薪';
-							}
-						},
-						{
-							"key": "salary",
-							"title": "综合工资",
-							"precision": 0,
-							"type": "number"
-						},
-						{
-							"key": "contract_days",
-							"title": "合同天数",
-							"type": "number"
-						},
-						{
-							"key": "confirm_id",
-							"title": "确认人姓名",
-							"type": "text"
-						},
-						{
-							"key": "comment",
-							"title": "备注",
-							"type": "text"
-						}
-					],
+					columns: this.table1.columns.filter(
+						(c) => !["update_date", "users.nickname"]
+						.includes(c.key)
+					),
 					pageIndex: 1,
 					pageSize: -1, // 此值为-1，代表导出所有数据
 				});

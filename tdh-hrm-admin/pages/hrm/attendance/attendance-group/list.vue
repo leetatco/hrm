@@ -18,7 +18,8 @@
 		<view class="btn-group">
 			<el-row>
 				<el-button type="success" size="small" icon="el-icon-circle-plus-outline"
-					v-if="$hasRole('admin') || $hasPermission('hrm-attendance-config-add')" @click="addBtn">添加</el-button>
+					v-if="$hasRole('admin') || $hasPermission('hrm-attendance-config-add')"
+					@click="addBtn">添加</el-button>
 			</el-row>
 		</view>
 
@@ -110,7 +111,7 @@
 						},
 						{
 							key: "shift_name",
-							title: "默认班次",
+							title: "班次",
 							type: "text",
 							width: colWidth - 40,
 							formatter: (val, row) => row.shiftInfo ? row.shiftInfo.shift_name : ''
@@ -247,8 +248,8 @@
 						company_id: '',
 						department_ids: [],
 						shift_id: '',
-						overtime_rule_id: '',
-						punch_rule_id: '',
+						overtime_rule_id: '6a6034bd149854562e6d5075',
+						punch_rule_id: '6aa8a3c06e5d2d757477552b',
 						calendar_code: '',
 						calendar_name: '',
 						calendar_year: null,
@@ -267,7 +268,7 @@
 							},
 							{
 								key: "shift_id",
-								title: "默认班次",
+								title: "班次",
 								type: "remote-select",
 								placeholder: "请选择班次",
 								width: colWidth,
@@ -289,6 +290,7 @@
 								key: "overtime_rule_id",
 								title: "加班规则",
 								type: "remote-select",
+								clearable: false,
 								placeholder: "请选择加班规则",
 								width: colWidth,
 								action: "admin/hrm/attendance/sys/overtimerule/getList",
@@ -306,6 +308,7 @@
 							{
 								key: "punch_rule_id",
 								title: "打卡规则",
+								clearable: false,
 								type: "remote-select",
 								placeholder: "请选择打卡规则",
 								width: colWidth,
@@ -413,7 +416,8 @@
 								placeholder: "部门外另行指定",
 								width: colWidth,
 								multiple: true,
-								action: "admin/hrm/employees/sys/getList",
+								tips: "同一部门有不同班次员工时，在此设定！",
+								action: "admin/hrm/employees/sys/getEmpToGroup",
 								columns: [{
 										key: "employee_id",
 										title: "工号",
@@ -441,7 +445,13 @@
 										width: 150,
 										mode: "%%"
 									}
-								]
+								],
+								formData: () => {
+									return {
+										company_id: this.form1.data.company_id,
+										department_ids: this.form1.data.department_ids
+									};
+								},
 							},
 							{
 								key: "punch_location_id",
@@ -553,11 +563,11 @@
 								message: "工作日历不能为空",
 								trigger: "change"
 							}],
-							punch_location_id: [{
-								required: true,
-								message: "允许打卡点不能为空",
-								trigger: "change"
-							}],
+							// punch_location_id: [{
+							// 	required: true,
+							// 	message: "允许打卡点不能为空",
+							// 	trigger: "change"
+							// }],
 							department_ids: [{
 								required: true,
 								message: "至少选择一个部门",
@@ -570,7 +580,7 @@
 							}],
 							shift_id: [{
 								required: true,
-								message: "默认班次不能为空",
+								message: "班次不能为空",
 								trigger: "change"
 							}]
 						},
@@ -614,7 +624,7 @@
 				if (!res.hasUnsealed) {
 					return true;
 				}
-			
+
 				const confirm = await new Promise(resolve => {
 					vk.confirm(
 						`检测到 ${res.unsealedCount} 条未封存的历史考勤数据（最早 ${res.earliestUnsealedDate}），修改配置前需要先封存。是否立即封存？`,
@@ -625,7 +635,7 @@
 					);
 				});
 				if (!confirm) return false;
-			
+
 				const sealRes = await vk.callFunction({
 					url: 'admin/hrm/attendance/sys/sealDailyData',
 					title: '封存中...',
@@ -695,12 +705,12 @@
 				this.departments = [];
 				this.$refs.table1.queryParam.formData.department_id = "";
 				this.$set(this.form1.data, "department_id", "");
-			
+
 				if (!e) {
 					this.search();
 					return;
 				}
-			
+
 				// 拿公司名（用于 tree-select 根节点 label）
 				let companyLabel = "";
 				let companyList = this.$refs.queryForm1 && this.$refs.queryForm1.options ?
@@ -709,7 +719,7 @@
 					const found = companyList.find(o => o.value === e);
 					if (found) companyLabel = found.label;
 				}
-			
+
 				let res = await vk.callFunction({
 					url: 'admin/hrm/department/pub/getList',
 					title: '请求中...',
@@ -717,16 +727,16 @@
 						company_id: e
 					},
 				});
-			
+
 				const deptTree = this.toTreeData(res.rows || []);
-			
+
 				// 把"公司"作为根节点包裹，形成"公司 → 部门"层级
 				const treeData = [{
 					value: e,
 					label: companyLabel || "公司",
 					children: deptTree
 				}];
-			
+
 				this.departments = treeData;
 				this.search();
 			},

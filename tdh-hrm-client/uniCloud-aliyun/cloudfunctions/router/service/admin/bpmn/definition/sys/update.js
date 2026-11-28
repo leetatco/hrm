@@ -51,10 +51,10 @@ module.exports = {
 		};
 		
 		// 检查原状态
-		const oldDef = await vk.baseDao.findById({ dbName: "bpmn-definition", id: _id });
-		if (oldDef && oldDef.status === 'active' && data.status !== 'inactive') {
-		    return { code: -1, msg: '已发布的流程无法直接修改，请先停用或创建新版本草稿' };
-		}
+		// const oldDef = await vk.baseDao.findById({ dbName: "bpmn-definition", id: _id });
+		// if (oldDef && oldDef.status === 'active' && data.status !== 'inactive') {
+		//     return { code: -1, msg: '已发布的流程无法直接修改，请先停用或创建新版本草稿' };
+		// }
 
 
 		// 参数验证结束

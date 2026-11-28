@@ -82,7 +82,7 @@
 					<text class="form-title">{{ formDialog.title }}</text>
 				</view>
 				<scroll-view scroll-y style="max-height: 70vh;">
-					<u-form :model="formData" ref="entryForm" label-position="left" label-width="180rpx">
+					<u-form :model="formData" ref="entryForm" label-position="left" label-width="200rpx">
 						<u-form-item label="员工姓名" prop="employee_name" required>
 							<u-input v-model="formData.employee_name" placeholder="请输入" />
 						</u-form-item>
@@ -131,6 +131,12 @@
 							<u-input v-model="formData.educational_id_label" type="select" placeholder="请选择学历"
 								@click="selectVisible.edu = true" />
 						</u-form-item>
+						<u-form-item label="购买保险" prop="insurance_id" required>
+							<u-radio-group v-model="formData.insurance_id">
+								<u-radio name="">是</u-radio>
+								<u-radio name="06">否</u-radio>
+							</u-radio-group>
+						</u-form-item>
 						<u-form-item label="住宿" prop="stay" required>
 							<u-radio-group v-model="formData.stay">
 								<u-radio :name="1">是</u-radio>
@@ -146,10 +152,10 @@
 						<u-form-item label="现住地址" prop="current_address" required>
 							<u-input v-model="formData.current_address" type="textarea" />
 						</u-form-item>
-						<u-form-item label="紧急联系人" prop="emergency_contact" required>
+						<u-form-item label="紧急联系人姓名" prop="emergency_contact" required>
 							<u-input v-model="formData.emergency_contact" />
 						</u-form-item>
-						<u-form-item label="联系人电话" prop="emergency_mobile" required>
+						<u-form-item label="紧急联系人电话" prop="emergency_mobile" required>
 							<u-input v-model="formData.emergency_mobile" />
 						</u-form-item>
 						<u-form-item label="婚姻状况" prop="marital_status" required>
@@ -300,6 +306,7 @@
 					id_card_back: '',
 					expected_salary: '', // 期望薪资
 					internal_name: '', // 介绍人
+					insurance_id: '', // 保险
 				},
 				formRules: {
 					employee_name: {
@@ -330,7 +337,7 @@
 							message: '手机号格式错误',
 							trigger: 'blur'
 						}
-					],
+					],					
 					nation_id: {
 						required: true,
 						message: '请选择民族'
@@ -357,7 +364,7 @@
 					},
 					emergency_contact: {
 						required: true,
-						message: '请输入紧急联系人'
+						message: '请输入紧急联系人姓名'
 					},
 					emergency_mobile: [{
 							required: true,
@@ -606,6 +613,7 @@
 					id_card_back: '',
 					expected_salary: '',
 					internal_name: '',
+					insurance_id: '', // 保险
 				};
 				this.avatarFileList = [];
 				this.attachFiles = [];
@@ -688,29 +696,30 @@
 					delete data._add_time;
 					delete data._update_time;
 
-					vk.confirm('所填内容将作为合同的重要依据,请务必仔细核对,尤其是身份证号,户口所在地和现住地址,确保填写清楚详细!', '温馨提示', '确定', '取消', async (
-						e) => {
-						if (e.confirm) {
-							const res = await vk.callFunction({
-								title: '请求中...',
-								url: action,
-								data
-							});
-							if (res.code === 0) {
-								uni.showToast({
-									title: '保存成功',
-									icon: 'success'
+					vk.confirm('所填内容将作为合同的重要依据,请务必仔细核对,尤其是身份证号、手机号码、户口所在地和现住地址,确保填写准确、清楚、详细！', '温馨提示',
+						'继续', '返回', async (
+							e) => {
+							if (e.confirm) {
+								const res = await vk.callFunction({
+									title: '请求中...',
+									url: action,
+									data
 								});
-								this.formDialog.show = false;
-								this.loadList(true);
-							} else {
-								uni.showToast({
-									title: res.message || '保存失败',
-									icon: 'none'
-								});
+								if (res.code === 0) {
+									uni.showToast({
+										title: '保存成功',
+										icon: 'success'
+									});
+									this.formDialog.show = false;
+									this.loadList(true);
+								} else {
+									uni.showToast({
+										title: res.message || '保存失败',
+										icon: 'none'
+									});
+								}
 							}
-						}
-					});
+						});
 				});
 			},
 			deleteEntry(item) {

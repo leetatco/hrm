@@ -45,6 +45,16 @@
 			"bsonType": "int",
 			"defaultValue": 0
 		},
+		"overtime_minutes": {
+			"title": "加班分钟数",
+			"bsonType": "int",
+			"defaultValue": 0
+		},
+		"rest_minutes": {
+		  "title": "休息分钟数",
+		  "bsonType": "int",
+		  "description": "固定天数班次模式下，员工当天的休息总分钟数"
+		},
 		"actual_attend_minutes": {
 			"title": "实际出勤分钟数",
 			"bsonType": "int",
@@ -123,12 +133,7 @@
 			"title": "旷工分钟数",
 			"bsonType": "int",
 			"defaultValue": 0
-		},
-		"overtime_minutes": {
-			"title": "加班分钟数",
-			"bsonType": "int",
-			"defaultValue": 0
-		},
+		},		
 		"overtime_compensatory_minutes": {
 			"title": "调休加班分钟数",
 			"bsonType": "int",
