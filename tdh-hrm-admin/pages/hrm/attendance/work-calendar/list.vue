@@ -6,10 +6,11 @@
 		</vk-data-table-query>
 
 		<!-- 操作按钮 -->
-		<view class="btn-group">
+		<view class="vk-table-button-box">
 			<el-row>
 				<el-button type="success" size="small" icon="el-icon-circle-plus-outline"
-					v-if="$hasRole('admin') || $hasPermission('hrm-attendance-config-add')" @click="addBtn">添加</el-button>
+					v-if="$hasRole('admin') || $hasPermission('hrm-attendance-config-add')"
+					@click="addBtn">添加</el-button>
 				<el-button type="primary" size="small" icon="el-icon-refresh"
 					v-if="$hasRole('admin') || $hasPermission('hrm-attendance-config-add')"
 					@click="batchGenerate">批量生成年份</el-button>
@@ -19,7 +20,8 @@
 		<!-- 表格区域：三级树形结构 -->
 		<vk-data-table ref="table1" :action="table1.action" :columns="table1.columns" :query-form-param="queryForm1"
 			:right-btns="table1.rightBtns" :selection="false" :row-no="false" :pagination="false"
-			:tree-props="table1.treeProps" row-key="_id" default-expand-all @update="updateBtn" @delete="deleteBtn">
+			:tree-props="table1.treeProps" row-key="_id" :default-expand-all="false" @update="updateBtn"
+			@delete="deleteBtn">
 		</vk-data-table>
 
 		<!-- 添加/编辑弹窗 -->
@@ -31,19 +33,26 @@
 		</vk-data-dialog>
 
 		<!-- 批量生成弹窗 -->
-		<vk-data-dialog v-model="batchForm.props.show" :title="batchForm.props.title" width="500px" mode="form"
+		<vk-data-dialog v-model="batchForm.props.show" :title="batchForm.props.title" width="520px" mode="form"
 			:close-on-click-modal="false">
-			<el-form ref="batchForm" :model="batchForm.data" :rules="batchForm.props.rules" label-width="120px"
+			<el-form ref="batchForm" :model="batchForm.data" :rules="batchForm.props.rules" label-width="130px"
 				style="padding: 10px 20px;">
 				<el-form-item label="年份" prop="year">
 					<el-input-number v-model="batchForm.data.year" :min="2000" :max="2100" :controls="false"
 						placeholder="请输入年份，如 2026" style="width: 100%;"></el-input-number>
 				</el-form-item>
 				<el-form-item label="工作日历名称" prop="calendar_name">
-					<el-input v-model="batchForm.data.calendar_name" placeholder="如：研发部工作日历" maxlength="50"></el-input>
+					<el-input v-model="batchForm.data.calendar_name" placeholder="如：研发部工作日历"
+						maxlength="50"></el-input>
+				</el-form-item>				
+				<el-form-item label="周六是否休息" prop="saturday_rest">
+					<el-radio-group v-model="batchForm.data.saturday_rest">
+						<el-radio :label="true">是</el-radio>
+						<el-radio :label="false">否</el-radio>
+					</el-radio-group>
 				</el-form-item>
-				<el-form-item label="周六是否上班" prop="saturday_work">
-					<el-radio-group v-model="batchForm.data.saturday_work">
+				<el-form-item label="周日是否休息" prop="sunday_rest">
+					<el-radio-group v-model="batchForm.data.sunday_rest">
 						<el-radio :label="true">是</el-radio>
 						<el-radio :label="false">否</el-radio>
 					</el-radio-group>
@@ -63,11 +72,11 @@
 	let originalForms = {};
 	const colWidth = 200;
 	let nowy = new Date(vk.pubfn.getOffsetTime(new Date(), {
-		mode: "before", // after 之后 before 之前
+		mode: "before",
 	})).getFullYear();
 
 	let nowm = new Date(vk.pubfn.getOffsetTime(new Date(), {
-		mode: "before", // after 之后 before 之前
+		mode: "before",
 	})).getMonth();
 
 	let nowm1 = nowm > 9 ? nowm : `0${nowm}`;
@@ -103,25 +112,26 @@
 						}
 					],
 					columns: [{
-							key: "title", // 兜底字段，实际显示走 formatter
-							title: "工作日历",
-							type: "text",
-							fixed: true,
-							width: colWidth,
+							key: "title",
+							title: "工作日历/年份/日期",
+							type: "html",
+							width: colWidth + 50,
+							// 去掉 fixed: true，避免树形展开图标因固定列而错位
+							align: "left",
 							formatter: (val, row) => {
-								// 年份行
+								let icon = "";
+								let name = "";
 								if (row.type === "year") {
-									return `${row.year}年`;
+									icon = "el-icon-date";
+									name = `${row.year}年`;
+								} else if (row.type === "calendar") {
+									icon = "el-icon-document";
+									name = row.calendar_name || "";
+								} else if (row.type === "date") {
+									icon = "el-icon-time";
+									name = row.calendar_date || "";
 								}
-								// 日历行
-								if (row.type === "calendar") {
-									return row.calendar_name || "";
-								}
-								// 日期行
-								if (row.type === "date") {
-									return row.calendar_date || "";
-								}
-								return val || "";
+								return `<i class="${icon}" style="margin-right: 10px; font-size: 16px; color: #409EFF;"></i><span>${name}</span>`;
 							}
 						},
 						{
@@ -154,7 +164,7 @@
 									tagType: "warning"
 								}
 							]
-						},
+						},						
 						{
 							key: "name",
 							title: "节日/调休说明",
@@ -238,7 +248,7 @@
 								}
 							],
 							mode: "="
-						},
+						},						
 						{
 							key: "name",
 							title: "节日说明",
@@ -301,7 +311,7 @@
 										label: "调休工作日"
 									}
 								]
-							},
+							},							
 							{
 								key: "name",
 								title: "节日/调休说明",
@@ -350,7 +360,8 @@
 					data: {
 						year: new Date().getFullYear(),
 						calendar_name: '',
-						saturday_work: false
+						saturday_rest: false,
+						sunday_rest: true
 					},
 					props: {
 						title: "批量生成工作日历",
@@ -389,7 +400,6 @@
 			},
 			/**
 			 * 配置变更前的封存检查
-			 * @returns {Boolean} true=可以继续，false=取消
 			 */
 			async beforeConfigChange() {
 				const res = await vk.callFunction({
@@ -483,7 +493,8 @@
 				this.batchForm.data = {
 					year: new Date().getFullYear(),
 					calendar_name: '',
-					saturday_work: false
+					saturday_rest: false,
+					sunday_rest: true
 				};
 				this.batchForm.props.show = true;
 				this.$nextTick(() => {
@@ -499,7 +510,8 @@
 					const {
 						year,
 						calendar_name,
-						saturday_work
+						saturday_rest,
+						sunday_rest
 					} = this.batchForm.data;
 					this.batchForm.props.loading = true;
 					try {
@@ -509,13 +521,15 @@
 							data: {
 								year,
 								calendar_name,
-								saturday_work
+								saturday_rest,
+								sunday_rest
 							}
 						});
 						if (result.code === 0) {
 							this.batchForm.props.show = false;
-							const satTip = saturday_work ? '（周六上班）' : '（周六休息）';
-							vk.alert(`成功生成【${calendar_name}（${year}）】工作日历${satTip}`, '提示', () => {
+							const satTip = saturday_rest ? '周六休息' : '周六上班';
+							const sunTip = sunday_rest ? '周日休息' : '周日上班';
+							vk.alert(`成功生成【${calendar_name}（${year}）】工作日历（${satTip}，${sunTip}）`, '提示', () => {
 								this.refresh();
 							});
 						} else {

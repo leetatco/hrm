@@ -75,22 +75,7 @@
 					}
 				}
 			}
-		},
-		"standard_work_minutes": {
-			"title": "每日标准工时（分钟）",
-			"bsonType": "int",
-			"description": "该班次每日标准应出勤工时，单位分钟，如480=8小时；用于日报表工时统计、出勤率与加班计算",
-			"minimum": 0,
-			"maximum": 1440,
-			"defaultValue": 480
-		},
-		"department_id": {
-			"title": "所属部门",
-			"bsonType": "string",
-			"foreignKey": "hrm-departments.department_id",
-			"description": "所属部门",
-			"trim": "both"
-		},
+		},				
 		"company_id": {
 			"title": "所属公司",
 			"bsonType": "string",

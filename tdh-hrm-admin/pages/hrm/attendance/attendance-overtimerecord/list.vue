@@ -45,7 +45,9 @@
 							</el-tag>
 						</el-descriptions-item>
 						<el-descriptions-item
-							label="加班时长">{{ vk.myfn.formatMinutes(detailDialog.data.total_minutes) }}</el-descriptions-item>
+							label="申请加班时长">{{ vk.myfn.formatMinutes(detailDialog.data.apply_total_minutes) }}</el-descriptions-item>
+						<el-descriptions-item
+							label="实际加班时长">{{ vk.myfn.formatMinutes(detailDialog.data.total_minutes) }}</el-descriptions-item>
 						<el-descriptions-item label="汇入状态">
 							<el-tag :type="getImportStatusType(detailDialog.data.import_status)">
 								{{ getImportStatusText(detailDialog.data.import_status) }}
@@ -138,8 +140,15 @@
 							width: colWidth - 60
 						},
 						{
+							key: "apply_total_minutes",
+							title: "申请实际加班时长",
+							type: "text",
+							width: colWidth - 40,
+							formatter: (val) => vk.myfn.formatMinutes(val)
+						},
+						{
 							key: "total_minutes",
-							title: "加班时长",
+							title: "实际实际加班时长",
 							type: "text",
 							width: colWidth - 40,
 							formatter: (val) => vk.myfn.formatMinutes(val)
@@ -358,7 +367,7 @@
 						},
 						{
 							key: "total_minutes",
-							title: "加班时长",
+							title: "实际加班时长",
 							type: "text",
 							formatter: (val) => vk.myfn.formatMinutes(val)
 						},

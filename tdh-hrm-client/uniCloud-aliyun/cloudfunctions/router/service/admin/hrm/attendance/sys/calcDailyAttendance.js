@@ -253,17 +253,23 @@ function calcOneDay(employeeId, dateStr, util, params, exemptionMap, empInfoMap,
 	const outingMinutes = outingRecords.reduce((sum, r) => sum + (r.total_minutes || 0), 0);
 
 	const leaveMinutes = leaveRows.reduce((sum, r) => sum + (r.total_minutes || 0), 0);
-	const tripMinutes = tripRows.reduce((sum, r) => sum + calcOverlapMinutes(r.start_time, r.end_time, dayStartTs,
-		dayEndTs), 0);
+	const tripMinutes = tripRows.reduce((sum, r) => sum + (r.total_minutes || 0), 0);
 	const compMinutes = compRows.reduce((sum, r) => sum + (r.total_minutes || 0), 0);
 
 	let overtimeCompensatoryMinutes = 0,
+		applyTotalMinutes = 0,
 		overtimePaidMinutes = 0;
 	for (const r of overtimeRows) {
 		if (r.overtime_type === 'compensatory') overtimeCompensatoryMinutes += r.total_minutes || 0;
 		else if (r.overtime_type === 'paid') overtimePaidMinutes += r.total_minutes || 0;
+		applyTotalMinutes += r.apply_total_minutes || 0;
 	}
 	const overtimeMinutesFromRecord = overtimeCompensatoryMinutes + overtimePaidMinutes;
+
+	// ★ 新增：当天有加班单汇入记录时，迟到/早退直接取汇入记录里的值。
+	// hrm-attendance-overtimerecord 的 late_minutes / early_minutes 是 importApplication 汇入时
+	// 按加班申请单的时段算好落库的；日报不再按班次重算，避免出现"迟到里混进早退"的错位。
+	const overtimeLateEarly = resolveOvertimeLateEarly(overtimeRows);
 
 	const leaveRecords = leaveRows.map(r => ({
 		leave_type: r.leave_type,
@@ -287,6 +293,7 @@ function calcOneDay(employeeId, dateStr, util, params, exemptionMap, empInfoMap,
 	}));
 	const overtimeRecords = overtimeRows.map(r => ({
 		overtime_date: r.overtime_date,
+		apply_total_minutes: r.apply_total_minutes,
 		total_minutes: r.total_minutes,
 		overtime_type: r.overtime_type,
 		morning_range: r.morning_range || null,
@@ -309,7 +316,10 @@ function calcOneDay(employeeId, dateStr, util, params, exemptionMap, empInfoMap,
 		outBefore,
 		outAfter
 	} = getPunchWindow(punchRule);
-	const shouldAttendMinutes = calcShouldAttendMinutes(segments, shift);
+
+	// 如果考勤组配置了标准工时，优先提取出来
+	const groupStandardMinutes = groupRes?.standard_work_minutes || 0;
+	const shouldAttendMinutes = calcShouldAttendMinutes(segments, shift, groupStandardMinutes);
 
 	// 获取当天的日期类型 (查日历)
 	let dateType = 1;
@@ -377,7 +387,7 @@ function calcOneDay(employeeId, dateStr, util, params, exemptionMap, empInfoMap,
 		}
 
 		// 既没打卡，也没假勤 -> 记旷工
-		const standardMinutes = shouldAttendMinutes || 480;
+		const standardMinutes = shouldAttendMinutes || groupStandardMinutes || 480;
 		const record = buildRecord({
 			employeeId,
 			employeeName,
@@ -446,8 +456,9 @@ function calcOneDay(employeeId, dateStr, util, params, exemptionMap, empInfoMap,
 			segments: [],
 			shouldAttendMinutes,
 			actualAttendMinutes,
-			lateMinutes: 0,
-			earlyMinutes: 0,
+			lateMinutes: overtimeLateEarly ? overtimeLateEarly.late : 0,
+			earlyMinutes: overtimeLateEarly ? overtimeLateEarly.early : 0,
+			lateEarlySource: overtimeLateEarly ? 'overtime' : 'punch',
 			absentMinutes: 0,
 			restMinutes: 0,
 			overtimeMinutes: overtimeMinutesFromRecord,
@@ -536,10 +547,22 @@ function calcOneDay(employeeId, dateStr, util, params, exemptionMap, empInfoMap,
 	// =========================================================
 	let totalLate = matchResult.totalLate;
 	let totalEarly = matchResult.totalEarly;
+	let lateEarlySource = 'punch'; // punch=按班次打卡计算，overtime=取自加班单汇入记录
+
+	// ★ 新增：当天存在加班单汇入记录时，迟到/早退以汇入记录为准（不再按班次重算）
+	if (overtimeLateEarly) {
+		totalLate = overtimeLateEarly.late;
+		totalEarly = overtimeLateEarly.early;
+		lateEarlySource = 'overtime';
+		// 明细段同步：迟到挂到首段、早退挂到末段，保证 segments 合计与 late/early 一致
+		applyLateEarlyToSegments(matchResult.segmentResults, totalLate, totalEarly);
+	}
+
 	let absentMinutes = 0;
 	let attendanceStatus = 1;
 	let otMinutes = 0;
 
+	console.log('totalLate:', totalLate, 'totalEarly:', totalEarly, 'source:', lateEarlySource);
 	// 迟到早退共存规则
 	if (totalLate > 0 && totalEarly > 0) {
 		switch (abnormalRule.late_early_coexist_rule) {
@@ -571,28 +594,33 @@ function calcOneDay(employeeId, dateStr, util, params, exemptionMap, empInfoMap,
 
 	let realMissingCount = matchResult.segmentResults.filter(s => s.missing_in || s.missing_out).length;
 	const absentThreshold = params.absent_threshold_minutes || 30;
-	const standardMinutes = shift?.standard_work_minutes || shouldAttendMinutes || 480;
+	const standardMinutes = groupRes?.standard_work_minutes || shouldAttendMinutes || 480;
+
+	// 只要当天是休息日或节假日，且有打卡记录，就认为是休息日加班
+	const isRestDayOvertime = (dateType === 2 || dateType === 3) && clockRows.length > 0;
 
 	if (shift?.shift_type === 3) {
 		// ★ 修改点：固定天数班次的判定逻辑
-		if (actualWorkMinutes < standardMinutes) {
-			absentMinutes = standardMinutes - actualWorkMinutes;
-			attendanceStatus = 0; // 工时不够算异常
-		} else if (actualWorkMinutes > standardMinutes) {
-			// 工时超出了，超出的部分算加班
-			otMinutes = actualWorkMinutes - standardMinutes;
-			attendanceStatus = 6; // 状态改为加班			
+		if (isRestDayOvertime) {
+			// 【场景A：休息日/节假日打卡】
+			// 此时应出勤为0，打卡的总时长全算加班
+			absentMinutes = 0;
+			otMinutes = actualWorkMinutes; // 打卡的总时长全算加班
+			attendanceStatus = 6; // 状态：加班
 		} else {
-			attendanceStatus = 1; // 刚好够，正常
+			// 【场景B：工作日】
+			if (actualWorkMinutes < standardMinutes) {
+				absentMinutes = standardMinutes - actualWorkMinutes;
+				attendanceStatus = 0; // 工时不够算异常
+			} else if (actualWorkMinutes > standardMinutes) {
+				// 工时超出了，超出的部分算加班
+				otMinutes = actualWorkMinutes - standardMinutes;
+				attendanceStatus = 1; // 状态改为加班			
+			} else {
+				attendanceStatus = 1; // 刚好够，正常
+			}
 		}
 
-		// 法定节假日/周末打卡了，全算加班
-		if ((dateType === 2 || dateType === 3) && clockRows.length > 0) {
-			attendanceStatus = 6;
-			otMinutes = actualWorkMinutes; // 全算加班
-		} else {
-			attendanceStatus = 1
-		}
 	} else {
 		// 常规班次逻辑保持不变
 		if (matchResult.allMissing && leaveMinutes === 0 && tripMinutes === 0 && compMinutes === 0 && outingMinutes ===
@@ -611,7 +639,7 @@ function calcOneDay(employeeId, dateStr, util, params, exemptionMap, empInfoMap,
 		}
 	}
 
-	// 最终计算
+	// 最终计算	
 	let punchWorkMinutes = actualWorkMinutes;
 	if (shift?.shift_type !== 3) {
 		punchWorkMinutes = 0;
@@ -620,9 +648,38 @@ function calcOneDay(employeeId, dateStr, util, params, exemptionMap, empInfoMap,
 		}
 	}
 
-	const finalShouldAttend = shift?.shift_type === 3 ? standardMinutes : (shouldAttendMinutes +
-		overtimeMinutesFromRecord);
-	const finalPunchWork = punchWorkMinutes + overtimeMinutesFromRecord;
+	// ★ 新增修改：如果是休息日加班，迟到早退全部清零
+	if (isRestDayOvertime) {
+		totalLate = 0;
+		totalEarly = 0;
+		// 同时把时段明细里的迟到早退也清零，防止前端详情页看到异常数据
+		if (matchResult.segmentResults) {
+			matchResult.segmentResults.forEach(seg => {
+				seg.late_minutes = 0;
+				seg.early_minutes = 0;
+			});
+		}
+	}
+
+	let finalShouldAttend = 0,
+		finalPunchWork = 0;
+
+	if (isRestDayOvertime) {
+		// 【场景：休息日/节假日加班】
+		if (shift?.shift_type === 3) {
+			// 固定工时休息日加班：应出勤 0，实际出勤 = 打卡时长
+			finalShouldAttend = 0;
+			finalPunchWork = actualWorkMinutes;
+		} else {
+			// 常规班次休息日加班：应出勤 = 申请时长（如果没申请单，应出勤为0，全算加班）
+			finalShouldAttend = applyTotalMinutes > 0 ? applyTotalMinutes : 0;
+			finalPunchWork = applyTotalMinutes > 0 ? overtimeMinutesFromRecord : actualWorkMinutes;
+		}
+	} else {
+		// 【场景：工作日】
+		finalShouldAttend = standardMinutes;
+		finalPunchWork = standardMinutes + Math.max(0, otMinutes); // 如果有超出标准工时的，算作加班
+	}
 
 	const actualAttendMinutes = calcActualAttendMinutes({
 		shouldAttendMinutes: finalShouldAttend,
@@ -655,6 +712,7 @@ function calcOneDay(employeeId, dateStr, util, params, exemptionMap, empInfoMap,
 		actualAttendMinutes,
 		lateMinutes: totalLate,
 		earlyMinutes: totalEarly,
+		lateEarlySource,
 		absentMinutes,
 		restMinutes: restMinutes,
 		overtimeMinutes: otMinutes + overtimeMinutesFromRecord, // ★ 核心修正：包含了固定工时超时的部分
@@ -799,6 +857,57 @@ function matchSegments(clockRows, segments, remedyList, outingRanges, inBefore, 
 		hasMissing,
 		allMissing
 	};
+}
+
+// ==============================================================================
+// ★ 加班单汇入记录的迟到/早退取值
+// 汇入（importApplication）时已按加班申请单的时段算好 late_minutes / early_minutes 并落库，
+// 这里直接取用，不再拿班次时间去重算。
+// 返回值：{ late, early, count } 或 null（当天没有可用汇入记录时不覆盖打卡计算结果）
+// ==============================================================================
+function resolveOvertimeLateEarly(overtimeRows) {
+	if (!Array.isArray(overtimeRows) || overtimeRows.length === 0) return null;
+
+	// 只认已汇入成功的记录（import_status: 1=成功，2=失败不参与）
+	const validRows = overtimeRows.filter(r => r && (r.import_status === undefined || r.import_status === 1));
+	if (validRows.length === 0) return null;
+
+	// 老数据可能没有这两个字段，没有就不覆盖，保持按打卡计算的逻辑
+	const hasField = validRows.some(r => typeof r.late_minutes === 'number' || typeof r.early_minutes === 'number');
+	if (!hasField) return null;
+
+	let late = 0,
+		early = 0;
+	for (const r of validRows) {
+		late += Number(r.late_minutes) || 0;
+		early += Number(r.early_minutes) || 0;
+	}
+
+	return {
+		late: Math.max(0, Math.round(late)),
+		early: Math.max(0, Math.round(early)),
+		count: validRows.length
+	};
+}
+
+// 把取到的迟到/早退回写到时段明细：迟到挂首段、早退挂末段，保证明细合计与合计字段一致
+function applyLateEarlyToSegments(segmentResults, late, early) {
+	if (!Array.isArray(segmentResults) || segmentResults.length === 0) return;
+
+	for (const s of segmentResults) {
+		s.late_minutes = 0;
+		s.early_minutes = 0;
+	}
+
+	if (late > 0) {
+		const firstSeg = segmentResults.find(s => s.clock_in) || segmentResults[0];
+		if (firstSeg) firstSeg.late_minutes = late;
+	}
+	if (early > 0) {
+		const lastSeg = [...segmentResults].reverse().find(s => s.clock_out) || segmentResults[segmentResults.length -
+			1];
+		if (lastSeg) lastSeg.early_minutes = early;
+	}
 }
 
 // ==================== 日期工具 ====================
@@ -1306,10 +1415,12 @@ function buildRecord(data) {
 		actual_attend_minutes: data.actualAttendMinutes,
 		late_minutes: data.lateMinutes,
 		early_minutes: data.earlyMinutes,
+		late_early_source: data.lateEarlySource || 'punch', // punch=按班次打卡计算；overtime=取自加班单汇入记录
 		absent_minutes: data.absentMinutes,
 		overtime_minutes: data.overtimeMinutes,
 		rest_minutes: data.restMinutes,
 		overtime_compensatory_minutes: data.overtimeCompensatoryMinutes || 0,
+		apply_total_minutes: data.applyTotalMinutes || 0, // 申请单上的总时长
 		overtime_paid_minutes: data.overtimePaidMinutes || 0,
 		leave_minutes: data.leaveMinutes,
 		trip_minutes: data.tripMinutes,
@@ -1403,17 +1514,27 @@ function getPunchWindow(punchRule) {
 	};
 }
 
-function calcShouldAttendMinutes(segments, shift) {
+function calcShouldAttendMinutes(segments, shift, groupStandardMinutes = 0) {
 	let total = 0;
+
+	// 1. 如果是固定天数/综合工时班次（shift_type === 3）
 	if (shift && shift.shift_type === 3) {
-		total = shift.standard_work_minutes || 0;
+		// 用考勤组的每日标准工时
+		total = groupStandardMinutes || 480;
 	} else {
-		if (Array.isArray(segments)) {
+		// 2. 常规班次，如果配了 segments（具体上下班时间），直接累加时长
+		if (Array.isArray(segments) && segments.length > 0) {
 			for (const seg of segments) {
-				if (seg.start_time && seg.end_time) total += toMinutes(seg.end_time) - toMinutes(seg.start_time);
+				if (seg.start_time && seg.end_time) {
+					total += toMinutes(seg.end_time) - toMinutes(seg.start_time);
+				}
 			}
+		} else {
+			// 3. 兜底：如果是常规班次，但没配 segments，就用考勤组的，再没有就默认 480
+			total = groupStandardMinutes || 480;
 		}
 	}
+
 	return total;
 }
 
@@ -1437,9 +1558,16 @@ function calcActualAttendMinutes({
 	leaveMinutes,
 	absentMinutes
 }) {
+	// 如果是休息日加班，标准应出勤是 0，但实际打卡了
+	if (shouldAttendMinutes === 0 && (punchWorkMinutes > 0 || tripMinutes > 0 || outingMinutes > 0)) {
+		return punchWorkMinutes + tripMinutes + outingMinutes;
+	}
+
 	if (!shouldAttendMinutes || shouldAttendMinutes <= 0) return 0;
+
 	const absenceTotal = leaveMinutes + compMinutes + absentMinutes;
 	if (absenceTotal >= shouldAttendMinutes) return 0;
+
 	const deemed = tripMinutes + outingMinutes + compMinutes;
 	return Math.min(shouldAttendMinutes, deemed + punchWorkMinutes);
 }

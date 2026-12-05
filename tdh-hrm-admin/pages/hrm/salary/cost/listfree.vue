@@ -215,7 +215,7 @@
 							key: "attendance_ym",
 							title: "考勤日期",
 							type: "date",
-							dateType: "date",
+							dateType: "month",
 							valueFormat: "yyyy-MM",
 							format: "yyyy-MM",
 							"mode": "="
@@ -283,7 +283,7 @@
 								key: "attendance_ym",
 								title: "考勤日期",
 								type: "date",
-								dateType: "date",
+								dateType: "month",
 								valueFormat: "yyyy-MM",
 								format: "yyyy-MM",
 								"width": colWidth

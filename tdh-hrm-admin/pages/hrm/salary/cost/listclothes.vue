@@ -32,15 +32,15 @@
 		<!-- 表格组件结束 -->
 
 		<!-- 添加或编辑的弹窗开始 -->
-		<vk-data-dialog v-model="form1.props.show" :title="form1.props.title" width="2100rpx" mode="form"
+		<vk-data-dialog v-model="form1.props.show" :title="form1.props.title" width="900rpx" mode="form"
 			:close-on-click-modal="false">
 			<vk-data-form ref="form1" v-model="form1.data" :rules="form1.props.rules" :action="form1.props.action"
-				:form-type="form1.props.formType" :columns='form1.props.columns' label-width="80px"
-				@success="form1.props.show = false;refresh();" :footer-show="false"></vk-data-form>
-			<template v-slot:footer>
+				:form-type="form1.props.formType" :columns='form1.props.columns' label-width="120px"
+				@success="form1.props.show = false;refresh();" ></vk-data-form>
+			<!-- <template v-slot:footer>
 				<el-button @click="form1.props.show = false">取 消</el-button>
 				<el-button type="primary" @click="submit">确 定</el-button>
-			</template>
+			</template> -->
 		</vk-data-dialog>
 		<!-- 添加或编辑的弹窗结束
 
@@ -84,6 +84,13 @@
 							title: '详细',
 							show: (item) => {
 								return this.$hasRole('admin') || this.$hasPermission('hrm-attendance-config-view')
+							}
+						},
+						{
+							mode: 'update',
+							title: '编辑',
+							show: (item) => {
+								return this.$hasRole('admin') || this.$hasPermission('hrm-attendance-config-edit')
 							}
 						},
 						{
@@ -233,118 +240,54 @@
 								type: "date",
 								dateType: "month",
 								valueFormat: "yyyy-MM",
-								format: "yyyy-MM",
-								"width": colWidth
+								format: "yyyy-MM"
+							}, {
+								key: "card",
+								title: "员工姓名",
+								type: "table-select",
+								placeholder: "选择员工",
+								action: "admin/hrm/employees/sys/getList",
+								multiple: false,
+								columns: [{
+										key: "employee_name",
+										title: "员工姓名",
+										type: "text",
+										nameKey: true
+									},
+									{
+										key: "card",
+										title: "身份证号码",
+										type: "text",
+										idKey: true
+
+									}
+								],
+								queryColumns: [{
+										key: "employee_name",
+										title: "员工姓名",
+										type: "text",
+										width: 150,
+										mode: "%%"
+									},
+									{
+										key: "card",
+										title: "身份证号码",
+										type: "text",
+										width: 150,
+										mode: "%%"
+									}
+
+								]
+							},							
+							{
+								"key": "clothes_cost",
+								"title": "工衣费用(元)",
+								"type": "number"
 							},
 							{
-								key: "employee_list",
-								title: "人员列表",
-								type: "array<object>",
-								required: true,
-								itemWidth: 120,
-								columnIndexWidth: 40,
-								showAdd: true,
-								showClear: true,
-								showSort: false,
-								rightBtns: [
-									"copy",
-									"delete"
-								],
-								columns: [{
-										key: "card",
-										title: "员工",
-										type: "table-select",
-										placeholder: "选择员工",
-										action: "admin/hrm/employees/sys/getList",
-										multiple: false,
-										columns: [{
-												key: "employee_name",
-												title: "员工姓名",
-												type: "text",
-												nameKey: true
-											},
-											{
-												key: "card",
-												title: "身份证号码",
-												type: "text",
-												idKey: true
-
-											}
-										],
-										queryColumns: [{
-												key: "employee_name",
-												title: "员工姓名",
-												type: "text",
-												width: 150,
-												mode: "%%"
-											},
-											{
-												key: "card",
-												title: "身份证号码",
-												type: "text",
-												width: 150,
-												mode: "%%"
-											}
-										],
-										watch: this.getYears,
-										rules: [{
-											"required": true,
-											"message": "必填项",
-											"trigger": [
-												"change",
-												"blur"
-											]
-										}]
-									},
-									{
-										key: "clothes_cost",
-										title: "工衣费用",
-										precision: 0,
-										type: "number",
-										controls: "true",
-										min: -1000,
-										width: colWidth,
-										rules: [{
-											"required": true,
-											"message": "必填项",
-											"trigger": [
-												"change",
-												"blur"
-											]
-										}],
-									},
-									{
-										key: "years",
-										title: "入职年限",
-										type: "text",
-										required: true,
-										disabled: true,
-										width: colWidth - 100,
-										placeholder: "自动"
-									},
-									{
-										key: "getdate",
-										title: "领工衣时间",
-										type: "textarea",
-										disabled: true,
-										maxlength: "100",
-										showWordLimit: true,
-										width: colWidth - 50,
-										placeholder: "自动"
-									},
-									{
-										key: "comment",
-										title: "备注",
-										type: "textarea",
-										maxlength: "100",
-										showWordLimit: true,
-										width: colWidth,
-										autosize: {
-											minRows: 3,
-											maxRows: 20
-										}
-									}
-								]
+								"key": "comment",
+								"title": "备注",
+								"type": "text"
 							}
 						],
 						// 表单验证规则
@@ -354,7 +297,12 @@
 								message: "该项不能为空",
 								trigger: ['blur', 'change']
 							}],
-							employee_list: [{
+							card: [{
+								required: true,
+								message: "该项不能为空",
+								trigger: ['blur', 'change']
+							}],
+							other_cost: [{
 								required: true,
 								message: "该项不能为空",
 								trigger: ['blur', 'change']
@@ -433,22 +381,22 @@
 				}
 
 				vk.confirm(`确定要根据【${targetYm}】抓取审核单并计算工衣费用吗？\n（存在的数据将被覆盖更新）`, async (res) => {
-					if (!res.confirm) return;					
-						// 调用 vk 框架后端云函数
-						const costRes = await vk.callFunction({
-							url: 'admin/hrm/salary/sys/clothes/importCost',
-							title: '处理中...',
-							data: {
-								attendance_ym: targetYm
-							}
-						});
-						if (costRes.code === 0) {
-							vk.alert(
-								`处理成功！\n共汇总 ${costRes.total} 位员工，新增 ${costRes.addCount} 条，更新 ${costRes.updateCount} 条。`,
-								"提示", "确定", () => {
-									this.refresh();
-								})
-						} 					
+					if (!res.confirm) return;
+					// 调用 vk 框架后端云函数
+					const costRes = await vk.callFunction({
+						url: 'admin/hrm/salary/sys/clothes/importCost',
+						title: '处理中...',
+						data: {
+							attendance_ym: targetYm
+						}
+					});
+					if (costRes.code === 0) {
+						vk.alert(
+							`处理成功！\n共汇总 ${costRes.total} 位员工，新增 ${costRes.addCount} 条，更新 ${costRes.updateCount} 条。`,
+							"提示", "确定", () => {
+								this.refresh();
+							})
+					}
 				});
 
 			},

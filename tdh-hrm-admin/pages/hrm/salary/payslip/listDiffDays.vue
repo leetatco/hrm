@@ -304,8 +304,7 @@
 							type: "date",
 							dateType: "months",
 							valueFormat: "yyyy-MM",
-							format: "yyyy-MM",
-							mode: '[]'
+							format: "yyyy-MM"
 						},
 						{
 							key: "company_id",

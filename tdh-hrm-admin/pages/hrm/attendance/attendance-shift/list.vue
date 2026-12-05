@@ -6,11 +6,7 @@
 			<template v-slot:company_id="{form}">
 				<vk-data-input-tree-select v-model="form.company_id" action="admin/hrm/company/sys/getList"
 					:props="{ list:'rows', value:'company_id', label:'company_name', children:'children' }"
-					@change="toCompany" placeholder="请选择"></vk-data-input-tree-select>
-			</template>
-			<template v-slot:department_id="{form}">
-				<vk-data-input-tree-select v-model="form.department_id" :localdata="departments" placeholder="请选择"
-					@change="toDepartment"></vk-data-input-tree-select>
+					placeholder="请选择"></vk-data-input-tree-select>
 			</template>
 		</vk-data-table-query>
 
@@ -47,7 +43,6 @@
 	export default {
 		data() {
 			return {
-				departments: [],
 				table1: {
 					action: "admin/hrm/attendance/sys/shift/getList",
 					treeProps: {
@@ -75,10 +70,9 @@
 					],
 					columns: [{
 							key: "company_name",
-							title: "公司/部门/班次",
+							title: "公司/班次",
 							type: "html",
 							width: colWidth,
-							// 去掉 fixed: true，避免树形展开图标因固定列而错位
 							align: "left",
 							formatter: (val, row) => {
 								let icon = "";
@@ -86,15 +80,11 @@
 								if (row.type === "company") {
 									icon = "el-icon-office-building";
 									name = row.company_name || (row.companys && row.companys.company_name) || "";
-								} else if (row.type === "department") {
-									icon = "el-icon-folder";
-									name = row.department_name || (row.departments && row.departments
-										.department_name) || "";
 								} else if (row.type === "shift") {
 									icon = "el-icon-timer";
 									name = row.shift_name || "";
 								}
-								return `<i class="${icon}" style="margin-right: 10px; font-size: 16px;"></i><span>${name}</span>`;
+								return `<i class="${icon}" style="margin-right: 10px; font-size: 16px; color: #409EFF;"></i><span>${name}</span>`;
 							}
 						},
 						{
@@ -114,7 +104,7 @@
 						},
 						{
 							key: "segments",
-							title: "班次时段",
+							title: "上班时段",
 							type: "text",
 							width: colWidth + 100,
 							formatter: (val, row) => {
@@ -134,13 +124,6 @@
 								return val.map(rest => `${rest.name} ${rest.start_time}~${rest.end_time}`).join(
 									'，');
 							}
-						},
-						{
-							key: "standard_work_minutes",
-							title: "每日标准工时",
-							type: "text",
-							width: colWidth - 40,
-							formatter: (val) => val ? vk.myfn.formatMinutes(val) : ''
 						},
 						{
 							key: "status",
@@ -231,13 +214,6 @@
 							type: "text",
 							width: colWidth - 50,
 							mode: "="
-						},
-						{
-							key: "department_id",
-							title: "所属部门",
-							type: "text",
-							width: colWidth - 50,
-							mode: "="
 						}
 					]
 				},
@@ -246,7 +222,6 @@
 						shift_name: '',
 						shift_type: 1,
 						company_id: "",
-						department_id: "",
 						segments: [{
 								name: '上午',
 								start_time: '08:30',
@@ -331,34 +306,15 @@
 									value: "company_id",
 									label: "company_name",
 									children: "children"
-								},
-								watch: ({
-									value,
-									$set
-								}) => {
-									let item = vk.pubfn.getListItem(this.form1.props.columns, "key",
-										"department_id");
-									item.actionData.company_id = value;
-									this.$set(this.form1.data, item.key, "");
 								}
-							},
+							},							
 							{
-								key: "department_id",
-								title: "所属部门",
-								type: "tree-select",
-								width: colWidth,
-								required: true,
-								action: "admin/hrm/department/pub/getList",
-								props: {
-									list: "rows",
-									value: "department_id",
-									label: "department_name",
-									children: "children"
-								},
-								actionData: {
-									company_id: "",
-								}
-							},
+								key: "remark",
+								title: "备注",
+								type: "textarea",
+								maxlength: 500,
+								width: colWidth+100
+							}, 
 							{
 								key: "status",
 								title: "状态",
@@ -367,14 +323,8 @@
 								defaultValue: true
 							},
 							{
-								key: "standard_work_minutes",
-								title: "每日标准工时",
-								type: "number",
-								width: colWidth - 40
-							},
-							{
 								key: "segments",
-								title: "班次时段",
+								title: "上班时段",
 								type: "array<object>",
 								itemWidth: 400,
 								showAdd: true,
@@ -497,13 +447,6 @@
 										}]
 									}
 								]
-							},
-							{
-								key: "remark",
-								title: "备注",
-								type: "textarea",
-								maxlength: 500,
-								width: colWidth * 3
 							}
 						],
 						rules: {
@@ -520,11 +463,6 @@
 							company_id: [{
 								required: true,
 								message: "所属公司不能为空",
-								trigger: ['blur', 'change']
-							}],
-							department_id: [{
-								required: true,
-								message: "所属部门不能为空",
 								trigger: ['blur', 'change']
 							}]
 						},
@@ -560,8 +498,6 @@
 				this.$refs.table1.refresh();
 			},
 			resetForm() {
-				this.departments = [];
-				this.$set(this.form1, "department_id", "");
 				vk.pubfn.resetForm(originalForms, this);
 			},
 			async beforeConfigChange() {
@@ -615,9 +551,6 @@
 				if (!canEdit) return;
 				if (item.type !== "shift") return;
 
-				let departmentItem = vk.pubfn.getListItem(this.form1.props.columns, "key", "department_id");
-				departmentItem.actionData.company_id = item.company_id;
-
 				this.form1.props.action = 'admin/hrm/attendance/sys/shift/update';
 				this.form1.props.formType = 'update';
 				this.form1.props.title = '编辑班次';
@@ -642,61 +575,6 @@
 						_id: item._id
 					}
 				});
-			},
-			toTreeData(originalData) {
-				if (!originalData || !Array.isArray(originalData)) return [];
-				const convertNode = (node) => {
-					return {
-						value: node.department_id,
-						label: node.department_name,
-						manager: node.department_manager_id,
-						children: node.children && node.children.length > 0 ?
-							node.children.map(child => convertNode(child)) : []
-					};
-				};
-				return originalData
-					.filter(item => vk.pubfn.isNull(item.parent_department_id))
-					.map(root => convertNode(root));
-			},
-			async toCompany(e) {
-				this.departments = [];
-				this.$refs.table1.queryParam.formData.department_id = "";
-				this.$set(this.form1.data, "department_id", "");
-
-				if (!e) {
-					this.search();
-					return;
-				}
-
-				let companyLabel = "";
-				let companyList = this.$refs.queryForm1 && this.$refs.queryForm1.options ?
-					this.$refs.queryForm1.options.company_id : null;
-				if (Array.isArray(companyList)) {
-					const found = companyList.find(o => o.value === e);
-					if (found) companyLabel = found.label;
-				}
-
-				let res = await vk.callFunction({
-					url: 'admin/hrm/department/pub/getList',
-					title: '请求中...',
-					data: {
-						company_id: e
-					},
-				});
-
-				const deptTree = this.toTreeData(res.rows || []);
-				const treeData = [{
-					value: e,
-					label: companyLabel || "公司",
-					children: deptTree
-				}];
-
-				this.departments = treeData;
-				this.search();
-			},
-			toDepartment(e) {
-				this.$set(this.queryForm1.formData, "department_id", e);
-				this.search();
 			}
 		}
 	};

@@ -39,7 +39,7 @@
 			:close-on-click-modal="false">
 			<vk-data-form v-model="form1.data" :rules="form1.props.rules" :action="form1.props.action"
 				:form-type="form1.props.formType" :columns='form1.props.columns' label-width="120px"
-				:before-action="form1.props.beforeAction" :inline="true" :columnsNumber="2">
+				:before-action="form1.props.beforeAction" :inline="true" :columnsNumber="2"
 				@success="form1.props.show = false;refresh();"></vk-data-form>
 		</vk-data-dialog>
 		<!-- 添加或编辑的弹窗结束 -->
@@ -82,6 +82,28 @@
 			const v = Number(data[key]);
 			return sum + (isNaN(v) ? 0 : v);
 		}, 0);
+	}
+
+	// 计算两个对象的差异字段（仅比较薪资相关字段）
+	function getSalaryDiff(oldData, newData) {
+		const keys = ['salary_type', 'total_salary', 'rest_type', 'confirm_id', 'comment', ...SALARY_DETAIL_FIELDS];
+		const diff = {};
+		keys.forEach(key => {
+			const oldVal = oldData[key] === undefined || oldData[key] === null ? '' : oldData[key];
+			const newVal = newData[key] === undefined || newData[key] === null ? '' : newData[key];
+			// 数值比较用 Number
+			const isNumberField = key === 'salary_type' || key === 'total_salary' ||
+				SALARY_DETAIL_FIELDS.includes(key);
+			const oldCmp = isNumberField ? (Number(oldVal) || 0) : String(oldVal);
+			const newCmp = isNumberField ? (Number(newVal) || 0) : String(newVal);
+			if (oldCmp !== newCmp) {
+				diff[key] = {
+					old: oldVal,
+					new: newVal
+				};
+			}
+		});
+		return diff;
 	}
 
 	export default {
@@ -535,9 +557,20 @@
 								}
 							}
 						],
-						// ===== 请求前拦截：月薪人员薪资明细合计必须等于综合工资 =====
-						beforeAction: (formData) => {
-							if (Number(formData.salary_type) === 1) {
+						// ===== 请求前拦截：月薪人员基本工资必填 + 薪资明细合计必须等于综合工资 + 修改写日志 =====
+						beforeAction: async (formData) => {
+							// 1. 月薪人员：基本工资不能为空（不能为空、不能为 0、不能为负数）
+							if (formData.salary_type === 1) {
+								const baseSalary = Number(formData.base_salary);
+								if (formData.base_salary === undefined || formData.base_salary === null ||
+									formData.base_salary === '' || isNaN(baseSalary) || baseSalary <= 0) {
+									vk.toast('月薪人员基本工资不能为空且必须大于 0', 'none', 3000);
+									return false;
+								}
+							}
+
+							// 2. 月薪人员：8 项薪资明细合计必须等于综合工资
+							if (formData.salary_type === 1) {
 								const detailSum = calcSalaryDetailSum(formData);
 								const total = Number(formData.total_salary) || 0;
 								if (detailSum !== total) {
@@ -545,10 +578,35 @@
 										`月薪人员薪资明细合计(${detailSum})必须等于综合工资(${total})`,
 										'none', 3000
 									);
-									// 返回 false 阻止表单提交
 									return false;
 								}
 							}
+
+							// 3. 修改时：写入日志（记录修改前后的差异）
+							if (this.form1.props.formType === 'update') {
+								try {
+									const oldData = this.form1._originalData || {};
+									const diff = getSalaryDiff(oldData, formData);
+									if (Object.keys(diff).length > 0) {
+										await vk.callFunction({
+											url: 'admin/hrm/salary/sys/employees/addLog',
+											title: '记录日志中...',
+											data: {
+												salary_id: formData._id,
+												card: formData.card,
+												diff: diff,
+												old_data: oldData,
+												new_data: formData
+											}
+										});
+									}
+								} catch (e) {
+									console.error('写入薪资修改日志失败:', e);
+									// 日志写入失败不阻断主流程，仅提示
+									vk.toast('薪资修改日志记录失败，请联系管理员', 'none', 3000);
+								}
+							}
+
 							// 返回 formData 继续提交
 							return formData;
 						},
@@ -572,6 +630,21 @@
 							confirm_id: [{
 								required: true,
 								message: "该项不能为空",
+								trigger: ['blur', 'change']
+							}],
+							// 月薪人员基本工资必填
+							base_salary: [{
+								validator: (rule, value, callback) => {
+									if (this.form1.data.salary_type === 1) {
+										const v = Number(value);
+										if (value === undefined || value === null || value === '' ||
+											isNaN(v) || v <= 0) {
+											callback(new Error('月薪人员基本工资不能为空且必须大于 0'));
+											return;
+										}
+									}
+									callback();
+								},
 								trigger: ['blur', 'change']
 							}],
 							contract_days: [{
@@ -653,20 +726,38 @@
 			// 显示添加页面
 			addBtn() {
 				this.resetForm();
+				this.form1._originalData = null;
 				this.form1.props.action = 'admin/hrm/salary/sys/employees/add';
 				this.form1.props.formType = 'add';
 				this.form1.props.title = '添加';
 				this.form1.props.show = true;
 			},
-			// 显示修改页面
+			// 显示修改页面（所有工资类型都弹重要提示）
 			updateBtn({
 				item
 			}) {
+				// 保存修改前原始数据，用于日志差异对比
+				this.form1._originalData = vk.pubfn.copyObject(item);
+
 				this.form1.props.action = 'admin/hrm/salary/sys/employees/update';
 				this.form1.props.formType = 'update';
 				this.form1.props.title = '编辑';
-				this.form1.props.show = true;
-				this.form1.data = item;
+
+				// 所有工资类型修改时均弹出重要提示				
+				vk.confirm(					
+					'修改薪资数据会影响本月工资核算！\n' +
+					'建议在工资发放完成后再进行修改，以免造成工资计算错误。所有修改操作都将被记录日志，以便日后追溯。\n' +
+					'是否继续修改？',
+					'重要提示',
+					'继续修改',
+					'取消',
+					(res) => {
+						if (res.confirm) {
+							this.form1.data = item;
+							this.form1.props.show = true;
+						}
+					}
+				)
 			},
 			// 删除按钮
 			deleteBtn({
@@ -809,6 +900,19 @@
 								item.contract_days = 0;
 							}
 
+							// 月薪人员校验：基本工资不能为空
+							if (item.salary_type === 1) {
+								const baseSalary = Number(item.base_salary);
+								if (item.base_salary === undefined || item.base_salary === null ||
+									item.base_salary === '' || isNaN(baseSalary) || baseSalary <= 0) {
+									errorData.push({
+										item,
+										reason: '月薪人员基本工资不能为空且必须大于 0'
+									});
+									continue;
+								}
+							}
+
 							// 月薪人员校验薪资明细合计 == 综合工资
 							if (item.salary_type === 1) {
 								const detailSum = calcSalaryDetailSum(item);
@@ -873,7 +977,7 @@
 							})
 						} else {
 							vk.alert(`导入Excel失败!`, "系统错误", "确定");
-						}
+							}
 					})
 
 				} catch (error) {

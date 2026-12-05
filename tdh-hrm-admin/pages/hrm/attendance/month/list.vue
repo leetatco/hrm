@@ -11,6 +11,14 @@
 				<el-button type="success" size="small" icon="el-icon-refresh"
 					v-if="$hasRole('admin') || $hasPermission('hrm-attendance-add')"
 					@click="showGenerateDialog">生成月度汇总</el-button>
+
+				<!-- 批量转为计薪 -->
+				<el-button type="warning" size="small" icon="el-icon-s-operation"
+					v-if="($hasRole('admin') || $hasPermission('hrm-attendance-add')) && table1.multipleSelection.length > 0"
+					@click="batchTransferToPaid">
+					批量转为计薪 ({{ table1.multipleSelection.length }})
+				</el-button>
+
 				<el-button type="primary" size="small" icon="el-icon-download"
 					v-if="$hasRole('admin') || $hasPermission('hrm-attendance-export')"
 					@click="exportExcelAll">导出全部</el-button>
@@ -19,9 +27,9 @@
 
 		<!-- 表格区域 -->
 		<vk-data-table ref="table1" :action="table1.action" :columns="table1.columns" :query-form-param="queryForm1"
-			:right-btns="table1.rightBtns" :selection="true" :row-no="false" :pagination="true" @update="updateBtn"
-			@delete="deleteBtn" @current-change="currentChange" @selection-change="selectionChange"
-			:page-sizes="pageSizes"></vk-data-table>
+			:custom-right-btns="table1.customRightBtns" :selection="true" :row-no="false" :pagination="true"
+			@update="updateBtn" @delete="deleteBtn" @current-change="currentChange" @selection-change="selectionChange"
+			:page-sizes="pageSizes" right-btns-align="right"></vk-data-table>
 
 		<!-- 生成弹窗 -->
 		<vk-data-dialog v-model="generateDialog.show" title="生成月度汇总" width="500px" top="10vh"
@@ -48,7 +56,7 @@
 			</template>
 		</vk-data-dialog>
 
-		<!-- 编辑弹窗（值直接改汇总栏位） -->
+		<!-- 编辑弹窗 -->
 		<vk-data-dialog v-model="form1.props.show" :title="form1.props.title" width="950px" mode="form"
 			:close-on-click-modal="false">
 			<vk-data-form ref="form1" v-model="form1.data" :rules="form1.props.rules" :action="form1.props.action"
@@ -198,15 +206,41 @@
 				// ========== 表格 ==========
 				table1: {
 					action: "admin/hrm/attendance/sys/monthlyAttendance/getList",
-					rightBtns: [{
-						mode: 'detail_auto',
-						title: '详细',
-						show: () => this.$hasRole('admin') || this.$hasPermission('hrm-attendance-view')
-					}, {
-						mode: 'update',
-						title: '编辑',
-						show: () => this.$hasRole('admin') || this.$hasPermission('hrm-attendance-add')
-					}],
+					// 参考官方文档改为 customRightBtns
+					customRightBtns: [{
+							title: '详细',
+							type: 'primary',
+							icon: 'el-icon-tickets',
+							show: () => this.$hasRole('admin') || this.$hasPermission('hrm-attendance-view'),
+							onClick: (item) => {
+								this.onDetail(item);
+							}
+						},
+						{
+							title: '编辑',
+							type: 'primary',
+							icon: 'el-icon-edit',
+							show: () => this.$hasRole('admin') || this.$hasPermission('hrm-attendance-add'),
+							onClick: (item) => {
+								this.updateBtn({
+									item
+								});
+							}
+						},
+						{
+							title: '转为计薪',
+							type: 'warning',
+							icon: 'el-icon-money',
+							show: (item) => {
+								const hasPermission = this.$hasRole('admin') || this.$hasPermission(
+									'hrm-attendance-add');
+								return hasPermission && item.overtime_minutes > 0;
+							},
+							onClick: (item) => {
+								this.transferToPaid(item);
+							}
+						}
+					],
 					columns: [{
 							key: "attendance_ym",
 							title: "考勤月份",
@@ -514,6 +548,17 @@
 								}
 							],
 							mode: "="
+						},
+						{
+							key: "overtime_minutes",
+							title: "实际加班时长",
+							type: "select",
+							width: colWidth - 100,
+							data: [{
+								value: 0,
+								label: "大于0"
+							}],
+							mode: ">"
 						}
 					]
 				},
@@ -528,6 +573,7 @@
 						late_minutes: 0,
 						early_minutes: 0,
 						absent_minutes: 0,
+						overtime_minutes: 0,
 						overtime_compensatory_minutes: 0,
 						overtime_paid_minutes: 0,
 						leave_minutes: 0,
@@ -545,32 +591,35 @@
 								title: "应出勤天数",
 								type: "number",
 								width: 300,
-								min: 0,
-								unit: "天"
+								min: 0
 							},
 							{
 								key: "actual_days",
 								title: "实出勤天数",
 								type: "number",
 								width: 300,
-								min: 0,
-								unit: "天"
+								min: 0
 							},
 							{
 								key: "should_minutes",
 								title: "应出勤时长",
 								type: "number",
 								width: 300,
-								min: 0,
-								unit: "分钟"
+								min: 0
 							},
 							{
 								key: "actual_minutes",
 								title: "实际出勤时长",
 								type: "number",
 								width: 300,
-								min: 0,
-								unit: "分钟"
+								min: 0
+							},
+							{
+								key: "overtime_minutes",
+								title: "实际加班时长",
+								type: "number",
+								width: 300,
+								min: 0
 							},
 							{
 								key: "late_minutes",
@@ -700,6 +749,93 @@
 			},
 
 			/**
+			 * 单条转换为计薪加班
+			 */
+			async transferToPaid(item) {
+				if (!item || item.overtime_minutes <= 0) {
+					return vk.toast('该员工没有可转换的加班时长');
+				}
+
+				const confirm = await new Promise(resolve => {
+					vk.confirm(
+						`确认将 ${item.employee_name || item.employee_id} 的总加班时长（${vk.myfn.formatMinutes(item.overtime_minutes)}）转为计薪加班吗？`,
+						'提示', '确定', '取消',
+						(res) => resolve(res.confirm)
+					);
+				});
+				if (!confirm) return;
+
+				try {
+					vk.showLoading('处理中...');
+
+					// 按照要求，overtime_paid_minutes 直接等于 overtime_minutes
+					await vk.callFunction({
+						url: 'admin/hrm/attendance/sys/monthlyAttendance/updateMonth',
+						data: {
+							_id: item._id,
+							overtime_paid_minutes: item.overtime_minutes
+						}
+					});
+					vk.toast('转换成功');
+					this.refresh();
+				} catch (e) {
+					vk.alert('转换失败：' + e.message);
+				} finally {
+					vk.hideLoading();
+				}
+			},
+
+			/**
+			 * 批量转换为计薪加班
+			 */
+			async batchTransferToPaid() {
+				const items = this.table1.multipleSelection;
+				if (items.length === 0) {
+					return vk.toast('请先选择要转换的员工');
+				}
+
+				const validItems = items.filter(it => it.overtime_minutes > 0);
+				if (validItems.length === 0) {
+					return vk.toast('选中的员工没有可转换的加班时长');
+				}
+
+				const confirm = await new Promise(resolve => {
+					vk.confirm(
+						`确定要将选中的 ${validItems.length} 名员工的总加班时长全部转为计薪加班吗？`,
+						'提示', '确定', '取消',
+						(res) => resolve(res.confirm)
+					);
+				});
+				if (!confirm) return;
+
+				try {
+					vk.showLoading('批量处理中...');
+
+					// 只传 _id 数组给后台即可，后台自己去查对应的 overtime_minutes 来计算
+					const ids = validItems.map(it => it._id);
+
+					const res = await vk.callFunction({
+						url: 'admin/hrm/attendance/sys/monthlyAttendance/batchUpdateToPaid',
+						data: {
+							ids: ids
+						}
+					});
+
+					if (res.code === 0) {
+						vk.alert(res.msg || `成功转换 ${validItems.length} 条记录`);
+						this.table1.multipleSelection = [];
+						this.refresh();
+					} else {
+						vk.toast(res.msg || '批量转换失败');
+					}
+				} catch (e) {
+					vk.alert('批量转换失败：' + e.message);
+				} finally {
+					vk.hideLoading();
+				}
+			},
+
+			/**
 			 * 表格「编辑」按钮 -> 打开编辑弹窗
 			 */
 			updateBtn({
@@ -709,8 +845,7 @@
 			},
 
 			/**
-			 * 打开编辑弹窗（表格行、详情弹窗底部按钮共用）
-			 * 只回填 / 只提交 form1.props.columns 里声明的栏位
+			 * 打开编辑弹窗
 			 */
 			openEditDialog(item) {
 				if (!item) return;
@@ -722,7 +857,7 @@
 					data[col.key] = vk.pubfn.isNull(item[col.key]) ? 0 : Number(item[col.key]) || 0;
 				});
 				this.form1.data = data;
-				this.form1.props.title = `编辑月度汇总 - ${item.attendance_ym || ''} ${employeeName}`.trim();
+				this.form1.props.title = `编辑月度汇总(分钟) - ${item.attendance_ym || ''} ${employeeName}`.trim();
 				this.form1.props.show = true;
 				this.$nextTick(() => {
 					if (this.$refs.form1 && this.$refs.form1.clearValidate) this.$refs.form1.clearValidate();
@@ -738,7 +873,7 @@
 			},
 
 			/**
-			 * 表单提交成功（vk-data-form 的 @success 回调）
+			 * 表单提交成功
 			 */
 			form1Success(res) {
 				this.form1.props.show = false;

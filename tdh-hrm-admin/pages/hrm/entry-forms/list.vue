@@ -214,7 +214,7 @@
 							type: "text",
 							width: colWidth - 120,
 							formatter: (val) => val == '06' ? '不购买' : '购买'
-						},						
+						},
 						{
 							key: "stay",
 							title: "住宿",
@@ -696,16 +696,6 @@
 								}]
 							},
 							{
-								key: "card_location",
-								title: "户口所在地",
-								type: "textarea",
-								width: colWidth,
-								autosize: {
-									minRows: 2,
-									maxRows: 4
-								}
-							},
-							{
 								key: "no_crime",
 								title: "无犯罪证明",
 								type: "radio",
@@ -719,8 +709,8 @@
 								}]
 							},
 							{
-								key: "current_address",
-								title: "现住地址",
+								key: "card_location",
+								title: "户口所在地",
 								type: "textarea",
 								width: colWidth,
 								autosize: {
@@ -733,6 +723,16 @@
 								title: "面试人",
 								type: "text",
 								width: colWidth
+							},
+							{
+								key: "current_address",
+								title: "现住地址",
+								type: "textarea",
+								width: colWidth,
+								autosize: {
+									minRows: 2,
+									maxRows: 4
+								}
 							},
 							{
 								key: "salary_name",

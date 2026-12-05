@@ -101,6 +101,9 @@
 					"path": "salary/employees/list"
 				},
 				{
+					"path": "salary/employees/logList"
+				},
+				{
 					"path": "salary/payslip/list"
 				},
 				{

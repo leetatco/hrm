@@ -28,7 +28,19 @@
 									@input="(e) => onNumberInput(field.name, e)" :clearable="true" />
 							</u-form-item>
 
-							<!-- 顶层选择字段 -->
+							<!-- 多选字段 -->
+							<u-form-item v-else-if="isSelectField(field) && field.multiple" :label="field.label"
+								:prop="field.name + '_label'" :required="field.required" class="custom-form-item">
+
+								<!-- ★ 直接把整个 field 传进去，让它自己解析 action 和 columns -->
+								<SelectMultiple :modelValue="formData[field.name]"
+									@update:modelValue="val => $set(formData, field.name, val)"
+									:namesValue="formData[field.name + '_label']"
+									@update:namesValue="val => $set(formData, field.name + '_label', val)"
+									:field="field" :disabled="field.disabled" />
+							</u-form-item>
+
+							<!-- 其他普通选择字段（单选 table-select, select, remote-select 等） -->
 							<u-form-item v-else-if="isSelectField(field)" :label="field.label" :prop="field.name"
 								:required="field.required" class="custom-form-item">
 								<u-input v-model="formData[getDisplayKeyForField(field)]" type="select"
@@ -276,7 +288,7 @@
 				<view class="popup-header">
 					<text
 						class="popup-title">{{ (subRemote.currentField && subRemote.currentField.label) || '请选择' }}</text>
-					<u-button type="text" @click="subRemoteSelectVisible = false">取消</u-button>
+					<u-icon name="close" size="32" color="#909399" @click="subRemoteSelectVisible = false"></u-icon>
 				</view>
 
 				<view v-if="subRemote.mode === 'single'">
@@ -378,7 +390,11 @@
 </template>
 
 <script>
+	import SelectMultiple from '@/components/select-multiple/select-multiple.vue';
 	export default {
+		components: {
+			SelectMultiple
+		},
 		name: 'DynamicFormDialog',
 		props: {
 			value: {
@@ -578,6 +594,28 @@
 			},
 		},
 		methods: {
+
+			onMultiSelectChange(fieldName, ids, names) {
+				if (ids !== null) {
+					this.$set(this.formData, fieldName, ids);
+				}
+				if (names !== undefined) {
+					this.$set(this.formData, fieldName + '_label', names);
+					this.$set(this.formData, 'employee_names', names);
+				}
+
+				// 延迟清除校验
+				this.$nextTick(() => {
+					if (this.$refs.uForm && typeof this.$refs.uForm.clearValidate === 'function') {
+						try {
+							this.$refs.uForm.clearValidate([fieldName, fieldName + '_label']);
+						} catch (e) {
+							console.warn('clearValidate error', e);
+						}
+					}
+				});
+			},
+
 			async loadRemoteDefaultLabels() {
 				const remoteFields = this.formSchema.fields.filter(f =>
 					this.isSelectField(f) && f.action && this.formData[f.name] && this.formData[f.name] !== ''
@@ -1122,6 +1160,17 @@
 						});
 						return false;
 					}
+					// 顶层数字字段的上限依赖另一个字段（如 deduct_minutes ≤ remaining_minutes）
+					if (field.maxFromField) {
+						const maxVal = parseFloat(this.formData[field.maxFromField]);
+						if (!isNaN(maxVal) && val > maxVal) {
+							uni.showToast({
+								title: `"${field.label}"不能超过${vk.myfn.formatMinutes(maxVal)}`,
+								icon: 'none'
+							});
+							return false;
+						}
+					}
 				}
 				const arrayFields = this.formSchema.fields.filter(f => f.type === 'array<object>');
 				for (const field of arrayFields) {
@@ -1429,13 +1478,9 @@
 						totalMinutes = this.computeTotalMinutes(items);
 
 					} else if (type === 'COMPENSATORY_APPLICATION') {
-						// 调休：直接累加 deduct_minutes（单位已是分钟）
-						const items = formData[itemsField];
-						if (!Array.isArray(items)) return;
-						items.forEach(item => {
-							const minutes = parseFloat(item.deduct_minutes) || 0;
-							totalMinutes += minutes;
-						});
+						// 调休：额度改造后不再有 items，直接取顶层 deduct_minutes（单位分钟）
+						const deduct = parseFloat(formData.deduct_minutes);
+						totalMinutes = deduct || 0;
 
 					} else if (type === 'BUSINESS_TRIP_APPLICATION') {
 						const items = formData[itemsField];

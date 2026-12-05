@@ -222,8 +222,13 @@ const _sfc_main = {
     },
     // 获取各类字段
     getNormalFields() {
-      var _a, _b;
-      return ((_b = (_a = this.formSchema) == null ? void 0 : _a.fields) == null ? void 0 : _b.filter((f) => !["textarea", "file", "array<object>"].includes(f.type))) || [];
+      if (!this.formSchema || !this.formSchema.fields)
+        return [];
+      return this.formSchema.fields.filter((field) => {
+        const baseFilter = field.type !== "textarea" && field.type !== "file" && field.type !== "array<object>";
+        const isNotHidden = !field.show || !field.show.includes("none");
+        return baseFilter && isNotHidden;
+      });
     },
     getTextareaFields() {
       var _a, _b;
@@ -250,6 +255,13 @@ const _sfc_main = {
       }
       if (value == null || value === "")
         return "-";
+      if (field.name === "employee_ids") {
+        const names = this.getFieldValue("employee_names");
+        if (names)
+          return names;
+        if (Array.isArray(value))
+          return value.join("、");
+      }
       if (field.displayNameKey) {
         const displayValue = this.getFieldValue(field.displayNameKey);
         if (displayValue != null && displayValue !== "")
@@ -647,8 +659,8 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       label: "撤回申请",
       size: "28"
     }),
-    O: common_vendor.o($options.onHandleActionChange, "23"),
-    P: common_vendor.o(($event) => $props.handleForm.action = $event, "c7"),
+    O: common_vendor.o($options.onHandleActionChange, "27"),
+    P: common_vendor.o(($event) => $props.handleForm.action = $event, "71"),
     Q: common_vendor.p({
       modelValue: $props.handleForm.action
     }),
@@ -659,7 +671,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     S: $props.handleForm.action === "resubmit"
   }, $props.handleForm.action === "resubmit" ? {
-    T: common_vendor.o(($event) => $props.handleForm.modify_comment = $event, "f5"),
+    T: common_vendor.o(($event) => $props.handleForm.modify_comment = $event, "1b"),
     U: common_vendor.p({
       type: "textarea",
       placeholder: "请说明修改的内容",
@@ -677,7 +689,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   } : {}, {
     W: $props.handleForm.action === "withdraw"
   }, $props.handleForm.action === "withdraw" ? {
-    X: common_vendor.o(($event) => $props.handleForm.withdraw_reason = $event, "4d"),
+    X: common_vendor.o(($event) => $props.handleForm.withdraw_reason = $event, "6c"),
     Y: common_vendor.p({
       type: "textarea",
       placeholder: "请说明撤回申请的原因",
@@ -716,7 +728,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       name: "edit-pen",
       size: "28"
     }),
-    ag: common_vendor.o($options.handleEditApplication, "96"),
+    ag: common_vendor.o($options.handleEditApplication, "30"),
     ah: common_vendor.p({
       type: "primary",
       ["custom-style"]: {

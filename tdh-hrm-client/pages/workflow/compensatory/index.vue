@@ -11,7 +11,7 @@
 				</view>
 				<view class="add-button-wrapper">
 					<u-button type="primary" shape="circle" size="medium" :plain="false" @click="addBtn"
-						:custom-style="buttonStyle.primary">
+						:custom-style="buttonStyle.primary" :loading="addLoading">
 						<u-icon name="plus" size="20" color="#fff"></u-icon>
 						<text class="btn-text">新建</text>
 					</u-button>
@@ -75,13 +75,15 @@
 									</text>
 								</view>
 								<view class="info-item">
-									<text class="info-label">总时数</text>
+									<text class="info-label">假期类型</text>
 									<text class="info-value">
-										{{ vk.myfn.formatMinutes(item.form_data?.total_minutes || '0') }}									</text>
+										{{ item.form_data?.leave_type_name || '调休假' }}
+									</text>
 								</view>
 								<view class="info-item">
-									<text class="info-label">申请人</text>
-									<text class="info-value">{{ item.applicant_name || '未知' }}</text>
+									<text class="info-label">总时数</text>
+									<text class="info-value">
+										{{ vk.myfn.formatMinutes(item.form_data?.total_minutes || '0') }} </text>
 								</view>
 								<view class="info-item">
 									<text class="info-label">申请日期</text>
@@ -223,6 +225,7 @@
 				},
 				loading: true,
 				refreshing: false,
+				addLoading: false,
 				saveFormLoading: false,
 				submitFormLoading: false,
 				simulateFormLoading: false,
@@ -353,6 +356,12 @@
 				if (!timestamp) return '-';
 				return vk.pubfn.timeFormat(timestamp, formatStr || 'yyyy-MM-dd hh:mm:ss');
 			},
+			toast(title, icon = 'none') {
+				uni.showToast({
+					title: title || '操作失败',
+					icon
+				});
+			},
 
 			/* ---------- 初始化 ---------- */
 			async init() {
@@ -403,7 +412,7 @@
 				}
 			},
 			useDefaultFormSchema() {
-				// 直接使用提供的调休 JSON Schema（已包含 allowedRangeStart 等）
+				// 兜底 schema：与后端表单配置一致，调休额度来自假期额度表，无 items 明细
 				this.formSchema = {
 					fields: [{
 							name: "compensatory_title",
@@ -423,63 +432,62 @@
 							placeholder: "请选择调休日期"
 						},
 						{
-							name: "items",
-							label: "加班单明细",
-							type: "array<object>",
+							name: "leave_balance_id",
+							label: "额度记录ID",
+							type: "text",
+							disabled: true,
+							show: false
+						},
+						{
+							name: "leave_type_id",
+							label: "假期类型",
+							type: "text",
+							disabled: true,
+							show: false,
+							defaultValue: "compensatory"
+						},
+						{
+							name: "leave_type_name",
+							label: "假期类型",
+							type: "text",
+							disabled: true,
+							placeholder: "由调休额度自动带入",
+							defaultValue: "调休假"
+						},
+						{
+							name: "year",
+							label: "额度年度",
+							type: "text",
+							disabled: true,
+							placeholder: "由调休额度自动带入"
+						},
+						{
+							name: "balance_total_minutes",
+							label: "年度总额度(分钟)",
+							type: "text",
+							disabled: true
+						},
+						{
+							name: "balance_used_minutes",
+							label: "已用额度(分钟)",
+							type: "text",
+							disabled: true
+						},
+						{
+							name: "remaining_minutes",
+							label: "剩余可调休(分钟)",
+							type: "text",
+							disabled: true
+						},
+						{
+							name: "deduct_minutes",
+							label: "本次调休(分钟)",
+							type: "number",
 							required: true,
-							showAdd: true,
-							showClear: true,
-							showSort: false,
-							defaultValue: {},
-							columns: [{
-									key: "overtime_id",
-									title: "选择加班单",
-									type: "remote-select",
-									required: true,
-									isUnique: true,
-									width: 280,
-									action: "admin/bpmn/application-form/sys/getListToCompensatory",
-									placeholder: "请选择加班单",
-									props: {
-										list: "rows",
-										value: "_id",
-										label: "title",
-										remaining_hours: "remaining_hours"
-									},
-									showAll: true,
-									actionData: {
-										pageSize: 1000,
-										form_type_code: "OVERTIME_APPLICATION",
-										status: "approved"
-									},
-									watch: "onOvertimeSelected"
-								},
-								{
-									key: "overtime_title",
-									title: "加班标题",
-									type: "text",
-									width: 280,
-									disabled: true,
-									show: false
-								},
-								{
-									key: "remaining_hours",
-									title: "剩余可调休(小时)",
-									type: "text",
-									disabled: true,
-									width: 180
-								},
-								{
-									key: "deduct_hours",
-									title: "本次调休小时数",
-									type: "number",
-									required: true,
-									min: 0.5,
-									step: 0.5,
-									width: 200,
-									defaultValue: 0.5
-								}
-							]
+							min: 30,
+							step: 30,
+							defaultValue: 30,
+							maxFromField: "remaining_minutes"
 						},
 						{
 							name: "total_minutes",
@@ -516,13 +524,16 @@
 								fields: ["compensatory_title", "compensatory_date"]
 							},
 							{
-								title: "加班单明细",
-								fields: ["items"],
+								title: "调休额度",
+								fields: ["leave_type_name", "year", "balance_total_minutes",
+									"balance_used_minutes",
+									"remaining_minutes"
+								],
 								fullWidth: true
 							},
 							{
-								title: "调休统计",
-								fields: ["total_minutes"]
+								title: "调休时长",
+								fields: ["deduct_minutes", "total_minutes"]
 							},
 							{
 								title: "备注与附件",
@@ -582,6 +593,62 @@
 				this.loadListData(false);
 			},
 
+			/* ---------- 调休额度 ---------- */
+			async fetchBalance(params = {}) {
+				const res = await vk.callFunction({
+					url: 'admin/bpmn/application-form/sys/getListToCompensatory',
+					data: {
+						pageSize: 1000,
+						leave_type_id: 'compensatory',
+						employee_id: vk.getVuex('$user.userInfo')?.username,
+						...params
+					},
+				});
+				if (res.code !== 0) throw new Error(res.msg || '获取调休额度失败');
+				const rows = res.rows || [];
+				return rows[0] || null;
+			},
+			buildBalancePatch(balance) {
+				return {
+					leave_balance_id: balance._id,
+					leave_type_id: balance.leave_type_id || 'compensatory',
+					leave_type_name: balance.leave_type_name || '调休假',
+					year: balance.year,
+					balance_total_minutes: balance.total_minutes || 0,
+					balance_used_minutes: balance.used_minutes || 0,
+					remaining_minutes: balance.remaining_minutes || 0
+				};
+			},
+			/* 只校验单个「本次调休分钟」，上限为额度表剩余 */
+			validateForm(formData) {
+				const fd = formData && formData.form_data ? formData.form_data : {};
+				const deduct = parseFloat(fd.deduct_minutes);
+
+				if (!fd.leave_balance_id) {
+					return {
+						ok: false,
+						msg: '未获取到调休额度，请关闭后重新新建'
+					};
+				}
+				if (isNaN(deduct) || deduct <= 0) {
+					return {
+						ok: false,
+						msg: '请输入本次调休时长'
+					};
+				}
+				const remaining = parseFloat(fd.remaining_minutes);
+				if (!isNaN(remaining) && deduct > remaining) {
+					return {
+						ok: false,
+						msg: `本次调休超过可用调休时长(${vk.myfn.formatMinutes(remaining)})`
+					};
+				}
+				return {
+					ok: true,
+					total: deduct
+				};
+			},
+
 			/* ---------- 筛选 ---------- */
 			getStatusTitle() {
 				const v = this.queryForm1.formData.status;
@@ -603,30 +670,89 @@
 			},
 
 			/* ---------- 操作 ---------- */
-			addBtn() {
+			async addBtn() {
 				if (!this.formSchema) {
-					uni.showToast({
-						title: '表单配置加载中',
-						icon: 'none'
-					});
+					this.toast('表单配置加载中');
 					return;
 				}
-				this.formDialog = {
-					show: true,
-					title: '新建调休申请',
-					data: {
-						form_type_code: this.formTypeCode,
-						form_data: {}
-					},
-				};
+
+				this.addLoading = true;
+				uni.showLoading({
+					title: '加载额度...',
+					mask: true
+				});
+				try {
+					// 额度按当前年度取，取不到先提示，避免提交时才报错
+					const balance = await this.fetchBalance({
+						year: new Date().getFullYear()
+					});
+					if (!balance) {
+						this.toast('本年度没有可用的调休额度，请联系 HR 核对');
+						return;
+					}
+
+					const patch = this.buildBalancePatch(balance);
+					const remaining = Number(patch.remaining_minutes) || 0;
+					if (remaining < 30) {
+						this.toast(`可调休额度仅剩${vk.myfn.formatMinutes(remaining)}，不足最小申请粒度30分钟`);
+						return;
+					}
+
+					const defaultDeduct = Math.min(30, remaining);
+					this.formDialog = {
+						show: true,
+						title: '新建调休申请',
+						data: {
+							form_type_code: this.formTypeCode,
+							form_data: {
+								...patch,
+								deduct_minutes: defaultDeduct,
+								total_minutes: defaultDeduct,
+								remarks: '',
+								file_attachments: []
+							}
+						},
+					};
+				} catch (e) {
+					console.error('获取调休额度失败:', e);
+					this.toast(e.message || '获取调休额度失败');
+				} finally {
+					this.addLoading = false;
+					uni.hideLoading();
+				}
 			},
-			handleEdit(item) {
+			async handleEdit(item) {
 				const formData = {
 					...item
 				};
 				if (item.form_data) {
 					Object.keys(item.form_data).forEach(k => (formData[k] = item.form_data[k]));
 				}
+
+				// 编辑草稿时刷新额度，避免放着期间额度被其他单据占掉
+				uni.showLoading({
+					title: '刷新额度...',
+					mask: true
+				});
+				try {
+					let balance = null;
+					if (formData.leave_balance_id) {
+						balance = await this.fetchBalance({
+							_id: formData.leave_balance_id
+						});
+					}
+					if (!balance && formData.year) {
+						balance = await this.fetchBalance({
+							year: formData.year
+						});
+					}
+					if (balance) Object.assign(formData, this.buildBalancePatch(balance));
+				} catch (e) {
+					console.error('刷新调休额度失败:', e);
+				} finally {
+					uni.hideLoading();
+				}
+
 				this.formDialog = {
 					show: true,
 					title: '编辑调休申请',
@@ -646,8 +772,8 @@
 					},
 				});
 
-				// 删除附件
-				item.form_data?.file_attachments.map(async (e, index) => {
+				// 删除附件（无附件时不能抛错）
+				(item.form_data?.file_attachments || []).forEach(async (e) => {
 					await vk.myfn.deleteFile(e);
 				});
 
@@ -671,17 +797,23 @@
 
 			/* ---------- 表单提交/试算 ---------- */
 			async handleFormSave(formData) {
-				formData._id = formData._id || this.formDialog.data._id;
+				formData._id = formData._id || this.formDialog.data?._id;
 				this.saveFormLoading = true;
 				try {
+					const deduct = parseFloat(formData?.form_data?.deduct_minutes);
+					const data = {
+						...formData,
+						_id: formData._id,
+						form_data: {
+							...formData.form_data,
+							total_minutes: isNaN(deduct) ? 0 : deduct
+						}
+					};
 					let url = "admin/bpmn/application-form/sys/add";
 					if (formData._id) url = "admin/bpmn/application-form/sys/update";
 					const res = await vk.callFunction({
 						url,
-						data: {
-							...formData,
-							_id: formData._id
-						}
+						data
 					});
 					if (res.code === 0) {
 						uni.showToast({
@@ -706,12 +838,30 @@
 				}
 			},
 			async handleFormSubmit(formData) {
-				formData._id = formData._id || this.formDialog.data._id;
+				formData._id = formData._id || this.formDialog.data?._id;
+
+				const check = this.validateForm(formData);
+				if (!check.ok) {
+					this.toast(check.msg);
+					return;
+				}
+
 				this.submitFormLoading = true;
 				try {
-					const userInfo = vk.getVuex('$user.userInfo');					
+					const userInfo = vk.getVuex('$user.userInfo');
+					const calculatedValues = {
+						total_minutes: check.total,
+						compensatory_date: formData.form_data.compensatory_date,
+						leave_type_id: formData.form_data.leave_type_id,
+						year: formData.form_data.year
+					};
 					const submitData = {
-						...formData,						
+						...formData,
+						form_data: {
+							...formData.form_data,
+							total_minutes: check.total
+						},
+						calculated_values: calculatedValues,
 						userInfo,
 						title: formData.form_data?.compensatory_title || '调休申请',
 					};
@@ -746,12 +896,28 @@
 				}
 			},
 			async handleSimulate(formData) {
+				const check = this.validateForm(formData);
+				if (!check.ok) {
+					this.toast(check.msg);
+					return;
+				}
+
 				this.simulateFormLoading = true;
 				try {
-					const userInfo = vk.getVuex('$user.userInfo');					
+					const userInfo = vk.getVuex('$user.userInfo');
+					const calculatedValues = {
+						total_minutes: check.total,
+						compensatory_date: formData.form_data.compensatory_date,
+						leave_type_id: formData.form_data.leave_type_id,
+						year: formData.form_data.year
+					};
 					const simulateData = {
 						form_type_code: this.formTypeCode,
-						form_data: formData.form_data,						
+						form_data: {
+							...formData.form_data,
+							total_minutes: check.total
+						},
+						calculated_values: calculatedValues,
 						process_definition_key: 'COMPENSATORY_APPLICATION',
 						userInfo,
 					};

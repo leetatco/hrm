@@ -358,12 +358,15 @@
 				this.$emit('handle-action-change', action);
 			},
 
-			// 获取普通字段（不包括 textarea 和 file）
+			// 获取普通字段（不包括 textarea 和 file 等，且过滤掉辅助字段）
 			getNormalFields() {
 				if (!this.formSchema || !this.formSchema.fields) return [];
 
 				return this.formSchema.fields.filter(field => {
-					return field.type !== 'textarea' && field.type !== 'file' && field.type !== 'array<object>';
+					const baseFilter = field.type !== 'textarea' && field.type !== 'file' && field.type !==
+						'array<object>';
+					const isNotHidden = !field.show || !field.show.includes('none');
+					return baseFilter && isNotHidden;
 				});
 			},
 
@@ -420,11 +423,39 @@
 					return '-';
 				}
 
+				// ========== 核心解决：特殊处理 employee_ids ==========
+				if (field.name === 'employee_ids') {
+					// 1. 优先看有没有组件自动生成的 _label 字段 (比如 employee_ids_label)
+					const labelKey = field.name + '_label';
+					const labelValue = this.getFieldValue(labelKey);
+					if (labelValue) {
+						// 如果它返回的是数组，拼接成字符串
+						if (Array.isArray(labelValue)) return labelValue.join('、');
+						return labelValue;
+					}
+
+					// 2. 如果存的是对象数组，提取 employee_name
+					if (Array.isArray(value) && typeof value[0] === 'object') {
+						return value.map(v => v.employee_name || v.name).join('、');
+					}
+
+					// 3. 如果存的是纯字符串数组，且配置了 nameKey，尝试取 custom 字段
+					if (Array.isArray(value)) {
+						// 这里需要你能在后端查出来，但在纯前端详情中，只能显示 ID
+						// 如果你用了我上一个方案存了 employee_names，这里直接用
+						const names = this.getFieldValue('employee_names');
+						if (names) return names;
+
+						// 实在没有，按原样显示，用顿号拼接
+						return value.join('、');
+					}
+				}
+
 				// ========== 特殊处理：total_minutes 统一以“X小时Y分钟”显示 ==========
 				if (field.name === 'total_minutes') {
 					if (typeof vk !== 'undefined' && vk.myfn && typeof vk.myfn.formatMinutes === 'function') {
 						return vk.myfn.formatMinutes(value);
-					}					
+					}
 				}
 				// =====================================================================
 

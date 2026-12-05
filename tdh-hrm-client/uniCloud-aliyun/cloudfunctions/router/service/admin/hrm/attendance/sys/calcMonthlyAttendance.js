@@ -21,7 +21,6 @@ module.exports = {
 			};
 		}
 
-		// 解析 attendance_ym
 		const [yearStr, monthStr] = attendance_ym.split('-');
 		const year = parseInt(yearStr);
 		const month = parseInt(monthStr);
@@ -72,7 +71,7 @@ module.exports = {
 		const startTs = new Date(periodRange.startStr + 'T00:00:00').getTime();
 		const endTs = new Date(periodRange.endStr + 'T23:59:59.999').getTime();
 
-		const dailyRes = await selectAll(util, 'hrm-attendance-daily', {
+		const dailyRes = await vk.myfn.selectAll(util, 'hrm-attendance-daily', {
 			attendance_date: _.gte(startTs).and(_.lte(endTs))
 		}, {
 			pageSize: 1000
@@ -80,22 +79,36 @@ module.exports = {
 
 		console.log('[日考勤记录数]', dailyRes.rows.length);
 
-		// 按员工分组
 		const dailyMap = {};
+		const empGroupMap = {};
 		for (const row of dailyRes.rows) {
 			if (!dailyMap[row.employee_id]) dailyMap[row.employee_id] = [];
 			dailyMap[row.employee_id].push(row);
+			if (row.attendance_group_id) {
+				empGroupMap[row.employee_id] = row.attendance_group_id;
+			}
 		}
 		const employeesWithDaily = Object.keys(dailyMap);
 
-		// ========== 5. 预加载员工信息、定薪信息 ==========
+		// ========== 5. 预加载员工基础信息 ==========
 		const empInfoMap = await loadEmployeeInfoMap(util, allEmployees);
+
+		// ========== 6. 预加载定薪信息（主要拿 rest_type） ==========
 		const salaryMap = await loadSalaryMap(util, allEmployees, empInfoMap);
 
-		// ========== 6. 预加载已有月汇总（判断已封存单） ==========
+		// ========== 7. 预加载考勤组及日历映射 ==========
+		const {
+			groupCalendarMap,
+			calendarDetailsMap,
+			groupMap
+		} = await loadGroupAndCalendarMap(
+			util, empGroupMap, periodRange.startStr, periodRange.endStr
+		);
+
+		// ========== 8. 预加载已有月汇总 ==========
 		const existMonthlyMap = await loadExistMonthlyMap(util, allEmployees, attendance_ym);
 
-		// ========== 7. 预加载豁免规则 ==========
+		// ========== 9. 预加载豁免规则 ==========
 		const employeesWithoutDaily = allEmployees.filter(id => !employeesWithDaily.includes(id));
 		let exemptionMap = {};
 		if (employeesWithoutDaily.length > 0) {
@@ -104,7 +117,7 @@ module.exports = {
 			);
 		}
 
-		// ========== 8. 逐员工汇总 ==========
+		// ========== 10. 逐员工汇总 ==========
 		const stats = {
 			total: 0,
 			normalCount: 0,
@@ -112,11 +125,10 @@ module.exports = {
 			skippedSigned: 0,
 			errors: []
 		};
-
 		const addList = [];
 		const updateList = [];
 
-		// 8.1 有日考勤的员工
+		// 10.1 有日考勤的员工
 		for (const empId of employeesWithDaily) {
 			stats.total++;
 			try {
@@ -125,6 +137,15 @@ module.exports = {
 				const salaryInfo = salaryMap[empId] || {};
 				const existRec = existMonthlyMap[empId];
 
+				const groupId = empGroupMap[empId];
+				const calendarCode = groupCalendarMap[groupId];
+				const calendarDetails = calendarDetailsMap[calendarCode] || [];
+
+				// 员工合同休息制度（从定薪表拿，取不到默认双休）
+				const contractRestType = salaryInfo.rest_type || 'DOUBLE_OFF';
+
+				const groupInfo = groupMap[groupId] || {};
+
 				const record = buildMonthlyRecord({
 					empId,
 					empInfo,
@@ -132,11 +153,14 @@ module.exports = {
 					rows,
 					attendance_ym,
 					periodRange,
-					params
+					params,
+					contractRestType,
+					calendarDetails,
+					calendarCode,
+					groupInfo
 				});
 
 				if (existRec && existRec.sign_status === 1) {
-					// 已封存单：不覆盖封存单相关字段
 					stats.skippedSigned++;
 					delete record.contract_days;
 					delete record.diff_days;
@@ -163,14 +187,13 @@ module.exports = {
 			}
 		}
 
-		// 8.2 无日考勤但属于豁免的员工
+		// 10.2 无日考勤但属于豁免的员工
 		for (const empId of employeesWithoutDaily) {
 			stats.total++;
 			try {
 				const rules = exemptionMap[empId] || [];
 				let exempted = false;
 				let exemptionReason = '';
-
 				for (const rule of rules) {
 					const endDate = rule.end_date || '9999-12-31';
 					if (rule.start_date <= periodRange.startStr && endDate >= periodRange.endStr) {
@@ -179,7 +202,6 @@ module.exports = {
 						break;
 					}
 				}
-
 				if (!exempted) continue;
 
 				const empInfo = empInfoMap[empId] || {};
@@ -220,17 +242,10 @@ module.exports = {
 		}
 
 		console.log('[计算完成] addList:', addList.length, 'updateList:', updateList.length);
-		console.log('[统计]', stats);
 
-		// ========== 9. 批量写入 ==========
-		if (addList.length > 0) {
-			await batchAdd(util, addList);
-			console.log('[写入新增]', addList.length);
-		}
-		if (updateList.length > 0) {
-			await batchUpdate(util, updateList);
-			console.log('[写入更新]', updateList.length);
-		}
+		// ========== 11. 批量写入 ==========
+		if (addList.length > 0) await batchAdd(util, addList);
+		if (updateList.length > 0) await batchUpdate(util, updateList);
 
 		const msg = stats.exemptedCount > 0 ?
 			`成功汇总 ${attendance_ym} 共 ${stats.normalCount} 名员工，豁免 ${stats.exemptedCount} 人` :
@@ -254,11 +269,14 @@ function buildMonthlyRecord({
 	rows,
 	attendance_ym,
 	periodRange,
-	params
+	params,
+	contractRestType,
+	calendarDetails,
+	calendarCode,
+	groupInfo
 }) {
-	const salaryType = salaryInfo.salary_type || 1;
-	const salary = salaryInfo.salary || 0;
-	const contractDays = salaryInfo.contract_days || 0;
+	const salaryType = salaryInfo.salary_type || empInfo.salary_type || 1;
+	const salary = salaryInfo.total_salary || empInfo.salary || 0;
 	const card = empInfo.card || '';
 	const employeeName = empInfo.employee_name || '';
 	const company_id = empInfo.company_id || '';
@@ -287,30 +305,22 @@ function buildMonthlyRecord({
 	for (const day of rows) {
 		const dayShould = day.should_attend_minutes || 0;
 		const dayActual = day.actual_attend_minutes || 0;
-
-		// ★ 核心修改 1：判断是不是纯加班日（没有班次，但是有加班记录）
-		const isOvertimeOnly = day.attendance_status === 6 && !day.shift_id;
+		const isOvertimeOnly = day.attendance_status === 6;
+		// const isOvertimeOnly = day.attendance_status === 6 && !day.shift_id;
 
 		if (isOvertimeOnly) {
-			// 纯加班日：只算加班时长，绝不参与应出勤天数和时长的计算
-			restDays++; // 既然是休息日来加班，本日对底薪而言就是休息日
+			restDays++;
 		} else {
-			// 正常排班日（或有请假/出差的排班日）
 			if (dayShould > 0) {
 				shouldDays++;
 				shouldMinutes += dayShould;
-
-				// 如果实际出勤 >= 应出勤，记为满勤
 				if (dayActual >= dayShould) actualDays++;
 			} else {
 				restDays++;
 			}
-
-			// 实际出勤时长累加
 			actualMinutes += dayActual;
 		}
 
-		// 累加各类异常时长
 		if (day.late_minutes > 0) {
 			lateCount++;
 			lateMinutes += day.late_minutes;
@@ -324,7 +334,6 @@ function buildMonthlyRecord({
 			absentMinutes += day.absent_minutes;
 		}
 		if (day.remedy_flag) remedyCount++;
-
 		overtimeMinutes += day.overtime_minutes || 0;
 		overtimeCompensatoryMinutes += day.overtime_compensatory_minutes || 0;
 		overtimePaidMinutes += day.overtime_paid_minutes || 0;
@@ -333,37 +342,103 @@ function buildMonthlyRecord({
 		outingMinutes += day.outing_minutes || 0;
 		compensatoryMinutes += day.compensatory_minutes || 0;
 
-		// 缺卡次数判定
 		if (day.segments && Array.isArray(day.segments)) {
 			const hasMissing = day.segments.some(seg => seg.missing_in || seg.missing_out);
 			if (hasMissing) noPunchCount++;
 		}
 	}
 
-	// ★ 核心修改 2：如果你有法定节假日排班表（比如这个月应出勤是 22 天），这里应该兜底
-	// 防止因为员工全部旷工，导致 shouldDays 变成 0（这样他就无法计算底薪扣款了）
-	// 不过你有 contractDays 可以兜底，见下方逻辑。
+	// --- 核心：根据实际日历推导理论应出勤天数 ---
+	let actualCalendarDays = 0;
+	let contractShouldDays = 0;
+
+	if (calendarDetails && calendarDetails.length > 0) {
+		let baseWorkDays = 0; // 自然周一到周五天数
+		let saturdayCount = 0; // 自然周六天数
+		let holidayCount = 0; // 法定节假日总数
+		let makeUpWorkDays = 0; // 调休补班总数
+
+		for (const day of calendarDetails) {
+			// 1. 统计实际执行的工作日（日历中标记为1或4的）
+			if (day.date_type === 1 || day.date_type === 4) {
+				actualCalendarDays++;
+			}
+
+			// 2. 统计法定节假日和调休（作为增减项）
+			if (day.date_type === 3) {
+				holidayCount++;
+			} else if (day.date_type === 4) {
+				makeUpWorkDays++;
+			}
+
+			// 3. 统计自然星期几分布（不管那天是不是节假日，先按星期几算出来）
+			// 注意：这里不要用 else，要把每一天都按星期几归类
+			if (day.dayOfWeek >= 1 && day.dayOfWeek <= 5) {
+				baseWorkDays++;
+			} else if (day.dayOfWeek === 6) {
+				saturdayCount++;
+			}
+		}
+
+		// 4. 根据基础天数，推导不同制度下的应出勤
+		if (contractRestType === 'SINGLE_OFF') {
+			// 单休：自然工作日 + 自然周六 - 法定 + 调休
+			contractShouldDays = baseWorkDays + saturdayCount - holidayCount + makeUpWorkDays;
+		} else if (contractRestType === 'ALTERNATE') {
+			// 大小周：自然工作日 + (自然周六/2) - 法定 + 调休
+			contractShouldDays = baseWorkDays + (saturdayCount / 2) - holidayCount + makeUpWorkDays;
+		} else if (contractRestType === 'NO_OFF') {
+			// 无休：当月总天数 - 法定
+			contractShouldDays = calendarDetails.length - holidayCount;
+		} else {
+			// 双休：自然工作日 - 法定 + 调休
+			contractShouldDays = baseWorkDays - holidayCount + makeUpWorkDays;
+		}
+
+		// 处理成 .5 结尾（如 22.5 天）
+		contractShouldDays = Math.round(contractShouldDays * 10) / 10;
+
+		// 打个日志方便排查
+		console.log(
+			`[推导日历] 员工:${empId} 制度:${contractRestType} 日历代码:${calendarCode} 实际天数:${actualCalendarDays} 合同天数:${contractShouldDays} (基础工作日:${baseWorkDays} 基础周六:${saturdayCount} 法定:${holidayCount} 调休:${makeUpWorkDays})`
+		);
+	} else {
+		// 兜底
+		console.log(`[无日历] 员工:${empId} 没有找到日历数据，直接取日考勤累加: ${shouldDays}`);
+		actualCalendarDays = shouldDays;
+		contractShouldDays = shouldDays;
+	}
 
 	// 计薪天数/小时
 	let payDays = 0,
 		payHours = 0;
+
+	let standardMinutes = 480;
+	if (groupInfo && groupInfo.standard_work_minutes) {
+		standardMinutes = groupInfo.standard_work_minutes;
+	} else {
+		standardMinutes = params.standard_work_minutes || 8 * 60;
+	}
+
 	if (salaryType === 2) {
-		const standardMinutes = params.standard_work_minutes || 8 * 60;
 		payDays = standardMinutes > 0 ? Math.round((actualMinutes / standardMinutes) * 100) / 100 : 0;
 	} else if (salaryType === 3) {
 		payHours = Math.round((actualMinutes / 60) * 100) / 100;
 	}
 
-	// 合同天数差异（仅月薪）
+
+	// 差异计算
 	let diffDays = 0;
 	let signStatus = 2;
-	// ★ 核心修改 3：如果算出的 shouldDays 不够，或者合同定的是 22 天，就以合同为准
-	// 避免因为漏排班导致“应出勤”变少
-	const finalShouldDays = shouldDays > 0 ? shouldDays : contractDays;
-	if (salaryType === 1 && contractDays > 0) {
-		diffDays = contractDays - finalShouldDays;
-		if (diffDays < 0) diffDays = 0;
-		if (diffDays > 0) signStatus = 0;
+
+	// 最终应出勤用累加值兜底
+	const finalShouldDays = shouldDays > 0 ? shouldDays : actualCalendarDays;
+
+	if (salaryType === 1 && contractShouldDays > 0) {
+		// 差异 = 合同要求出勤 - 实际部门排班出勤
+		diffDays = Math.round((contractShouldDays - finalShouldDays) * 10) / 10;
+		if (diffDays > 0) signStatus = 0; // 欠公司
+		// if (diffDays < 0) signStatus = 0; // 公司欠员工（看你们业务需不需要标记状态）
 	}
 
 	// 全勤判定
@@ -385,11 +460,11 @@ function buildMonthlyRecord({
 		salary: salary,
 		pay_days: payDays,
 		pay_hours: payHours,
-		should_days: finalShouldDays, // 使用兜底后的应出勤天数
+		should_days: finalShouldDays,
 		actual_days: actualDays,
 		rest_days: restDays,
-		should_minutes: shouldMinutes, // 只算正常排班的分钟数，不含加班
-		actual_minutes: actualMinutes, // 正常打卡时长（加班时长单独在下面）
+		should_minutes: shouldMinutes,
+		actual_minutes: actualMinutes,
 		late_count: lateCount,
 		late_minutes: lateMinutes,
 		early_count: earlyCount,
@@ -406,13 +481,83 @@ function buildMonthlyRecord({
 		compensatory_minutes: compensatoryMinutes,
 		remedy_count: remedyCount,
 		full_attendance: fullAttendance,
-		contract_days: contractDays,
+		contract_days: contractShouldDays,
 		diff_days: diffDays,
 		sign_status: signStatus,
 		exempted: false,
 		exemption_reason: '',
 		update_id: 'system',
 		update_date: Date.now()
+	};
+}
+
+// ==================== 加载考勤组与日历详细映射 ====================
+async function loadGroupAndCalendarMap(util, empGroupMap, startDateStr, endDateStr) {
+	const {
+		vk,
+		_
+	} = util;
+	const groupIds = [...new Set(Object.values(empGroupMap))].filter(Boolean);
+
+	// 返回容器
+	const groupCalendarMap = {};
+	const calendarDetailsMap = {};
+	const groupMap = {}; // ★ 新增：用于存储考勤组的完整信息（包含标准工时）
+
+	if (groupIds.length === 0) return {
+		groupCalendarMap,
+		calendarDetailsMap,
+		groupMap
+	};
+
+	const groupRes = await vk.baseDao.select({
+		dbName: 'hrm-attendance-group',
+		whereJson: {
+			_id: _.in(groupIds)
+		},
+		pageSize: -1
+	});
+
+	const calendarCodes = [];
+	for (const g of groupRes.rows) {
+		// ★ 缓存考勤组信息
+		groupMap[g._id] = g;
+
+		const calCode = g.calendar_code;
+		if (calCode) {
+			groupCalendarMap[g._id] = calCode;
+			calendarCodes.push(calCode);
+		}
+	}
+
+	if (calendarCodes.length > 0) {
+		const uniqueCalCodes = [...new Set(calendarCodes)];
+
+		const calRes = await vk.myfn.selectAll(util, 'hrm-attendance-calendar', {
+			calendar_code: _.in(uniqueCalCodes),
+			calendar_date: _.gte(startDateStr).and(_.lte(endDateStr))
+		}, {
+			pageSize: 1000
+		});
+
+		for (const row of calRes.rows) {
+			if (!calendarDetailsMap[row.calendar_code]) {
+				calendarDetailsMap[row.calendar_code] = [];
+			}
+			calendarDetailsMap[row.calendar_code].push({
+				date: row.calendar_date,
+				date_type: row.date_type,
+				dayOfWeek: new Date(row.calendar_date).getDay()
+			});
+		}
+	}
+	
+	// console.log("groupMap:",groupMap)
+
+	return {
+		groupCalendarMap,
+		calendarDetailsMap,
+		groupMap
 	};
 }
 
@@ -433,8 +578,8 @@ function buildExemptedRecord({
 		attendance_ym: attendance_ym,
 		period_start: periodRange.startStr,
 		period_end: periodRange.endStr,
-		salary_type: salaryInfo.salary_type || 1,
-		salary: salaryInfo.salary || 0,
+		salary_type: salaryInfo.salary_type || empInfo.salary_type || 1,
+		salary: salaryInfo.total_salary || empInfo.salary || 0,
 		pay_days: 0,
 		pay_hours: 0,
 		should_days: 0,
@@ -483,7 +628,9 @@ async function loadEmployeeInfoMap(util, employees) {
 			card: true,
 			company_id: true,
 			employee_name: true,
-			department_id: true
+			department_id: true,
+			salary_type: true,
+			salary: true
 		},
 		pageSize: -1
 	});
@@ -491,7 +638,7 @@ async function loadEmployeeInfoMap(util, employees) {
 	return map;
 }
 
-// ==================== 预加载定薪信息（按 card 关联） ====================
+// ==================== 预加载定薪信息 ====================
 async function loadSalaryMap(util, employees, empInfoMap) {
 	const {
 		vk,
@@ -510,7 +657,7 @@ async function loadSalaryMap(util, employees, empInfoMap) {
 	}
 	if (cards.length === 0) return map;
 
-	const salaryRes = await selectAll(util, 'hrm-salary-employees', {
+	const salaryRes = await vk.myfn.selectAll(util, 'hrm-salary-employees', {
 		card: _.in(cards)
 	}, {
 		sortArr: [{
@@ -520,8 +667,8 @@ async function loadSalaryMap(util, employees, empInfoMap) {
 		fieldJson: {
 			card: true,
 			salary_type: true,
-			salary: true,
-			contract_days: true
+			total_salary: true,
+			rest_type: true
 		}
 	});
 
@@ -546,8 +693,7 @@ async function loadExistMonthlyMap(util, employees, attendance_ym) {
 		_
 	} = util;
 	const map = {};
-
-	const res = await selectAll(util, 'hrm-attendance-monthly', {
+	const res = await vk.myfn.selectAll(util, 'hrm-attendance-monthly', {
 		employee_id: _.in(employees),
 		attendance_ym
 	}, {
@@ -558,9 +704,7 @@ async function loadExistMonthlyMap(util, employees, attendance_ym) {
 		}
 	});
 
-	for (const r of res.rows) {
-		map[r.employee_id] = r;
-	}
+	for (const r of res.rows) map[r.employee_id] = r;
 	return map;
 }
 
@@ -579,15 +723,12 @@ async function buildExemptionMapForMonthly(util, employees, startDateStr, endDat
 			status: true,
 			start_date: _.lte(endDateStr),
 			$or: [{
-					end_date: _.exists(false)
-				},
-				{
-					end_date: ''
-				},
-				{
-					end_date: _.gte(startDateStr)
-				}
-			]
+				end_date: _.exists(false)
+			}, {
+				end_date: ''
+			}, {
+				end_date: _.gte(startDateStr)
+			}]
 		},
 		pageSize: -1
 	});
@@ -627,65 +768,30 @@ async function buildExemptionMapForMonthly(util, employees, startDateStr, endDat
 	return map;
 }
 
-// ==================== 批量新增 ====================
+// ==================== 批量新增/更新 ====================
 async function batchAdd(util, addList) {
 	const {
 		vk
 	} = util;
-	const BATCH_SIZE = 500;
-	for (let i = 0; i < addList.length; i += BATCH_SIZE) {
+	for (let i = 0; i < addList.length; i += 500) {
 		await vk.baseDao.adds({
 			dbName: 'hrm-attendance-monthly',
-			dataJson: addList.slice(i, i + BATCH_SIZE)
+			dataJson: addList.slice(i, i + 500)
 		});
 	}
 }
-
-// ==================== 批量更新 ====================
 async function batchUpdate(util, updateList) {
 	const {
 		vk
 	} = util;
-	const BATCH_SIZE = 100;
-	for (let i = 0; i < updateList.length; i += BATCH_SIZE) {
-		const batch = updateList.slice(i, i + BATCH_SIZE);
-		await Promise.all(batch.map(item =>
-			vk.baseDao.updateById({
-				dbName: 'hrm-attendance-monthly',
-				id: item._id,
-				dataJson: item.record
-			})
-		));
+	for (let i = 0; i < updateList.length; i += 100) {
+		const batch = updateList.slice(i, i + 100);
+		await Promise.all(batch.map(item => vk.baseDao.updateById({
+			dbName: 'hrm-attendance-monthly',
+			id: item._id,
+			dataJson: item.record
+		})));
 	}
-}
-
-// ==================== 分页查询 ====================
-async function selectAll(util, dbName, whereJson, options = {}) {
-	const {
-		vk
-	} = util;
-	const pageSize = options.pageSize || 1000;
-	const allRows = [];
-	let pageIndex = 1;
-
-	while (true) {
-		const res = await vk.baseDao.select({
-			dbName,
-			whereJson,
-			sortArr: options.sortArr || [],
-			fieldJson: options.fieldJson || {},
-			pageIndex,
-			pageSize
-		});
-		const rows = res.rows || [];
-		allRows.push(...rows);
-		if (rows.length < pageSize) break;
-		pageIndex++;
-		if (pageIndex > 1000) break;
-	}
-	return {
-		rows: allRows
-	};
 }
 
 // ==================== 月度周期 ====================
@@ -700,33 +806,27 @@ function getMonthlyPeriodRange(year, month, params) {
 			startDate = new Date(year, month - 1, 1);
 			endDate = new Date(year, month, 0);
 		}
-		const fmt = (d) => {
-			const yy = d.getFullYear();
-			const mm = String(d.getMonth() + 1).padStart(2, '0');
-			const dd = String(d.getDate()).padStart(2, '0');
-			return `${yy}-${mm}-${dd}`;
-		};
-		return {
-			startStr: fmt(startDate),
-			endStr: fmt(endDate)
-		};
+		return formatRange(startDate, endDate);
 	} else {
 		const startDate = new Date(year, month - 1, 1);
 		const endDate = new Date(year, month, 0);
-		const fmt = (d) => {
-			const yy = d.getFullYear();
-			const mm = String(d.getMonth() + 1).padStart(2, '0');
-			const dd = String(d.getDate()).padStart(2, '0');
-			return `${yy}-${mm}-${dd}`;
-		};
-		return {
-			startStr: fmt(startDate),
-			endStr: fmt(endDate)
-		};
+		return formatRange(startDate, endDate);
 	}
 }
 
-// ==================== 计算日期区间天数 ====================
+function formatRange(startDate, endDate) {
+	const fmt = (d) => {
+		const yy = d.getFullYear();
+		const mm = String(d.getMonth() + 1).padStart(2, '0');
+		const dd = String(d.getDate()).padStart(2, '0');
+		return `${yy}-${mm}-${dd}`;
+	};
+	return {
+		startStr: fmt(startDate),
+		endStr: fmt(endDate)
+	};
+}
+
 function getDaysBetween(startStr, endStr) {
 	const start = new Date(startStr + 'T00:00:00');
 	const end = new Date(endStr + 'T00:00:00');

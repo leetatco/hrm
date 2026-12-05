@@ -1008,7 +1008,6 @@
 							precision = 2,
 							unit
 						} = columnItem;
-						// ★ 修正：直接用 totalSummary[key]，不再引用 totalCommon
 						let totalValue = totalSummary[key] || 0;
 						totalValue = vk.pubfn.toDecimal(totalValue, precision);
 						means[columnIndex] = `<span style="color: red">${totalValue}${unit}</span>`;
@@ -1379,23 +1378,16 @@
 
 							// 3. 提取关联键
 							const cards = resAprove.rows.map(item => item.card).filter(Boolean);
-							// 定薪信息
-							const totalSalaries = [...new Set(
-								resAprove.rows.map(item => item.salarys?.salary).filter(s => s !=
-									null)
-							)];
 
 							// 4. 批量查询所有关联数据
 							vk.toast('批量获取相关数据...');
 							const [
-								salaryRulesMap,
 								freeMap,
 								socialTaxMap,
 								costResult,
 								lateRule,
 								overtimeRateMap
 							] = await Promise.all([
-								this.batchGetSalaryRules(totalSalaries),
 								this.batchGetFreeData(cards, attendance_ym),
 								this.batchGetSocialTaxData(cards, attendance_ym),
 								this.batchGetCostData(cards, attendance_ym),
@@ -1414,26 +1406,11 @@
 
 							for (let item of resAprove.rows) {
 								try {
-									// 定薪校验
+									// 定薪校验 (直接从定薪明细中获取)
 									if (vk.pubfn.isNull(item.salarys) || vk.pubfn.isNull(item.salarys
-											.salary)) {
+											.total_salary)) {
 										errors.push(`员工：${item.employee_name}/${item.card}, 没有定薪数据！`);
-									}
-
-									// 薪资分配规则
-									const salaryRule = item.salarys ? salaryRulesMap.get(item.salarys
-										.salary) : null;
-									if (!salaryRule && item.salarys && item.salarys.salary_type === 1) {
-										errors.push(
-											`综合：${item.salarys.salary}, 员工：${item.employee_name}/${item.card}, 没有薪资分配表数据！`
-										);
-									}
-									if (item.salarys && item.salarys.salary_type === 1 && salaryRule) {
-										if (item.salarys.salary !== salaryRule.total_salary) {
-											salaryRule.performance_salary -= (salaryRule.total_salary -
-												item.salarys.salary);
-										}
-										item.bases = salaryRule;
+										continue; // 没有定薪数据直接跳过该员工
 									}
 
 									// 关联数据
@@ -1549,29 +1526,6 @@
 				}
 				return overtimeRateMap;
 			},
-			async batchGetSalaryRules(totalSalaries) {
-				const salaryRulesMap = new Map();
-				try {
-					if (!totalSalaries || totalSalaries.length === 0) return salaryRulesMap;
-
-					const res = await vk.callFunction({
-						url: 'admin/hrm/salary/pub/getBaseSalary',
-						title: '获取薪资规则中...',
-						data: {
-							total_salaries: totalSalaries,
-							match_type: 'range'
-						}
-					});
-					if (res && res.code === 0 && res.data) {
-						Object.entries(res.data).forEach(([salary, rule]) => {
-							salaryRulesMap.set(Number(salary), rule);
-						});
-					}
-				} catch (error) {
-					console.error('批量获取薪资规则失败:', error);
-				}
-				return salaryRulesMap;
-			},
 
 			async batchGetFreeData(cards, attendance_ym) {
 				const freeMap = new Map();
@@ -1676,8 +1630,8 @@
 
 			// ========== 字段映射（带兜底） ==========
 			setSalaryFields(item) {
-				// 基础信息
-				item.total_salary = item.salarys ? (item.salarys.salary || 0) : 0;
+				// 基础信息 (直接从定薪表中拉取)
+				item.total_salary = item.salarys ? (item.salarys.total_salary || 0) : 0;
 				item.salary_type = item.salarys ? (item.salarys.salary_type || 0) : 0;
 
 				// 人员信息
@@ -1712,15 +1666,15 @@
 				item.overtime_compensatory_minutes = item.overtime_compensatory_minutes || 0;
 				item.overtime_paid_minutes = item.overtime_paid_minutes || 0;
 
-				// 工资构成
-				item.base_salary = item.bases ? (item.bases.base_salary || 0) : 0;
-				item.performance_salary = item.bases ? (item.bases.performance_salary || 0) : 0;
-				item.overtime_fee = item.bases ? (item.bases.overtime_fee || 0) : 0;
-				item.penalty_fund = item.bases ? (item.bases.penalty_fund || 0) : 0;
-				item.housing_fund = item.bases ? (item.bases.housing_fund || 0) : 0;
-				item.annual_allowance = item.bases ? (item.bases.annual_allowance || 0) : 0;
-				item.floating_bonus = item.bases ? (item.bases.floating_bonus || 0) : 0;
-				item.confidentiality_fee = item.bases ? (item.bases.confidentiality_fee || 0) : 0;
+				// 工资构成 (直接从定薪表中拉取)
+				item.base_salary = item.salarys ? (item.salarys.base_salary || 0) : 0;
+				item.performance_salary = item.salarys ? (item.salarys.performance_salary || 0) : 0;
+				item.overtime_fee = item.salarys ? (item.salarys.overtime_fee || 0) : 0;
+				item.penalty_fund = item.salarys ? (item.salarys.penalty_fund || 0) : 0;
+				item.housing_fund = item.salarys ? (item.salarys.housing_fund || 0) : 0;
+				item.annual_allowance = item.salarys ? (item.salarys.annual_allowance || 0) : 0;
+				item.floating_bonus = item.salarys ? (item.salarys.floating_bonus || 0) : 0;
+				item.confidentiality_fee = item.salarys ? (item.salarys.confidentiality_fee || 0) : 0;
 
 				// 加班费
 				const paidHours = (item.overtime_paid_minutes || 0) / 60;
@@ -1871,8 +1825,8 @@
 						}
 					});
 					if (result.code === 0) {
-						vk.alert(`新增工资表完成！成功: ${result.id?.length || processedRows.length}条`, "新增成功", "确定", () => {
-							this.refresh();
+						vk.alert(`新增工资表完成！成功: ${result.id?.length || processedRows.length}条`, "新增成功", "确定", () => {							
+							this.search();
 						});
 					} else {
 						vk.alert(`新增失败: ${result.msg || '未知错误'}`, "系统错误", "确定");

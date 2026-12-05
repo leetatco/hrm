@@ -43,7 +43,7 @@
 			"bsonType": "int",
 			"description": "1=工作日，2=周末/常规休息日，3=法定节假日，4=调休工作日",
 			"enum": [1, 2, 3, 4]
-		},
+		},		
 		"name": {
 			"title": "节日说明",
 			"bsonType": "string",
@@ -87,12 +87,10 @@
 			}
 		}
 	},
-	"index": [
-		{
+	"index": [{
 			"IndexName": "uk_calendar_code_date",
 			"MgoKeySchema": {
-				"MgoIndexKeys": [
-					{
+				"MgoIndexKeys": [{
 						"Name": "calendar_code",
 						"Direction": "1"
 					},
@@ -107,8 +105,7 @@
 		{
 			"IndexName": "uk_calendar_name_year_date",
 			"MgoKeySchema": {
-				"MgoIndexKeys": [
-					{
+				"MgoIndexKeys": [{
 						"Name": "calendar_name",
 						"Direction": "1"
 					},
@@ -127,8 +124,7 @@
 		{
 			"IndexName": "idx_calendar_name_year",
 			"MgoKeySchema": {
-				"MgoIndexKeys": [
-					{
+				"MgoIndexKeys": [{
 						"Name": "calendar_name",
 						"Direction": "1"
 					},
@@ -143,20 +139,17 @@
 		{
 			"IndexName": "idx_calendar_date",
 			"MgoKeySchema": {
-				"MgoIndexKeys": [
-					{
-						"Name": "calendar_date",
-						"Direction": "1"
-					}
-				],
+				"MgoIndexKeys": [{
+					"Name": "calendar_date",
+					"Direction": "1"
+				}],
 				"MgoIsUnique": false
 			}
 		},
 		{
 			"IndexName": "idx_year_date_type",
 			"MgoKeySchema": {
-				"MgoIndexKeys": [
-					{
+				"MgoIndexKeys": [{
 						"Name": "year",
 						"Direction": "1"
 					},

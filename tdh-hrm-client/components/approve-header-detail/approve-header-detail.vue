@@ -450,7 +450,14 @@
 			},
 			// 获取各类字段
 			getNormalFields() {
-				return this.formSchema?.fields?.filter(f => !['textarea', 'file', 'array<object>'].includes(f.type)) || [];
+				if (!this.formSchema || !this.formSchema.fields) return [];
+
+				return this.formSchema.fields.filter(field => {
+					const baseFilter = field.type !== 'textarea' && field.type !== 'file' && field.type !==
+						'array<object>';
+					const isNotHidden = !field.show || !field.show.includes('none');
+					return baseFilter && isNotHidden;
+				});
 			},
 			getTextareaFields() {
 				return this.formSchema?.fields?.filter(f => f.type === 'textarea') || [];
@@ -473,16 +480,24 @@
 				}
 				// 空值处理
 				if (value == null || value === '') return '-';
+
+				if (field.name === 'employee_ids') {
+					const names = this.getFieldValue('employee_names');
+					if (names) return names;
+					// 兜底处理
+					if (Array.isArray(value)) return value.join('、');
+				}
+
 				// 2. 优先使用 displayNameKey
 				if (field.displayNameKey) {
 					const displayValue = this.getFieldValue(field.displayNameKey);
 					if (displayValue != null && displayValue !== '') return displayValue;
 					// 如果 displayNameKey 对应的值为空，继续往下走（可能想用 options 匹配或直接显示 value）
 				}
-				
+
 				// 特殊处理：total_minutes 统一以“X小时Y分钟”显示
 				if (field.name === 'total_minutes') {
-				    return vk.myfn.formatMinutes(value);
+					return vk.myfn.formatMinutes(value);
 				}
 
 				// 3. 选择型字段：select / remote-select / table-select / cascader

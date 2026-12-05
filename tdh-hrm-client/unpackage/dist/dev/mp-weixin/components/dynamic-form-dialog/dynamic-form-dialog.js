@@ -1,6 +1,10 @@
 "use strict";
 const common_vendor = require("../../common/vendor.js");
+const SelectMultiple = () => "../select-multiple/select-multiple.js";
 const _sfc_main = {
+  components: {
+    SelectMultiple
+  },
   name: "DynamicFormDialog",
   props: {
     value: {
@@ -196,6 +200,24 @@ const _sfc_main = {
     }
   },
   methods: {
+    onMultiSelectChange(fieldName, ids, names) {
+      if (ids !== null) {
+        this.$set(this.formData, fieldName, ids);
+      }
+      if (names !== void 0) {
+        this.$set(this.formData, fieldName + "_label", names);
+        this.$set(this.formData, "employee_names", names);
+      }
+      this.$nextTick(() => {
+        if (this.$refs.uForm && typeof this.$refs.uForm.clearValidate === "function") {
+          try {
+            this.$refs.uForm.clearValidate([fieldName, fieldName + "_label"]);
+          } catch (e) {
+            common_vendor.index.__f__("warn", "at components/dynamic-form-dialog/dynamic-form-dialog.vue:613", "clearValidate error", e);
+          }
+        }
+      });
+    },
     async loadRemoteDefaultLabels() {
       const remoteFields = this.formSchema.fields.filter(
         (f) => this.isSelectField(f) && f.action && this.formData[f.name] && this.formData[f.name] !== ""
@@ -222,7 +244,7 @@ const _sfc_main = {
             }
           }
         } catch (e) {
-          common_vendor.index.__f__("error", "at components/dynamic-form-dialog/dynamic-form-dialog.vue:607", `加载字段 ${field.name} 默认标签失败`, e);
+          common_vendor.index.__f__("error", "at components/dynamic-form-dialog/dynamic-form-dialog.vue:645", `加载字段 ${field.name} 默认标签失败`, e);
         }
       }
     },
@@ -371,7 +393,7 @@ const _sfc_main = {
           this.subRemote.total = res.total || 0;
         }
       } catch (e) {
-        common_vendor.index.__f__("error", "at components/dynamic-form-dialog/dynamic-form-dialog.vue:774", "获取远程选项失败", e);
+        common_vendor.index.__f__("error", "at components/dynamic-form-dialog/dynamic-form-dialog.vue:812", "获取远程选项失败", e);
       } finally {
         this.subRemote.loading = false;
       }
@@ -398,7 +420,7 @@ const _sfc_main = {
           this.subRemote.cascaderData.companies = companies;
         }
       } catch (e) {
-        common_vendor.index.__f__("error", "at components/dynamic-form-dialog/dynamic-form-dialog.vue:801", "获取级联数据失败", e);
+        common_vendor.index.__f__("error", "at components/dynamic-form-dialog/dynamic-form-dialog.vue:839", "获取级联数据失败", e);
       } finally {
         this.subRemote.loading = false;
       }
@@ -727,6 +749,16 @@ const _sfc_main = {
           });
           return false;
         }
+        if (field.maxFromField) {
+          const maxVal = parseFloat(this.formData[field.maxFromField]);
+          if (!isNaN(maxVal) && val > maxVal) {
+            common_vendor.index.showToast({
+              title: `"${field.label}"不能超过${vk.myfn.formatMinutes(maxVal)}`,
+              icon: "none"
+            });
+            return false;
+          }
+        }
       }
       const arrayFields = this.formSchema.fields.filter((f) => f.type === "array<object>");
       for (const field of arrayFields) {
@@ -1048,13 +1080,8 @@ const _sfc_main = {
             return;
           totalMinutes = this.computeTotalMinutes(items);
         } else if (type === "COMPENSATORY_APPLICATION") {
-          const items = formData[itemsField];
-          if (!Array.isArray(items))
-            return;
-          items.forEach((item) => {
-            const minutes = parseFloat(item.deduct_minutes) || 0;
-            totalMinutes += minutes;
-          });
+          const deduct = parseFloat(formData.deduct_minutes);
+          totalMinutes = deduct || 0;
         } else if (type === "BUSINESS_TRIP_APPLICATION") {
           const items = formData[itemsField];
           if (!Array.isArray(items))
@@ -1231,7 +1258,7 @@ const _sfc_main = {
         });
       } catch (error) {
         common_vendor.index.hideLoading();
-        common_vendor.index.__f__("error", "at components/dynamic-form-dialog/dynamic-form-dialog.vue:1624", "文件上传失败:", error);
+        common_vendor.index.__f__("error", "at components/dynamic-form-dialog/dynamic-form-dialog.vue:1669", "文件上传失败:", error);
         common_vendor.index.showToast({
           title: "上传失败: " + (error.message || "未知错误"),
           icon: "none"
@@ -1245,10 +1272,10 @@ const _sfc_main = {
       return parts[parts.length - 1];
     },
     onFileUploadSuccess(e, fieldName) {
-      common_vendor.index.__f__("log", "at components/dynamic-form-dialog/dynamic-form-dialog.vue:1638", "文件上传成功回调:", e);
+      common_vendor.index.__f__("log", "at components/dynamic-form-dialog/dynamic-form-dialog.vue:1683", "文件上传成功回调:", e);
     },
     onFileUploadFail(err) {
-      common_vendor.index.__f__("error", "at components/dynamic-form-dialog/dynamic-form-dialog.vue:1641", "文件上传失败:", err);
+      common_vendor.index.__f__("error", "at components/dynamic-form-dialog/dynamic-form-dialog.vue:1686", "文件上传失败:", err);
       common_vendor.index.showToast({
         title: "上传失败",
         icon: "none"
@@ -1277,7 +1304,7 @@ const _sfc_main = {
           icon: "success"
         });
       } catch (error) {
-        common_vendor.index.__f__("error", "at components/dynamic-form-dialog/dynamic-form-dialog.vue:1669", "删除文件失败:", error);
+        common_vendor.index.__f__("error", "at components/dynamic-form-dialog/dynamic-form-dialog.vue:1714", "删除文件失败:", error);
         common_vendor.index.showToast({
           title: "删除失败",
           icon: "none"
@@ -1520,6 +1547,7 @@ const _sfc_main = {
 if (!Array) {
   const _easycom_u_input2 = common_vendor.resolveComponent("u-input");
   const _easycom_u_form_item2 = common_vendor.resolveComponent("u-form-item");
+  const _component_SelectMultiple = common_vendor.resolveComponent("SelectMultiple");
   const _easycom_uni_file_picker2 = common_vendor.resolveComponent("uni-file-picker");
   const _easycom_u_icon2 = common_vendor.resolveComponent("u-icon");
   const _easycom_u_button2 = common_vendor.resolveComponent("u-button");
@@ -1529,7 +1557,7 @@ if (!Array) {
   const _easycom_u_search2 = common_vendor.resolveComponent("u-search");
   const _easycom_u_loading2 = common_vendor.resolveComponent("u-loading");
   const _easycom_u_popup2 = common_vendor.resolveComponent("u-popup");
-  (_easycom_u_input2 + _easycom_u_form_item2 + _easycom_uni_file_picker2 + _easycom_u_icon2 + _easycom_u_button2 + _easycom_u_empty2 + _easycom_u_form2 + _easycom_u_picker2 + _easycom_u_search2 + _easycom_u_loading2 + _easycom_u_popup2)();
+  (_easycom_u_input2 + _easycom_u_form_item2 + _component_SelectMultiple + _easycom_uni_file_picker2 + _easycom_u_icon2 + _easycom_u_button2 + _easycom_u_empty2 + _easycom_u_form2 + _easycom_u_picker2 + _easycom_u_search2 + _easycom_u_loading2 + _easycom_u_popup2)();
 }
 const _easycom_u_input = () => "../../uni_modules/vk-uview-ui/components/u-input/u-input.js";
 const _easycom_u_form_item = () => "../../uni_modules/vk-uview-ui/components/u-form-item/u-form-item.js";
@@ -1595,55 +1623,54 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
               prop: field.name,
               required: field.required
             })
-          } : $options.isSelectField(field) ? {
-            q: common_vendor.o(($event) => $options.showTopSelectPicker(field), field.name),
-            r: "2b16f33b-6-" + i0 + "-" + i1 + "," + ("2b16f33b-5-" + i0 + "-" + i1),
-            s: common_vendor.o(($event) => $data.formData[$options.getDisplayKeyForField(field)] = $event, field.name),
+          } : $options.isSelectField(field) && field.multiple ? {
+            q: common_vendor.o((val) => _ctx.$set($data.formData, field.name, val), field.name),
+            r: common_vendor.o((val) => _ctx.$set($data.formData, field.name + "_label", val), field.name),
+            s: "2b16f33b-6-" + i0 + "-" + i1 + "," + ("2b16f33b-5-" + i0 + "-" + i1),
             t: common_vendor.p({
+              modelValue: $data.formData[field.name],
+              namesValue: $data.formData[field.name + "_label"],
+              field,
+              disabled: field.disabled
+            }),
+            v: "2b16f33b-5-" + i0 + "-" + i1 + ",2b16f33b-0",
+            w: common_vendor.p({
+              label: field.label,
+              prop: field.name + "_label",
+              required: field.required
+            })
+          } : $options.isSelectField(field) ? {
+            y: common_vendor.o(($event) => $options.showTopSelectPicker(field), field.name),
+            z: "2b16f33b-8-" + i0 + "-" + i1 + "," + ("2b16f33b-7-" + i0 + "-" + i1),
+            A: common_vendor.o(($event) => $data.formData[$options.getDisplayKeyForField(field)] = $event, field.name),
+            B: common_vendor.p({
               type: "select",
               placeholder: field.placeholder || "请选择",
               disabled: field.disabled,
               clearable: true,
               modelValue: $data.formData[$options.getDisplayKeyForField(field)]
             }),
-            v: "2b16f33b-7-" + i0 + "-" + i1 + "," + ("2b16f33b-5-" + i0 + "-" + i1),
-            w: common_vendor.o(($event) => $data.formData[field.name] = $event, field.name),
-            x: common_vendor.p({
+            C: "2b16f33b-9-" + i0 + "-" + i1 + "," + ("2b16f33b-7-" + i0 + "-" + i1),
+            D: common_vendor.o(($event) => $data.formData[field.name] = $event, field.name),
+            E: common_vendor.p({
               type: "text",
               modelValue: $data.formData[field.name]
             }),
-            y: "2b16f33b-5-" + i0 + "-" + i1 + ",2b16f33b-0",
-            z: common_vendor.p({
+            F: "2b16f33b-7-" + i0 + "-" + i1 + ",2b16f33b-0",
+            G: common_vendor.p({
               label: field.label,
               prop: field.name,
               required: field.required
             })
           } : field.type === "textarea" ? {
-            B: "2b16f33b-9-" + i0 + "-" + i1 + "," + ("2b16f33b-8-" + i0 + "-" + i1),
-            C: common_vendor.o(($event) => $data.formData[field.name] = $event, field.name),
-            D: common_vendor.p({
+            I: "2b16f33b-11-" + i0 + "-" + i1 + "," + ("2b16f33b-10-" + i0 + "-" + i1),
+            J: common_vendor.o(($event) => $data.formData[field.name] = $event, field.name),
+            K: common_vendor.p({
               placeholder: field.placeholder || "请输入",
               disabled: field.disabled,
               type: field.type,
               height: field.rows ? field.rows * 40 : 120,
               maxlength: field.maxLength,
-              modelValue: $data.formData[field.name]
-            }),
-            E: "2b16f33b-8-" + i0 + "-" + i1 + ",2b16f33b-0",
-            F: common_vendor.p({
-              label: field.label,
-              prop: field.name,
-              required: field.required
-            })
-          } : field.type === "date" ? {
-            H: common_vendor.o(($event) => $options.showDatePicker(field), field.name),
-            I: "2b16f33b-11-" + i0 + "-" + i1 + "," + ("2b16f33b-10-" + i0 + "-" + i1),
-            J: common_vendor.o(($event) => $data.formData[field.name] = $event, field.name),
-            K: common_vendor.p({
-              type: "select",
-              placeholder: field.placeholder || "请选择日期",
-              disabled: field.disabled,
-              clearable: true,
               modelValue: $data.formData[field.name]
             }),
             L: "2b16f33b-10-" + i0 + "-" + i1 + ",2b16f33b-0",
@@ -1652,13 +1679,13 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
               prop: field.name,
               required: field.required
             })
-          } : field.type === "time" ? {
-            O: common_vendor.o(($event) => $options.showTimePicker(field.name), field.name),
+          } : field.type === "date" ? {
+            O: common_vendor.o(($event) => $options.showDatePicker(field), field.name),
             P: "2b16f33b-13-" + i0 + "-" + i1 + "," + ("2b16f33b-12-" + i0 + "-" + i1),
             Q: common_vendor.o(($event) => $data.formData[field.name] = $event, field.name),
             R: common_vendor.p({
               type: "select",
-              placeholder: field.placeholder || "请选择时间",
+              placeholder: field.placeholder || "请选择日期",
               disabled: field.disabled,
               clearable: true,
               modelValue: $data.formData[field.name]
@@ -1669,17 +1696,34 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
               prop: field.name,
               required: field.required
             })
+          } : field.type === "time" ? {
+            V: common_vendor.o(($event) => $options.showTimePicker(field.name), field.name),
+            W: "2b16f33b-15-" + i0 + "-" + i1 + "," + ("2b16f33b-14-" + i0 + "-" + i1),
+            X: common_vendor.o(($event) => $data.formData[field.name] = $event, field.name),
+            Y: common_vendor.p({
+              type: "select",
+              placeholder: field.placeholder || "请选择时间",
+              disabled: field.disabled,
+              clearable: true,
+              modelValue: $data.formData[field.name]
+            }),
+            Z: "2b16f33b-14-" + i0 + "-" + i1 + ",2b16f33b-0",
+            aa: common_vendor.p({
+              label: field.label,
+              prop: field.name,
+              required: field.required
+            })
           } : field.type === "file" ? {
-            V: common_vendor.sr("fileUploadRef", "2b16f33b-15-" + i0 + "-" + i1 + "," + ("2b16f33b-14-" + i0 + "-" + i1), {
+            ac: common_vendor.sr("fileUploadRef", "2b16f33b-17-" + i0 + "-" + i1 + "," + ("2b16f33b-16-" + i0 + "-" + i1), {
               "f": 1
             }),
-            W: common_vendor.o((val) => $options.onFilePickerInput(val, field.name), field.name),
-            X: common_vendor.o((e) => $options.onFileSelect(e, field.name), field.name),
-            Y: common_vendor.o((e) => $options.onFileUploadSuccess(e, field.name), field.name),
-            Z: common_vendor.o($options.onFileUploadFail, field.name),
-            aa: common_vendor.o((e) => $options.onFileDelete(e, field.name), field.name),
-            ab: "2b16f33b-15-" + i0 + "-" + i1 + "," + ("2b16f33b-14-" + i0 + "-" + i1),
-            ac: common_vendor.p({
+            ad: common_vendor.o((val) => $options.onFilePickerInput(val, field.name), field.name),
+            ae: common_vendor.o((e) => $options.onFileSelect(e, field.name), field.name),
+            af: common_vendor.o((e) => $options.onFileUploadSuccess(e, field.name), field.name),
+            ag: common_vendor.o($options.onFileUploadFail, field.name),
+            ah: common_vendor.o((e) => $options.onFileDelete(e, field.name), field.name),
+            ai: "2b16f33b-17-" + i0 + "-" + i1 + "," + ("2b16f33b-16-" + i0 + "-" + i1),
+            aj: common_vendor.p({
               disabled: field.disabled,
               value: $data.formData[field.name],
               limit: field.maxCount || 10,
@@ -1689,9 +1733,9 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
               dir: $data.fileDir,
               ["file-mediatype"]: $options.getFileMediaType(field.accept)
             }),
-            ad: common_vendor.f($data.formData[field.name], (file, index, i2) => {
+            ak: common_vendor.f($data.formData[field.name], (file, index, i2) => {
               return common_vendor.e({
-                a: "2b16f33b-16-" + i0 + "-" + i1 + "-" + i2 + "," + ("2b16f33b-14-" + i0 + "-" + i1),
+                a: "2b16f33b-18-" + i0 + "-" + i1 + "-" + i2 + "," + ("2b16f33b-16-" + i0 + "-" + i1),
                 b: common_vendor.t($options.getFileName(file)),
                 c: file.size
               }, file.size ? {
@@ -1699,67 +1743,67 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
               } : {}, {
                 e: common_vendor.o(($event) => $options.handleFilePreview(file, field.name), index),
                 f: common_vendor.o(($event) => $options.downloadFile(file), index),
-                g: "2b16f33b-17-" + i0 + "-" + i1 + "-" + i2 + "," + ("2b16f33b-14-" + i0 + "-" + i1),
+                g: "2b16f33b-19-" + i0 + "-" + i1 + "-" + i2 + "," + ("2b16f33b-16-" + i0 + "-" + i1),
                 h: common_vendor.o(($event) => $options.handleFilePreview(file, field.name), index),
-                i: "2b16f33b-18-" + i0 + "-" + i1 + "-" + i2 + "," + ("2b16f33b-14-" + i0 + "-" + i1),
+                i: "2b16f33b-20-" + i0 + "-" + i1 + "-" + i2 + "," + ("2b16f33b-16-" + i0 + "-" + i1),
                 j: index
               });
             }),
-            ae: common_vendor.p({
+            al: common_vendor.p({
               name: "file-text"
             }),
-            af: common_vendor.p({
+            am: common_vendor.p({
               type: "primary",
               size: "mini"
             }),
-            ag: common_vendor.p({
+            an: common_vendor.p({
               type: "text",
               size: "mini",
               plain: true
             }),
-            ah: "2b16f33b-14-" + i0 + "-" + i1 + ",2b16f33b-0",
-            ai: common_vendor.p({
+            ao: "2b16f33b-16-" + i0 + "-" + i1 + ",2b16f33b-0",
+            ap: common_vendor.p({
               label: field.label,
               prop: field.name,
               required: field.required
             })
           } : field.type === "array<object>" ? common_vendor.e({
-            ak: common_vendor.o(($event) => $options.addArrayItem(field), field.name),
-            al: "2b16f33b-20-" + i0 + "-" + i1 + "," + ("2b16f33b-19-" + i0 + "-" + i1),
-            am: common_vendor.p({
+            ar: common_vendor.o(($event) => $options.addArrayItem(field), field.name),
+            as: "2b16f33b-22-" + i0 + "-" + i1 + "," + ("2b16f33b-21-" + i0 + "-" + i1),
+            at: common_vendor.p({
               type: "primary",
               size: "mini"
             }),
-            an: $props.formTypeCode === "LEAVE_APPLICATION" && field.name === "items"
+            av: $props.formTypeCode === "LEAVE_APPLICATION" && field.name === "items"
           }, $props.formTypeCode === "LEAVE_APPLICATION" && field.name === "items" ? {
-            ao: "2b16f33b-22-" + i0 + "-" + i1 + "," + ("2b16f33b-21-" + i0 + "-" + i1),
-            ap: common_vendor.p({
+            aw: "2b16f33b-24-" + i0 + "-" + i1 + "," + ("2b16f33b-23-" + i0 + "-" + i1),
+            ax: common_vendor.p({
               name: "calendar",
               size: "25"
             }),
-            aq: common_vendor.o(($event) => $options.openBatchDatePicker(field), field.name),
-            ar: "2b16f33b-21-" + i0 + "-" + i1 + "," + ("2b16f33b-19-" + i0 + "-" + i1),
-            as: common_vendor.p({
+            ay: common_vendor.o(($event) => $options.openBatchDatePicker(field), field.name),
+            az: "2b16f33b-23-" + i0 + "-" + i1 + "," + ("2b16f33b-21-" + i0 + "-" + i1),
+            aA: common_vendor.p({
               type: "primary",
               size: "mini"
             })
           } : {}, {
-            at: field.showClear !== false
+            aB: field.showClear !== false
           }, field.showClear !== false ? {
-            av: common_vendor.o(($event) => $options.clearArray(field.name), field.name),
-            aw: "2b16f33b-23-" + i0 + "-" + i1 + "," + ("2b16f33b-19-" + i0 + "-" + i1),
-            ax: common_vendor.p({
+            aC: common_vendor.o(($event) => $options.clearArray(field.name), field.name),
+            aD: "2b16f33b-25-" + i0 + "-" + i1 + "," + ("2b16f33b-21-" + i0 + "-" + i1),
+            aE: common_vendor.p({
               type: "error",
               size: "mini"
             })
           } : {}, {
-            ay: common_vendor.f($data.formData[field.name], (item, index, i2) => {
+            aF: common_vendor.f($data.formData[field.name], (item, index, i2) => {
               return common_vendor.e({
                 a: common_vendor.t(index + 1),
                 b: field.showSort !== false && index > 0 && !item.batchGenerated && !$data.formData[field.name][index - 1].batchGenerated
               }, field.showSort !== false && index > 0 && !item.batchGenerated && !$data.formData[field.name][index - 1].batchGenerated ? {
                 c: common_vendor.o(($event) => $options.moveArrayItem(field.name, index, -1), index),
-                d: "2b16f33b-24-" + i0 + "-" + i1 + "-" + i2 + "," + ("2b16f33b-19-" + i0 + "-" + i1),
+                d: "2b16f33b-26-" + i0 + "-" + i1 + "-" + i2 + "," + ("2b16f33b-21-" + i0 + "-" + i1),
                 e: common_vendor.p({
                   type: "text",
                   size: "mini"
@@ -1768,7 +1812,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
                 f: field.showSort !== false && index < $data.formData[field.name].length - 1 && !item.batchGenerated && !$data.formData[field.name][index + 1].batchGenerated
               }, field.showSort !== false && index < $data.formData[field.name].length - 1 && !item.batchGenerated && !$data.formData[field.name][index + 1].batchGenerated ? {
                 g: common_vendor.o(($event) => $options.moveArrayItem(field.name, index, 1), index),
-                h: "2b16f33b-25-" + i0 + "-" + i1 + "-" + i2 + "," + ("2b16f33b-19-" + i0 + "-" + i1),
+                h: "2b16f33b-27-" + i0 + "-" + i1 + "-" + i2 + "," + ("2b16f33b-21-" + i0 + "-" + i1),
                 i: common_vendor.p({
                   type: "text",
                   size: "mini"
@@ -1777,7 +1821,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
                 j: !item.batchGenerated
               }, !item.batchGenerated ? {
                 k: common_vendor.o(($event) => $options.removeArrayItem(field.name, index), index),
-                l: "2b16f33b-26-" + i0 + "-" + i1 + "-" + i2 + "," + ("2b16f33b-19-" + i0 + "-" + i1),
+                l: "2b16f33b-28-" + i0 + "-" + i1 + "-" + i2 + "," + ("2b16f33b-21-" + i0 + "-" + i1),
                 m: common_vendor.p({
                   type: "text",
                   size: "mini"
@@ -1795,7 +1839,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
                   }, subField.required ? {} : {}, {
                     d: common_vendor.t(subField.title),
                     e: common_vendor.o(($event) => $options.showSubRemoteSelect(subField, field.name, index), subField.key),
-                    f: "2b16f33b-27-" + i0 + "-" + i1 + "-" + i2 + "-" + i3 + "," + ("2b16f33b-19-" + i0 + "-" + i1),
+                    f: "2b16f33b-29-" + i0 + "-" + i1 + "-" + i2 + "-" + i3 + "," + ("2b16f33b-21-" + i0 + "-" + i1),
                     g: common_vendor.o(($event) => item[$options.getDisplayKey(subField)] = $event, subField.key),
                     h: common_vendor.p({
                       type: "select",
@@ -1810,7 +1854,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
                   }, subField.required ? {} : {}, {
                     k: common_vendor.t(subField.title),
                     l: common_vendor.o(($event) => $options.showSubDateTimePicker(field.name, index, subField), subField.key),
-                    m: "2b16f33b-28-" + i0 + "-" + i1 + "-" + i2 + "-" + i3 + "," + ("2b16f33b-19-" + i0 + "-" + i1),
+                    m: "2b16f33b-30-" + i0 + "-" + i1 + "-" + i2 + "-" + i3 + "," + ("2b16f33b-21-" + i0 + "-" + i1),
                     n: common_vendor.o(($event) => item[subField.key] = $event, subField.key),
                     o: common_vendor.p({
                       type: "select",
@@ -1824,7 +1868,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
                   }, subField.required ? {} : {}, {
                     r: common_vendor.t(subField.title),
                     s: common_vendor.o(($event) => !$options.isItemBatchDisabled(item, subField.key) && $options.showSubDatePicker(field.name, index, subField), subField.key),
-                    t: "2b16f33b-29-" + i0 + "-" + i1 + "-" + i2 + "-" + i3 + "," + ("2b16f33b-19-" + i0 + "-" + i1),
+                    t: "2b16f33b-31-" + i0 + "-" + i1 + "-" + i2 + "-" + i3 + "," + ("2b16f33b-21-" + i0 + "-" + i1),
                     v: common_vendor.o(($event) => item[subField.key] = $event, subField.key),
                     w: common_vendor.p({
                       type: "select",
@@ -1838,7 +1882,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
                   }, subField.required ? {} : {}, {
                     z: common_vendor.t(subField.title),
                     A: common_vendor.o(($event) => !$options.isItemBatchDisabled(item, subField.key) && $options.showSubTimePicker(field.name, index, subField, "start"), subField.key),
-                    B: "2b16f33b-30-" + i0 + "-" + i1 + "-" + i2 + "-" + i3 + "," + ("2b16f33b-19-" + i0 + "-" + i1),
+                    B: "2b16f33b-32-" + i0 + "-" + i1 + "-" + i2 + "-" + i3 + "," + ("2b16f33b-21-" + i0 + "-" + i1),
                     C: common_vendor.o(($event) => item[subField.key][0] = $event, subField.key),
                     D: common_vendor.p({
                       type: "select",
@@ -1847,7 +1891,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
                       modelValue: item[subField.key][0]
                     }),
                     E: common_vendor.o(($event) => !$options.isItemBatchDisabled(item, subField.key) && $options.showSubTimePicker(field.name, index, subField, "end"), subField.key),
-                    F: "2b16f33b-31-" + i0 + "-" + i1 + "-" + i2 + "-" + i3 + "," + ("2b16f33b-19-" + i0 + "-" + i1),
+                    F: "2b16f33b-33-" + i0 + "-" + i1 + "-" + i2 + "-" + i3 + "," + ("2b16f33b-21-" + i0 + "-" + i1),
                     G: common_vendor.o(($event) => item[subField.key][1] = $event, subField.key),
                     H: common_vendor.p({
                       type: "select",
@@ -1859,7 +1903,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
                     J: subField.required
                   }, subField.required ? {} : {}, {
                     K: common_vendor.t(subField.title),
-                    L: "2b16f33b-32-" + i0 + "-" + i1 + "-" + i2 + "-" + i3 + "," + ("2b16f33b-19-" + i0 + "-" + i1),
+                    L: "2b16f33b-34-" + i0 + "-" + i1 + "-" + i2 + "-" + i3 + "," + ("2b16f33b-21-" + i0 + "-" + i1),
                     M: common_vendor.o(($event) => item[subField.key] = $event, subField.key),
                     N: common_vendor.p({
                       placeholder: subField.placeholder || "请输入",
@@ -1874,7 +1918,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
                   }, subField.required ? {} : {}, {
                     Q: common_vendor.t(subField.title),
                     R: common_vendor.o((e) => $options.onArrayNumberInput(field.name, index, subField.key, e), subField.key),
-                    S: "2b16f33b-33-" + i0 + "-" + i1 + "-" + i2 + "-" + i3 + "," + ("2b16f33b-19-" + i0 + "-" + i1),
+                    S: "2b16f33b-35-" + i0 + "-" + i1 + "-" + i2 + "-" + i3 + "," + ("2b16f33b-21-" + i0 + "-" + i1),
                     T: common_vendor.o(($event) => item[subField.key] = $event, subField.key),
                     U: common_vendor.p({
                       placeholder: subField.placeholder || "请输入",
@@ -1888,7 +1932,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
                     W: subField.required
                   }, subField.required ? {} : {}, {
                     X: common_vendor.t(subField.title),
-                    Y: "2b16f33b-34-" + i0 + "-" + i1 + "-" + i2 + "-" + i3 + "," + ("2b16f33b-19-" + i0 + "-" + i1),
+                    Y: "2b16f33b-36-" + i0 + "-" + i1 + "-" + i2 + "-" + i3 + "," + ("2b16f33b-21-" + i0 + "-" + i1),
                     Z: common_vendor.o(($event) => item[subField.key] = $event, subField.key),
                     aa: common_vendor.p({
                       placeholder: subField.placeholder || "请输入",
@@ -1912,29 +1956,30 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
                 q: index
               });
             }),
-            az: !$data.formData[field.name] || $data.formData[field.name].length === 0
+            aG: !$data.formData[field.name] || $data.formData[field.name].length === 0
           }, !$data.formData[field.name] || $data.formData[field.name].length === 0 ? {
-            aA: "2b16f33b-35-" + i0 + "-" + i1 + "," + ("2b16f33b-19-" + i0 + "-" + i1),
-            aB: common_vendor.p({
+            aH: "2b16f33b-37-" + i0 + "-" + i1 + "," + ("2b16f33b-21-" + i0 + "-" + i1),
+            aI: common_vendor.p({
               text: "暂无数据",
               mode: "list"
             })
           } : {}, {
-            aC: "2b16f33b-19-" + i0 + "-" + i1 + ",2b16f33b-0",
-            aD: common_vendor.p({
+            aJ: "2b16f33b-21-" + i0 + "-" + i1 + ",2b16f33b-0",
+            aK: common_vendor.p({
               label: field.label,
               prop: field.name,
               required: field.required
             })
           }) : {}, {
             i: field.type === "number",
-            p: $options.isSelectField(field),
-            A: field.type === "textarea",
-            G: field.type === "date",
-            N: field.type === "time",
-            U: field.type === "file",
-            aj: field.type === "array<object>",
-            aE: field.name
+            p: $options.isSelectField(field) && field.multiple,
+            x: $options.isSelectField(field),
+            H: field.type === "textarea",
+            N: field.type === "date",
+            U: field.type === "time",
+            ab: field.type === "file",
+            aq: field.type === "array<object>",
+            aL: field.name
           });
         }),
         d: groupIndex
@@ -1951,10 +1996,10 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       },
       ["error-type"]: ["toast"]
     }),
-    d: common_vendor.o($options.handleCancel, "38"),
+    d: common_vendor.o($options.handleCancel, "63"),
     e: !$props.butVisible
   }, !$props.butVisible ? {
-    f: common_vendor.o(($event) => $options.handleSave(), "d6"),
+    f: common_vendor.o(($event) => $options.handleSave(), "bb"),
     g: common_vendor.p({
       type: "primary",
       loading: $data.saveLoadingLocal
@@ -1962,7 +2007,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   } : {}, {
     h: $props.butVisible
   }, $props.butVisible ? {
-    i: common_vendor.o($options.handleSimulate, "44"),
+    i: common_vendor.o($options.handleSimulate, "60"),
     j: common_vendor.p({
       type: "info",
       loading: $data.simulateLoadingLocal
@@ -1970,7 +2015,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   } : {}, {
     k: $props.butVisible
   }, $props.butVisible ? {
-    l: common_vendor.o(($event) => $options.handleSave("draft"), "e9"),
+    l: common_vendor.o(($event) => $options.handleSave("draft"), "d4"),
     m: common_vendor.p({
       type: "primary",
       loading: $data.saveLoadingLocal
@@ -1978,35 +2023,37 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   } : {}, {
     n: $props.butVisible
   }, $props.butVisible ? {
-    o: common_vendor.o($options.handleSubmit, "e6"),
+    o: common_vendor.o($options.handleSubmit, "d2"),
     p: common_vendor.p({
       type: "success",
       loading: $data.submitLoadingLocal
     })
   } : {}, {
-    q: common_vendor.o($options.onDateConfirm, "82"),
-    r: common_vendor.o(($event) => $data.datePickerShow = $event, "ad"),
+    q: common_vendor.o($options.onDateConfirm, "91"),
+    r: common_vendor.o(($event) => $data.datePickerShow = $event, "ef"),
     s: common_vendor.p({
       mode: "time",
       params: $data.datePickerParams,
       modelValue: $data.datePickerShow
     }),
-    t: common_vendor.o($options.onTimeConfirm, "bc"),
-    v: common_vendor.o(($event) => $data.timePickerShow = $event, "6a"),
+    t: common_vendor.o($options.onTimeConfirm, "a7"),
+    v: common_vendor.o(($event) => $data.timePickerShow = $event, "4b"),
     w: common_vendor.p({
       mode: "time",
       params: $data.timePickerParams,
       modelValue: $data.timePickerShow
     }),
     x: common_vendor.t($data.subRemote.currentField && $data.subRemote.currentField.label || "请选择"),
-    y: common_vendor.o(($event) => $data.subRemoteSelectVisible = false, "a8"),
+    y: common_vendor.o(($event) => $data.subRemoteSelectVisible = false, "60"),
     z: common_vendor.p({
-      type: "text"
+      name: "close",
+      size: "32",
+      color: "#909399"
     }),
     A: $data.subRemote.mode === "single"
   }, $data.subRemote.mode === "single" ? common_vendor.e({
-    B: common_vendor.o($options.onSubRemoteSearch, "29"),
-    C: common_vendor.o(($event) => $data.subRemote.keyword = $event, "e4"),
+    B: common_vendor.o($options.onSubRemoteSearch, "00"),
+    C: common_vendor.o(($event) => $data.subRemote.keyword = $event, "a4"),
     D: common_vendor.p({
       placeholder: "输入关键词搜索",
       ["show-action"]: false,
@@ -2017,7 +2064,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         a: common_vendor.t(item.label),
         b: item.value === $data.subRemote.selectedValue
       }, item.value === $data.subRemote.selectedValue ? {
-        c: "2b16f33b-46-" + i0 + ",2b16f33b-43",
+        c: "2b16f33b-48-" + i0 + ",2b16f33b-45",
         d: common_vendor.p({
           name: "checkmark-circle",
           color: "#2979ff",
@@ -2049,7 +2096,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         a: common_vendor.t(company.label),
         b: company.children && company.children.length
       }, company.children && company.children.length ? {
-        c: "2b16f33b-49-" + i0 + ",2b16f33b-43",
+        c: "2b16f33b-51-" + i0 + ",2b16f33b-45",
         d: common_vendor.p({
           name: "arrow-right",
           size: "24",
@@ -2069,7 +2116,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         a: common_vendor.t(dept.label),
         b: ($data.subRemote.cascaderData.selectedDept && $data.subRemote.cascaderData.selectedDept.value) === dept.value
       }, ($data.subRemote.cascaderData.selectedDept && $data.subRemote.cascaderData.selectedDept.value) === dept.value ? {
-        c: "2b16f33b-50-" + i0 + ",2b16f33b-43",
+        c: "2b16f33b-52-" + i0 + ",2b16f33b-45",
         d: common_vendor.p({
           name: "checkmark-circle",
           size: "28",
@@ -2083,62 +2130,62 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     })
   } : {}) : {}, {
     I: $data.subRemote.mode === "cascader",
-    P: common_vendor.o(($event) => $data.subRemoteSelectVisible = $event, "87"),
+    P: common_vendor.o(($event) => $data.subRemoteSelectVisible = $event, "f5"),
     Q: common_vendor.p({
       mode: "bottom",
       height: "70%",
       ["border-radius"]: "20",
       modelValue: $data.subRemoteSelectVisible
     }),
-    R: common_vendor.o($options.onSubDateConfirm, "80"),
-    S: common_vendor.o(($event) => $data.subDatePickerShow[$data.currentSubDateInfo.fieldName + "_" + $data.currentSubDateInfo.itemIndex + "_" + ($data.currentSubDateInfo.subField ? $data.currentSubDateInfo.subField.key : "")] = $event, "da"),
+    R: common_vendor.o($options.onSubDateConfirm, "7a"),
+    S: common_vendor.o(($event) => $data.subDatePickerShow[$data.currentSubDateInfo.fieldName + "_" + $data.currentSubDateInfo.itemIndex + "_" + ($data.currentSubDateInfo.subField ? $data.currentSubDateInfo.subField.key : "")] = $event, "be"),
     T: common_vendor.p({
       mode: "time",
       params: $data.subDatePickerParams,
       modelValue: $data.subDatePickerShow[$data.currentSubDateInfo.fieldName + "_" + $data.currentSubDateInfo.itemIndex + "_" + ($data.currentSubDateInfo.subField ? $data.currentSubDateInfo.subField.key : "")]
     }),
-    U: common_vendor.o($options.onSubDateTimeConfirm, "bf"),
-    V: common_vendor.o(($event) => $data.subDateTimePickerShow[$data.currentSubDateTimeInfo.fieldName + "_" + $data.currentSubDateTimeInfo.itemIndex + "_" + ($data.currentSubDateTimeInfo.subField ? $data.currentSubDateTimeInfo.subField.key : "")] = $event, "d8"),
+    U: common_vendor.o($options.onSubDateTimeConfirm, "a4"),
+    V: common_vendor.o(($event) => $data.subDateTimePickerShow[$data.currentSubDateTimeInfo.fieldName + "_" + $data.currentSubDateTimeInfo.itemIndex + "_" + ($data.currentSubDateTimeInfo.subField ? $data.currentSubDateTimeInfo.subField.key : "")] = $event, "32"),
     W: common_vendor.p({
       mode: "time",
       params: $data.subDateTimePickerParams,
       modelValue: $data.subDateTimePickerShow[$data.currentSubDateTimeInfo.fieldName + "_" + $data.currentSubDateTimeInfo.itemIndex + "_" + ($data.currentSubDateTimeInfo.subField ? $data.currentSubDateTimeInfo.subField.key : "")]
     }),
-    X: common_vendor.o($options.onSubTimeConfirm, "6e"),
-    Y: common_vendor.o(($event) => $data.subTimePickerShow[$data.currentSubTimeInfo.fieldName + "_" + $data.currentSubTimeInfo.itemIndex + "_" + ($data.currentSubTimeInfo.subField ? $data.currentSubTimeInfo.subField.key : "") + "_" + $data.currentSubTimeInfo.range] = $event, "e5"),
+    X: common_vendor.o($options.onSubTimeConfirm, "47"),
+    Y: common_vendor.o(($event) => $data.subTimePickerShow[$data.currentSubTimeInfo.fieldName + "_" + $data.currentSubTimeInfo.itemIndex + "_" + ($data.currentSubTimeInfo.subField ? $data.currentSubTimeInfo.subField.key : "") + "_" + $data.currentSubTimeInfo.range] = $event, "a0"),
     Z: common_vendor.p({
       mode: "time",
       params: $data.subTimePickerParams,
       modelValue: $data.subTimePickerShow[$data.currentSubTimeInfo.fieldName + "_" + $data.currentSubTimeInfo.itemIndex + "_" + ($data.currentSubTimeInfo.subField ? $data.currentSubTimeInfo.subField.key : "") + "_" + $data.currentSubTimeInfo.range]
     }),
-    aa: common_vendor.o(($event) => $options.onBatchDatePickerShow("start"), "a5"),
-    ab: common_vendor.o(($event) => $data.batchStartDate = $event, "dd"),
+    aa: common_vendor.o(($event) => $options.onBatchDatePickerShow("start"), "6e"),
+    ab: common_vendor.o(($event) => $data.batchStartDate = $event, "6c"),
     ac: common_vendor.p({
       type: "select",
       placeholder: "请选择",
       modelValue: $data.batchStartDate
     }),
-    ad: common_vendor.o(($event) => $options.onBatchDatePickerShow("end"), "b1"),
-    ae: common_vendor.o(($event) => $data.batchEndDate = $event, "1d"),
+    ad: common_vendor.o(($event) => $options.onBatchDatePickerShow("end"), "3d"),
+    ae: common_vendor.o(($event) => $data.batchEndDate = $event, "81"),
     af: common_vendor.p({
       type: "select",
       placeholder: "请选择",
       modelValue: $data.batchEndDate
     }),
-    ag: common_vendor.o(($event) => $data.showBatchDatePicker = false, "95"),
-    ah: common_vendor.o($options.generateBatchDates, "27"),
+    ag: common_vendor.o(($event) => $data.showBatchDatePicker = false, "a4"),
+    ah: common_vendor.o($options.generateBatchDates, "55"),
     ai: common_vendor.p({
       type: "primary"
     }),
-    aj: common_vendor.o(($event) => $data.showBatchDatePicker = $event, "58"),
+    aj: common_vendor.o(($event) => $data.showBatchDatePicker = $event, "79"),
     ak: common_vendor.p({
       mode: "bottom",
       ["border-radius"]: "20",
       closeable: true,
       modelValue: $data.showBatchDatePicker
     }),
-    al: common_vendor.o($options.onBatchDateConfirm, "f0"),
-    am: common_vendor.o(($event) => $data.batchPickerShow = $event, "c1"),
+    al: common_vendor.o($options.onBatchDateConfirm, "08"),
+    am: common_vendor.o(($event) => $data.batchPickerShow = $event, "69"),
     an: common_vendor.p({
       mode: "time",
       params: $data.batchDatePickerParams,

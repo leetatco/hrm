@@ -1,106 +1,130 @@
+// admin/bpmn/application-form/sys/getListToCompensatory.js
+// 调休额度来源：hrm-attendance-leavebalance（不再读加班单）
 module.exports = {
 	main: async (event) => {
-		let { data = {}, userInfo, util } = event;
-		let { vk, db, _ } = util;
-		let { _id, pageIndex, pageSize } = data;
+		let {
+			data = {}, userInfo, util
+		} = event;
+		let {
+			vk,
+			db,
+			_
+		} = util;
+		let {
+			_id,
+			year,
+			employee_id,
+			leave_type_id
+		} = data;
 
-		// 1. 读取调休规则，判断是否仅限当月
-		const ruleRes = await vk.baseDao.selects({
-			dbName: 'hrm-attendance-comprule',
-			whereJson: { status: true },
-			limit: 1
-		});
-		const rule = ruleRes.rows[0] || {};
-		const sameMonthOnly = rule.same_month_only === true;
+		// userInfo.username 即员工工号
 
-		// 2. 基础查询条件
-		let whereJson = {
-			form_type_code: 'OVERTIME_APPLICATION',
-			status: 'approved'
-		};
-		if (_id) whereJson._id = _id;
-		whereJson.applicant_id = userInfo.username;
-
-		// 3. 若规则要求同月，只查询本月加班单
-		if (sameMonthOnly) {
-			const now = new Date();
-			const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
-			const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999).getTime();
-
-			// 注意：这里过滤的是加班记录的日期，需要通过关联表或聚合实现
-			// 由于加班日期存在 overtime_record 表，而 application-form 表单存的是 form_data.items
-			// 这里简化处理：先查本月所有加班记录，拿到 overtime_id 列表
-			const overtimeRecordsRes = await vk.baseDao.selects({
-				dbName: 'hrm-attendance-overtimerecord',
-				whereJson: {
-					employee_id: userInfo.username,
-					overtime_type: 'compensatory',
-					import_status: 1,
-					overtime_date: db.command.gte(startOfMonth).and(db.command.lte(endOfMonth))
-				},
-				fieldJson: { oa_instance_id: true }
-			});
-			const validOaIds = overtimeRecordsRes.rows.map(r => r.oa_instance_id);
-
-			if (validOaIds.length === 0) {
-				// 本月没有可调休的加班单
-				return { code: 0, rows: [], total: 0 };
-			}
-			whereJson._id = db.command.in(validOaIds);
+		const employeeId = userInfo && userInfo.username || employee_id;
+		if (!employeeId) {
+			return {
+				code: -1,
+				msg: '未获取到当前用户工号（userInfo.username）'
+			};
 		}
 
-		// 4. 查询符合条件的加班申请
-		let res = await vk.baseDao.getTableData({
-			dbName: 'bpmn-application-form',
-			data: { pageIndex, pageSize },
+		// 默认取当前年度；调用方可显式传 year 覆盖（跨年补调休时传调休日期所在年度）
+		const targetYear = parseInt(year, 10) || new Date().getFullYear();
+		// 默认只取调休假这一种额度，可传 leave_type_id 覆盖
+		const targetLeaveType = leave_type_id || 'compensatory';
+
+		const whereJson = {
+			employee_id: employeeId,
+			leave_type_id: targetLeaveType,
+			year: targetYear,
+			status: true
+		};
+		// 编辑态回显：按 _id 精确定位单条，剩余为 0 也要返回
+		if (_id) whereJson._id = _id;
+
+		const balanceRes = await vk.baseDao.selects({
+			dbName: 'hrm-attendance-leavebalance',
 			whereJson,
-			orderBy: { '_add_time': 'desc' }
+			limit: 20
 		});
 
-		// 5. 计算剩余可调休时长
-		if (res.code === 0 && res.total > 0) {
-			const overtimeIds = res.rows.map(item => item._id);
-			const compensatoryList = await db.collection('bpmn-application-form')
+		const balances = balanceRes.rows.map(item => {
+			const total = parseInt(item.total_minutes, 10) || 0;
+			const used = parseInt(item.used_minutes, 10) || 0;
+			return {
+				...item,
+				leave_type_name: '',
+				balance_remaining_minutes: Math.max(total - used, 0),
+				remaining_minutes: Math.max(total - used, 0)
+			};
+		});
+
+		if (!balances.length) {
+			return {
+				code: 0,
+				rows: [],
+				total: 0
+			};
+		}
+
+		let leaveTypeName = '调休假';
+
+		// 2. 已提交、待审批的调休单先预占，避免同一额度被多张待审批单同时占满
+		//    审批通过后由审批侧落库扣减；这里只做展示口径上的可用额度
+		let pendingMap = {};
+		try {
+			const ids = balances.map(b => b._id);
+			const pendingRes = await db.collection('bpmn-application-form')
 				.where({
 					form_type_code: 'COMPENSATORY_APPLICATION',
 					status: _.in(['approved', 'pending']),
-					'form_data.items': db.command.elemMatch({
-						overtime_id: db.command.in(overtimeIds)
-					})
+					import_status: 0,
+					applicant_id: employeeId
+				})
+				.field({
+					form_data: true
 				})
 				.get();
 
-			const usedMap = {};
-			compensatoryList.data.forEach(comp => {
-				const items = comp.form_data?.items || [];
-				items.forEach(item => {
-					const oid = item.overtime_id;
-					const deduct = parseFloat(item.deduct_minutes) || 0;
-					usedMap[oid] = (usedMap[oid] || 0) + deduct;
+			(pendingRes.data || []).forEach(doc => {
+				const items = (doc.form_data && doc.form_data.items) || [];
+				items.forEach(it => {
+					if (!it || ids.indexOf(it.leave_balance_id) === -1) return;
+					const deduct = parseFloat(it.deduct_minutes) || 0;
+					pendingMap[it.leave_balance_id] = (pendingMap[it.leave_balance_id] || 0) +
+						deduct;
 				});
 			});
-
-			const finalRows = [];
-			for (const item of res.rows) {
-				const overtimeType = item.form_data?.overtime_type || item.calculated_values?.overtime_type;
-				if (overtimeType !== 'compensatory') continue;
-
-				const total = parseFloat(item.form_data?.total_minutes ||
-					item.calculated_values?.total_minutes || 0);
-				if (total <= 0) continue;
-
-				const used = usedMap[item._id] || 0;
-				const remaining = Math.max(0, total - used);
-				if (remaining <= 0) continue;
-
-				finalRows.push({
-					...item,
-					remaining_minutes: remaining
-				});
-			}
-			res.rows = finalRows;
-			res.total = finalRows.length;
+		} catch (e) {
+			// 查询失败不阻塞额度选择，退化为不扣预占
+			pendingMap = {};
 		}
-		return res;
+
+		// 3. 组装可用额度
+		const rows = balances.map(item => {
+			const pending = pendingMap[item._id] || 0;
+			const available = Math.max(item.balance_remaining_minutes - pending, 0);
+			const displayName = `${leaveTypeName} ${item.year} 剩余${item.balance_remaining_minutes}分钟` +
+				(pending > 0 ? `（待审批占用${pending}分钟，可用${available}分钟）` : '');
+
+			return {
+				...item,
+				leave_type_id: item.leave_type_id || targetLeaveType,
+				leave_type_name: leaveTypeName,
+				pending_minutes: pending,
+				available_minutes: available,
+				// 前端统一按 remaining_minutes 做上限校验
+				remaining_minutes: available,
+				display_name: displayName
+			};
+		});
+
+		// 非编辑态下过滤掉已无可用额度的记录
+		const finalRows = _id ? rows : rows.filter(r => r.remaining_minutes > 0);
+
+		return {
+			code: 0,
+			rows: finalRows,
+			total: finalRows.length
+		};
 	}
 };

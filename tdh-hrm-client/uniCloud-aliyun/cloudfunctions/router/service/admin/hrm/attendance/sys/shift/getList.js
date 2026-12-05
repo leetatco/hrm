@@ -1,14 +1,7 @@
 module.exports = {
 	/**
-	 * 查询多条记录（层级结构：公司 → 部门 → 班次）
+	 * 查询多条记录（层级结构：公司 → 班次）
 	 * @url admin/hrm/attendance/sys/shift/getList
-	 * data 请求参数 说明
-	 * @params {Number}         pageIndex 当前页码
-	 * @params {Number}         pageSize  每页显示数量
-	 * @params {Array<Object>}  sortRule  排序规则
-	 * @params {object}         formData  查询条件数据源
-	 * @params {Array<Object>}  columns   查询条件规则
-	 * @params {Boolean}        flatten   是否返回扁平列表（供 remote-select 使用）
 	 */
 	main: async (event) => {
 		let {
@@ -26,7 +19,10 @@ module.exports = {
 		let {
 			uid,
 			formData = {},
-			flatten = false
+			flatten = false,
+			company_ids = [],
+			otherWhereJson,
+			filterWhereJson
 		} = data;
 		let res = {
 			code: 0,
@@ -34,32 +30,31 @@ module.exports = {
 		};
 
 		let dbName = 'hrm-attendance-shift'; // 班次表名
+		
+		// 是否需要过滤公司别
+		// filterWhereJson、company_ids是在云函数拦截器加载，otherWhereJson是在前端应用加载 		
+		const whereJson = {
+			...(formData.company_id && { company_id: formData.company_id }),
+			...(formData.shift_name && { shift_name: new RegExp(formData.shift_name) }),
+			...(formData.shift_type != null && formData.shift_type !== "" && { shift_type: formData.shift_type }),
+			...(formData.status != null && formData.status !== "" && { status: formData.status }),
+			...(filterWhereJson || {}),
+			...(otherWhereJson || {})
+		};	
+		
 
-		// 1. 查询所有班次（带公司、部门、更新人副表）
+		// 1. 查询所有班次（带公司、更新人副表）
 		let listRes = await vk.baseDao.selects({
 			dbName,
 			pageIndex: 1,
 			pageSize: -1,
-			whereJson: {
-				...(formData.company_id && { company_id: formData.company_id }),
-				...(formData.department_id && { department_id: formData.department_id }),
-				...(formData.shift_name && { shift_name: new RegExp(formData.shift_name) }),
-				...(formData.shift_type != null && formData.shift_type !== "" && { shift_type: formData.shift_type }),
-				...(formData.status != null && formData.status !== "" && { status: formData.status })
-			},
+			whereJson,
 			sortArr: [{ name: "update_date", type: "desc" }],
 			foreignDB: [{
 					dbName: "hrm-companys",
 					localKey: "company_id",
 					foreignKey: "company_id",
 					as: "companys",
-					limit: 1
-				},
-				{
-					dbName: "hrm-departments",
-					localKey: "department_id",
-					foreignKey: "department_id",
-					as: "departments",
 					limit: 1
 				},
 				{
@@ -74,17 +69,15 @@ module.exports = {
 
 		let list = listRes.rows || [];
 
-		// ============ 新增：扁平模式（供 remote-select 使用） ============
+		// ============ 扁平模式（供 remote-select 使用） ============
 		if (flatten) {
 			const rows = list.map(item => {
 				const companyName = item.companys && item.companys.company_name ? item.companys.company_name : '';
-				const deptName = item.departments && item.departments.department_name ? item.departments
-					.department_name : '';
 				return {
 					...item,
 					_id: item._id,
 					shift_name: item.shift_name,
-					label: `${item.shift_name}（${companyName}${deptName ? ' / ' + deptName : ''}）`
+					label: `${item.shift_name}（${companyName}）` // 去掉了部门名称拼接
 				};
 			});
 			return {
@@ -95,17 +88,14 @@ module.exports = {
 		}
 		// ================================================================
 
-		// 2. 按 company_id → department_id 分组（原树形逻辑不变）
+		// 2. 按 company_id 分组（公司 → 班次，无部门层级）
 		let companyMap = new Map();
 
 		for (let item of list) {
 			let cid = item.company_id || "unknown_company";
-			let did = item.department_id || "unknown_dept";
 			let companyName = item.companys && item.companys.company_name ? item.companys.company_name : "未知公司";
 			let companyNo = item.companys && (item.companys.company_no || item.companys.company_code || item.companys
 				.short_name) || "";
-			let deptName = item.departments && item.departments.department_name ? item.departments.department_name :
-				"未知部门";
 
 			if (!companyMap.has(cid)) {
 				companyMap.set(cid, {
@@ -118,57 +108,28 @@ module.exports = {
 						company_name: companyName,
 						company_no: companyNo
 					},
-					deptMap: new Map(),
 					children: []
 				});
 			}
 			let companyNode = companyMap.get(cid);
 
-			if (!companyNode.deptMap.has(did)) {
-				let deptNode = {
-					_id: `dept_${cid}_${did}`,
-					type: "department",
-					company_id: cid,
-					company_name: companyName,
-					company_no: companyNo,
-					department_id: did,
-					department_name: deptName,
-					companys: {
-						company_name: companyName,
-						company_no: companyNo
-					},
-					departments: {
-						department_name: deptName
-					},
-					children: []
-				};
-				companyNode.deptMap.set(did, deptNode);
-				companyNode.children.push(deptNode);
-			}
-			let deptNode = companyNode.deptMap.get(did);
-
-			deptNode.children.push({
+			// 直接把班次塞进公司的 children 里
+			companyNode.children.push({
 				...item,
 				_id: item._id,
 				type: "shift",
 				company_id: cid,
 				company_name: companyName,
 				company_no: companyNo,
-				department_id: did,
-				department_name: deptName,
 				companys: {
 					company_name: companyName,
 					company_no: companyNo
-				},
-				departments: {
-					department_name: deptName
 				}
 			});
 		}
 
 		let treeData = [];
 		companyMap.forEach(node => {
-			delete node.deptMap;
 			treeData.push(node);
 		});
 

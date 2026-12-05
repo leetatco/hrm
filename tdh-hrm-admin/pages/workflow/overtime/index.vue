@@ -171,7 +171,7 @@
 						},
 						{
 							key: "form_data.total_minutes",
-							title: "总时长",
+							title: "人均总时长",
 							type: "text",
 							width: 150,
 							formatter: (val) => val ? vk.myfn.formatMinutes(val) : '-'
@@ -404,12 +404,14 @@
 					this.$message.warning('表单类型没有设定或已失效，请设定后重试！');
 					return;
 				}
+				const userInfo = vk.getVuex('$user.userInfo');
 				this.formDialog = {
 					show: true,
 					title: '新建加班申请',
 					data: {
 						form_type_code: this.formTypeCode,
 						form_data: {
+							employee_ids: [userInfo.username], // 默认选自己
 							items: [{}]
 						}
 					}

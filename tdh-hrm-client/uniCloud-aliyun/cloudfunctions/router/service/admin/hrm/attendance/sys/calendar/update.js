@@ -37,7 +37,7 @@ module.exports = {
 				calendar_name,
 				calendar_code,
 				calendar_date,
-				date_type,
+				date_type,				
 				year,
 				name,
 				is_default,

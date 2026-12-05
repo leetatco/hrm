@@ -86,10 +86,12 @@
 							width: colWidth,
 							formatter: (val, row) => {
 								let str = "<text>";
-								row.departmentInfo.map((item, index) => {
-									str += item.department_name;
-									str += "<br>";
-								})
+								if (row.departmentInfo && row.departmentInfo.length > 0) {
+									row.departmentInfo.map((item, index) => {
+										str += item.department_name;
+										str += "<br>";
+									})
+								}
 								str += "</text>";
 								return str;
 							}
@@ -101,10 +103,12 @@
 							width: colWidth - 80,
 							formatter: (val, row) => {
 								let str = "<text>";
-								row.employeeInfo.map((item, index) => {
-									str += item.employee_name;
-									str += "<br>";
-								})
+								if (row.employeeInfo && row.employeeInfo.length > 0) {
+									row.employeeInfo.map((item, index) => {
+										str += item.employee_name;
+										str += "<br>";
+									})
+								}
 								str += "</text>";
 								return str;
 							}
@@ -115,6 +119,14 @@
 							type: "text",
 							width: colWidth - 40,
 							formatter: (val, row) => row.shiftInfo ? row.shiftInfo.shift_name : ''
+						},
+						// ★ 新增：每日标准工时列
+						{
+							key: "standard_work_minutes",
+							title: "每日标准工时",
+							type: "text",
+							width: colWidth - 40,
+							formatter: (val) => val ? vk.myfn.formatMinutes(val) : '8小时'
 						},
 						{
 							key: "overtime_rule_name",
@@ -144,11 +156,9 @@
 							type: "text",
 							width: colWidth - 20,
 							formatter: (val, row) => {
-								// 优先用冗余字段拼接展示
 								if (row.calendar_name && row.calendar_year) {
 									return `${row.calendar_name}（${row.calendar_year}）`;
 								}
-								// 兜底：直接用 calendar_code
 								if (val) {
 									return val;
 								}
@@ -195,14 +205,14 @@
 						{
 							key: "company_id",
 							title: "所属公司",
-							type: "text", // 用 slot 自定义渲染，这里占位
+							type: "text",
 							width: colWidth,
 							mode: "="
 						},
 						{
 							key: "department_ids",
 							title: "所属部门",
-							type: "text", // 用 slot 自定义渲染，这里占位
+							type: "text",
 							width: colWidth,
 							mode: "="
 						},
@@ -254,6 +264,7 @@
 						calendar_name: '',
 						calendar_year: null,
 						employee_ids: [],
+						standard_work_minutes: 480, // ★ 新增默认值 480 分钟
 						status: true,
 						remark: ''
 					},
@@ -285,7 +296,7 @@
 									pageSize: 1000,
 									status: true
 								}
-							},
+							},							
 							{
 								key: "overtime_rule_id",
 								title: "加班规则",
@@ -349,7 +360,6 @@
 									option,
 									$set
 								}) => {
-									// 选择日历后，同步冗余字段 calendar_name、calendar_year
 									if (value && option) {
 										this.$set(this.form1.data, 'calendar_name', option.calendar_name || '');
 										this.$set(this.form1.data, 'calendar_year', option.year || null);
@@ -381,7 +391,6 @@
 									option,
 									$set
 								}) => {
-									// 切换公司时清空已选部门并更新部门接口参数
 									let item = vk.pubfn.getListItem(this.form1.props.columns, "key",
 										"department_ids");
 									if (item) {
@@ -532,6 +541,16 @@
 									};
 								}
 							},
+							// ★ 新增：表单字段
+							{
+								key: "standard_work_minutes",
+								title: "每日标准工时(分)",
+								type: "number",
+								width: colWidth,
+								required: true,
+								defaultValue: 480,
+								tips: "如 480 代表 8 小时，该组员工按此标准核算应出勤"
+							},
 							{
 								key: "status",
 								title: "启用状态",
@@ -563,11 +582,6 @@
 								message: "工作日历不能为空",
 								trigger: "change"
 							}],
-							// punch_location_id: [{
-							// 	required: true,
-							// 	message: "允许打卡点不能为空",
-							// 	trigger: "change"
-							// }],
 							department_ids: [{
 								required: true,
 								message: "至少选择一个部门",
@@ -581,6 +595,11 @@
 							shift_id: [{
 								required: true,
 								message: "班次不能为空",
+								trigger: "change"
+							}],
+							standard_work_minutes: [{
+								required: true,
+								message: "每日标准工时不能为空",
 								trigger: "change"
 							}]
 						},
@@ -608,10 +627,6 @@
 				this.$set(this.form1, "department_id", "");
 				vk.pubfn.resetForm(originalForms, this);
 			},
-			/**
-			 * 配置变更前的封存检查
-			 * @returns {Boolean} true=可以继续，false=取消
-			 */
 			async beforeConfigChange() {
 				const res = await vk.callFunction({
 					url: 'admin/hrm/attendance/pub/checkSealStatus',
@@ -684,7 +699,6 @@
 					}
 				});
 			},
-			// 递归转换成 tree-select 需要的结构
 			toTreeData(originalData) {
 				if (!originalData || !Array.isArray(originalData)) return [];
 				const convertNode = (node) => {
@@ -700,7 +714,6 @@
 					.filter(item => vk.pubfn.isNull(item.parent_department_id))
 					.map(root => convertNode(root));
 			},
-			// 选择公司 → 联动加载部门下拉
 			async toCompany(e) {
 				this.departments = [];
 				this.$refs.table1.queryParam.formData.department_id = "";
@@ -711,7 +724,6 @@
 					return;
 				}
 
-				// 拿公司名（用于 tree-select 根节点 label）
 				let companyLabel = "";
 				let companyList = this.$refs.queryForm1 && this.$refs.queryForm1.options ?
 					this.$refs.queryForm1.options.company_id : null;
@@ -730,7 +742,6 @@
 
 				const deptTree = this.toTreeData(res.rows || []);
 
-				// 把"公司"作为根节点包裹，形成"公司 → 部门"层级
 				const treeData = [{
 					value: e,
 					label: companyLabel || "公司",

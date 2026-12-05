@@ -1,0 +1,62 @@
+{
+	"bsonType": "object",
+	"required": ["salary_id", "card", "update_id", "update_date"],
+	"permission": {
+		"read": false,
+		"create": false,
+		"update": false,
+		"delete": false
+	},
+	"properties": {
+		"_id": {
+			"description": "存储文档 ID，系统自动生成"
+		},
+		"salary_id": {
+			"bsonType": "string",
+			"title": "薪资记录ID",
+			"description": "被修改的 hrm-salary-employees 记录 _id",
+			"trim": "both"
+		},
+		"card": {
+			"bsonType": "string",
+			"title": "身份证号码",
+			"description": "员工身份证号码",
+			"foreignKey": "hrm-attendance-detail.card",
+			"trim": "both"
+		},
+		"diff": {
+			"bsonType": "object",
+			"title": "修改差异",
+			"description": "字段差异 { key: { old, new } }"
+		},
+		"old_data": {
+			"bsonType": "object",
+			"title": "修改前数据",
+			"description": "修改前完整薪资数据快照"
+		},
+		"new_data": {
+			"bsonType": "object",
+			"title": "修改后数据",
+			"description": "修改后完整薪资数据快照"
+		},
+		"update_id": {
+			"title": "操作人",
+			"bsonType": "string",
+			"description": "操作人ID",
+			"trim": "both",
+			"foreignKey": "uni-id-users._id",
+			"forceDefaultValue": {
+				"$env": "uid"
+			}
+		},
+		"update_date": {
+			"title": "操作时间",
+			"bsonType": "timestamp",
+			"description": "操作时间",
+			"forceDefaultValue": {
+				"$env": "now"
+			}
+		}
+	},
+	"version": "0.0.1"
+}

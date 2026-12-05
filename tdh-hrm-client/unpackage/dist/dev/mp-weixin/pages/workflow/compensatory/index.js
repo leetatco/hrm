@@ -45,6 +45,7 @@ const _sfc_main = {
       },
       loading: true,
       refreshing: false,
+      addLoading: false,
       saveFormLoading: false,
       submitFormLoading: false,
       simulateFormLoading: false,
@@ -172,6 +173,12 @@ const _sfc_main = {
         return "-";
       return vk.pubfn.timeFormat(timestamp, formatStr || "yyyy-MM-dd hh:mm:ss");
     },
+    toast(title, icon = "none") {
+      common_vendor.index.showToast({
+        title: title || "操作失败",
+        icon
+      });
+    },
     /* ---------- 初始化 ---------- */
     async init() {
       try {
@@ -182,7 +189,7 @@ const _sfc_main = {
           this.useDefaultFormSchema();
         await this.loadListData();
       } catch (e) {
-        common_vendor.index.__f__("error", "at pages/workflow/compensatory/index.vue:366", "初始化失败:", e);
+        common_vendor.index.__f__("error", "at pages/workflow/compensatory/index.vue:375", "初始化失败:", e);
         this.useDefaultFormSchema();
       } finally {
         this.loading = false;
@@ -242,64 +249,62 @@ const _sfc_main = {
             placeholder: "请选择调休日期"
           },
           {
-            name: "items",
-            label: "加班单明细",
-            type: "array<object>",
+            name: "leave_balance_id",
+            label: "额度记录ID",
+            type: "text",
+            disabled: true,
+            show: false
+          },
+          {
+            name: "leave_type_id",
+            label: "假期类型",
+            type: "text",
+            disabled: true,
+            show: false,
+            defaultValue: "compensatory"
+          },
+          {
+            name: "leave_type_name",
+            label: "假期类型",
+            type: "text",
+            disabled: true,
+            placeholder: "由调休额度自动带入",
+            defaultValue: "调休假"
+          },
+          {
+            name: "year",
+            label: "额度年度",
+            type: "text",
+            disabled: true,
+            placeholder: "由调休额度自动带入"
+          },
+          {
+            name: "balance_total_minutes",
+            label: "年度总额度(分钟)",
+            type: "text",
+            disabled: true
+          },
+          {
+            name: "balance_used_minutes",
+            label: "已用额度(分钟)",
+            type: "text",
+            disabled: true
+          },
+          {
+            name: "remaining_minutes",
+            label: "剩余可调休(分钟)",
+            type: "text",
+            disabled: true
+          },
+          {
+            name: "deduct_minutes",
+            label: "本次调休(分钟)",
+            type: "number",
             required: true,
-            showAdd: true,
-            showClear: true,
-            showSort: false,
-            defaultValue: {},
-            columns: [
-              {
-                key: "overtime_id",
-                title: "选择加班单",
-                type: "remote-select",
-                required: true,
-                isUnique: true,
-                width: 280,
-                action: "admin/bpmn/application-form/sys/getListToCompensatory",
-                placeholder: "请选择加班单",
-                props: {
-                  list: "rows",
-                  value: "_id",
-                  label: "title",
-                  remaining_hours: "remaining_hours"
-                },
-                showAll: true,
-                actionData: {
-                  pageSize: 1e3,
-                  form_type_code: "OVERTIME_APPLICATION",
-                  status: "approved"
-                },
-                watch: "onOvertimeSelected"
-              },
-              {
-                key: "overtime_title",
-                title: "加班标题",
-                type: "text",
-                width: 280,
-                disabled: true,
-                show: false
-              },
-              {
-                key: "remaining_hours",
-                title: "剩余可调休(小时)",
-                type: "text",
-                disabled: true,
-                width: 180
-              },
-              {
-                key: "deduct_hours",
-                title: "本次调休小时数",
-                type: "number",
-                required: true,
-                min: 0.5,
-                step: 0.5,
-                width: 200,
-                defaultValue: 0.5
-              }
-            ]
+            min: 30,
+            step: 30,
+            defaultValue: 30,
+            maxFromField: "remaining_minutes"
           },
           {
             name: "total_minutes",
@@ -337,13 +342,19 @@ const _sfc_main = {
               fields: ["compensatory_title", "compensatory_date"]
             },
             {
-              title: "加班单明细",
-              fields: ["items"],
+              title: "调休额度",
+              fields: [
+                "leave_type_name",
+                "year",
+                "balance_total_minutes",
+                "balance_used_minutes",
+                "remaining_minutes"
+              ],
               fullWidth: true
             },
             {
-              title: "调休统计",
-              fields: ["total_minutes"]
+              title: "调休时长",
+              fields: ["deduct_minutes", "total_minutes"]
             },
             {
               title: "备注与附件",
@@ -402,6 +413,62 @@ const _sfc_main = {
       this.pagination.pageIndex++;
       this.loadListData(false);
     },
+    /* ---------- 调休额度 ---------- */
+    async fetchBalance(params = {}) {
+      var _a;
+      const res = await vk.callFunction({
+        url: "admin/bpmn/application-form/sys/getListToCompensatory",
+        data: {
+          pageSize: 1e3,
+          leave_type_id: "compensatory",
+          employee_id: (_a = vk.getVuex("$user.userInfo")) == null ? void 0 : _a.username,
+          ...params
+        }
+      });
+      if (res.code !== 0)
+        throw new Error(res.msg || "获取调休额度失败");
+      const rows = res.rows || [];
+      return rows[0] || null;
+    },
+    buildBalancePatch(balance) {
+      return {
+        leave_balance_id: balance._id,
+        leave_type_id: balance.leave_type_id || "compensatory",
+        leave_type_name: balance.leave_type_name || "调休假",
+        year: balance.year,
+        balance_total_minutes: balance.total_minutes || 0,
+        balance_used_minutes: balance.used_minutes || 0,
+        remaining_minutes: balance.remaining_minutes || 0
+      };
+    },
+    /* 只校验单个「本次调休分钟」，上限为额度表剩余 */
+    validateForm(formData) {
+      const fd = formData && formData.form_data ? formData.form_data : {};
+      const deduct = parseFloat(fd.deduct_minutes);
+      if (!fd.leave_balance_id) {
+        return {
+          ok: false,
+          msg: "未获取到调休额度，请关闭后重新新建"
+        };
+      }
+      if (isNaN(deduct) || deduct <= 0) {
+        return {
+          ok: false,
+          msg: "请输入本次调休时长"
+        };
+      }
+      const remaining = parseFloat(fd.remaining_minutes);
+      if (!isNaN(remaining) && deduct > remaining) {
+        return {
+          ok: false,
+          msg: `本次调休超过可用调休时长(${vk.myfn.formatMinutes(remaining)})`
+        };
+      }
+      return {
+        ok: true,
+        total: deduct
+      };
+    },
     /* ---------- 筛选 ---------- */
     getStatusTitle() {
       var _a;
@@ -424,29 +491,82 @@ const _sfc_main = {
       return this.canEdit(item);
     },
     /* ---------- 操作 ---------- */
-    addBtn() {
+    async addBtn() {
       if (!this.formSchema) {
-        common_vendor.index.showToast({
-          title: "表单配置加载中",
-          icon: "none"
-        });
+        this.toast("表单配置加载中");
         return;
       }
-      this.formDialog = {
-        show: true,
-        title: "新建调休申请",
-        data: {
-          form_type_code: this.formTypeCode,
-          form_data: {}
+      this.addLoading = true;
+      common_vendor.index.showLoading({
+        title: "加载额度...",
+        mask: true
+      });
+      try {
+        const balance = await this.fetchBalance({
+          year: (/* @__PURE__ */ new Date()).getFullYear()
+        });
+        if (!balance) {
+          this.toast("本年度没有可用的调休额度，请联系 HR 核对");
+          return;
         }
-      };
+        const patch = this.buildBalancePatch(balance);
+        const remaining = Number(patch.remaining_minutes) || 0;
+        if (remaining < 30) {
+          this.toast(`可调休额度仅剩${vk.myfn.formatMinutes(remaining)}，不足最小申请粒度30分钟`);
+          return;
+        }
+        const defaultDeduct = Math.min(30, remaining);
+        this.formDialog = {
+          show: true,
+          title: "新建调休申请",
+          data: {
+            form_type_code: this.formTypeCode,
+            form_data: {
+              ...patch,
+              deduct_minutes: defaultDeduct,
+              total_minutes: defaultDeduct,
+              remarks: "",
+              file_attachments: []
+            }
+          }
+        };
+      } catch (e) {
+        common_vendor.index.__f__("error", "at pages/workflow/compensatory/index.vue:717", "获取调休额度失败:", e);
+        this.toast(e.message || "获取调休额度失败");
+      } finally {
+        this.addLoading = false;
+        common_vendor.index.hideLoading();
+      }
     },
-    handleEdit(item) {
+    async handleEdit(item) {
       const formData = {
         ...item
       };
       if (item.form_data) {
         Object.keys(item.form_data).forEach((k) => formData[k] = item.form_data[k]);
+      }
+      common_vendor.index.showLoading({
+        title: "刷新额度...",
+        mask: true
+      });
+      try {
+        let balance = null;
+        if (formData.leave_balance_id) {
+          balance = await this.fetchBalance({
+            _id: formData.leave_balance_id
+          });
+        }
+        if (!balance && formData.year) {
+          balance = await this.fetchBalance({
+            year: formData.year
+          });
+        }
+        if (balance)
+          Object.assign(formData, this.buildBalancePatch(balance));
+      } catch (e) {
+        common_vendor.index.__f__("error", "at pages/workflow/compensatory/index.vue:751", "刷新调休额度失败:", e);
+      } finally {
+        common_vendor.index.hideLoading();
       }
       this.formDialog = {
         show: true,
@@ -467,7 +587,7 @@ const _sfc_main = {
           id: item._id
         }
       });
-      (_a = item.form_data) == null ? void 0 : _a.file_attachments.map(async (e, index) => {
+      (((_a = item.form_data) == null ? void 0 : _a.file_attachments) || []).forEach(async (e) => {
         await vk.myfn.deleteFile(e);
       });
       if (res.code === 0) {
@@ -489,18 +609,25 @@ const _sfc_main = {
     },
     /* ---------- 表单提交/试算 ---------- */
     async handleFormSave(formData) {
-      formData._id = formData._id || this.formDialog.data._id;
+      var _a, _b;
+      formData._id = formData._id || ((_a = this.formDialog.data) == null ? void 0 : _a._id);
       this.saveFormLoading = true;
       try {
+        const deduct = parseFloat((_b = formData == null ? void 0 : formData.form_data) == null ? void 0 : _b.deduct_minutes);
+        const data = {
+          ...formData,
+          _id: formData._id,
+          form_data: {
+            ...formData.form_data,
+            total_minutes: isNaN(deduct) ? 0 : deduct
+          }
+        };
         let url = "admin/bpmn/application-form/sys/add";
         if (formData._id)
           url = "admin/bpmn/application-form/sys/update";
         const res = await vk.callFunction({
           url,
-          data: {
-            ...formData,
-            _id: formData._id
-          }
+          data
         });
         if (res.code === 0) {
           common_vendor.index.showToast({
@@ -525,15 +652,31 @@ const _sfc_main = {
       }
     },
     async handleFormSubmit(formData) {
-      var _a;
-      formData._id = formData._id || this.formDialog.data._id;
+      var _a, _b;
+      formData._id = formData._id || ((_a = this.formDialog.data) == null ? void 0 : _a._id);
+      const check = this.validateForm(formData);
+      if (!check.ok) {
+        this.toast(check.msg);
+        return;
+      }
       this.submitFormLoading = true;
       try {
         const userInfo = vk.getVuex("$user.userInfo");
+        const calculatedValues = {
+          total_minutes: check.total,
+          compensatory_date: formData.form_data.compensatory_date,
+          leave_type_id: formData.form_data.leave_type_id,
+          year: formData.form_data.year
+        };
         const submitData = {
           ...formData,
+          form_data: {
+            ...formData.form_data,
+            total_minutes: check.total
+          },
+          calculated_values: calculatedValues,
           userInfo,
-          title: ((_a = formData.form_data) == null ? void 0 : _a.compensatory_title) || "调休申请"
+          title: ((_b = formData.form_data) == null ? void 0 : _b.compensatory_title) || "调休申请"
         };
         if (formData._id) {
           submitData._id = formData._id;
@@ -566,12 +709,27 @@ const _sfc_main = {
       }
     },
     async handleSimulate(formData) {
+      const check = this.validateForm(formData);
+      if (!check.ok) {
+        this.toast(check.msg);
+        return;
+      }
       this.simulateFormLoading = true;
       try {
         const userInfo = vk.getVuex("$user.userInfo");
+        const calculatedValues = {
+          total_minutes: check.total,
+          compensatory_date: formData.form_data.compensatory_date,
+          leave_type_id: formData.form_data.leave_type_id,
+          year: formData.form_data.year
+        };
         const simulateData = {
           form_type_code: this.formTypeCode,
-          form_data: formData.form_data,
+          form_data: {
+            ...formData.form_data,
+            total_minutes: check.total
+          },
+          calculated_values: calculatedValues,
           process_definition_key: "COMPENSATORY_APPLICATION",
           userInfo
         };
@@ -842,14 +1000,15 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       shape: "circle",
       size: "medium",
       plain: false,
-      ["custom-style"]: $data.buttonStyle.primary
+      ["custom-style"]: $data.buttonStyle.primary,
+      loading: $data.addLoading
     }),
     i: common_vendor.t($data.totalCount),
-    j: common_vendor.o(($event) => $options.handleStatusChange(""), "da"),
+    j: common_vendor.o(($event) => $options.handleStatusChange(""), "e9"),
     k: common_vendor.t($data.draftCount),
-    l: common_vendor.o(($event) => $options.handleStatusChange("draft"), "b1"),
+    l: common_vendor.o(($event) => $options.handleStatusChange("draft"), "13"),
     m: common_vendor.t($data.pendingCount),
-    n: common_vendor.o(($event) => $options.handleStatusChange("pending"), "ac"),
+    n: common_vendor.o(($event) => $options.handleStatusChange("pending"), "8b"),
     o: $data.loading && !$data.formSchema
   }, $data.loading && !$data.formSchema ? {
     p: common_vendor.f(3, (i, k0, i0) => {
@@ -859,7 +1018,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     })
   } : common_vendor.e({
     q: common_vendor.f($data.tableData, (item, index, i0) => {
-      var _a, _b, _c;
+      var _a, _b, _c, _d;
       return common_vendor.e({
         a: "bab2b5fa-4-" + i0,
         b: common_vendor.t(((_a = item.form_data) == null ? void 0 : _a.compensatory_title) || "未命名调休"),
@@ -871,8 +1030,8 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
           border: false
         }),
         f: common_vendor.t(((_b = item.form_data) == null ? void 0 : _b.compensatory_date) || "未指定"),
-        g: common_vendor.t(_ctx.vk.myfn.formatMinutes(((_c = item.form_data) == null ? void 0 : _c.total_minutes) || "0")),
-        h: common_vendor.t(item.applicant_name || "未知"),
+        g: common_vendor.t(((_c = item.form_data) == null ? void 0 : _c.leave_type_name) || "调休假"),
+        h: common_vendor.t(_ctx.vk.myfn.formatMinutes(((_d = item.form_data) == null ? void 0 : _d.total_minutes) || "0")),
         i: common_vendor.t($options.formatDate(item._add_time, "yyyy-MM-dd")),
         j: $options.canEdit(item)
       }, $options.canEdit(item) ? {
@@ -914,7 +1073,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     t: !$data.loading && $data.tableData.length === 0
   }, !$data.loading && $data.tableData.length === 0 ? {
-    v: common_vendor.o($options.addBtn, "b7"),
+    v: common_vendor.o($options.addBtn, "46"),
     w: common_vendor.p({
       type: "primary",
       shape: "circle",
@@ -934,8 +1093,8 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     })
   } : {}, {
     A: $data.refreshing,
-    B: common_vendor.o((...args) => $options.onPullDownRefresh && $options.onPullDownRefresh(...args), "f7"),
-    C: common_vendor.o((...args) => $options.loadMore && $options.loadMore(...args), "c4")
+    B: common_vendor.o((...args) => $options.onPullDownRefresh && $options.onPullDownRefresh(...args), "13"),
+    C: common_vendor.o((...args) => $options.loadMore && $options.loadMore(...args), "15")
   }), {
     D: common_vendor.t($data.formDialog.title),
     E: !$data.formSchema
@@ -946,12 +1105,12 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       color: "#2979ff"
     })
   } : {
-    G: common_vendor.o($options.handleFormSave, "e0"),
-    H: common_vendor.o($options.handleFormSubmit, "89"),
-    I: common_vendor.o($options.handleSimulate, "4c"),
-    J: common_vendor.o($options.previewFile, "70"),
-    K: common_vendor.o($options.closeFormDialog, "e8"),
-    L: common_vendor.o($options.downloadFile, "d3"),
+    G: common_vendor.o($options.handleFormSave, "dc"),
+    H: common_vendor.o($options.handleFormSubmit, "6a"),
+    I: common_vendor.o($options.handleSimulate, "6a"),
+    J: common_vendor.o($options.previewFile, "4f"),
+    K: common_vendor.o($options.closeFormDialog, "f0"),
+    L: common_vendor.o($options.downloadFile, "4e"),
     M: common_vendor.p({
       ["form-schema"]: $data.formSchema,
       ["form-type-code"]: $data.formTypeCode,
@@ -963,7 +1122,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       simulateLoading: $data.simulateFormLoading
     })
   }, {
-    N: common_vendor.o(($event) => $data.formDialog.show = $event, "be"),
+    N: common_vendor.o(($event) => $data.formDialog.show = $event, "09"),
     O: common_vendor.p({
       mode: $data.popupStyle.mode,
       closeable: true,
@@ -974,7 +1133,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     P: common_vendor.p({
       ["simulate-data"]: $data.simulateDialog.data
     }),
-    Q: common_vendor.o(($event) => $data.simulateDialog.show = $event, "64"),
+    Q: common_vendor.o(($event) => $data.simulateDialog.show = $event, "a9"),
     R: common_vendor.p({
       mode: $data.popupStyle.mode,
       closeable: true,
@@ -990,8 +1149,8 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       color: "#2979ff"
     })
   } : {
-    U: common_vendor.o($options.previewFile, "9a"),
-    V: common_vendor.o($options.downloadFile, "a8"),
+    U: common_vendor.o($options.previewFile, "dd"),
+    V: common_vendor.o($options.downloadFile, "9a"),
     W: common_vendor.p({
       ["detail-data"]: $data.detailDialog.data,
       ["form-schema"]: $data.formSchema,
@@ -1006,7 +1165,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       ["form-type-configs"]: $data.formTypeConfigs
     })
   }, {
-    X: common_vendor.o(($event) => $data.detailDialog.show = $event, "15"),
+    X: common_vendor.o(($event) => $data.detailDialog.show = $event, "d9"),
     Y: common_vendor.p({
       mode: $data.popupStyle.mode,
       closeable: true,
@@ -1014,9 +1173,9 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       height: $data.popupStyle.height,
       modelValue: $data.detailDialog.show
     }),
-    Z: common_vendor.o($options.confirmDelete, "0b"),
-    aa: common_vendor.o($options.cancelDelete, "3d"),
-    ab: common_vendor.o(($event) => $data.deleteDialog.show = $event, "89"),
+    Z: common_vendor.o($options.confirmDelete, "d7"),
+    aa: common_vendor.o($options.cancelDelete, "c2"),
+    ab: common_vendor.o(($event) => $data.deleteDialog.show = $event, "fd"),
     ac: common_vendor.p({
       ["show-cancel-button"]: true,
       ["show-confirm-button"]: true,
@@ -1024,8 +1183,8 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       content: $data.deleteDialog.content,
       modelValue: $data.deleteDialog.show
     }),
-    ad: common_vendor.o($options.filePreviewClose, "f0"),
-    ae: common_vendor.o($options.downloadFile, "5f"),
+    ad: common_vendor.o($options.filePreviewClose, "07"),
+    ae: common_vendor.o($options.downloadFile, "2f"),
     af: common_vendor.p({
       value: $data.filePreview.show,
       ["file-data"]: $data.filePreview.data

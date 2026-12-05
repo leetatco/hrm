@@ -23,7 +23,7 @@ module.exports = {
 		// 获取参数
 		let {
 			calendar_name,
-			calendar_date,
+			calendar_date,			
 			date_type,
 			year,
 			name,
@@ -86,7 +86,7 @@ module.exports = {
 				calendar_name,
 				calendar_code,
 				calendar_date,
-				date_type,
+				date_type,			
 				year,
 				name,
 				is_default,

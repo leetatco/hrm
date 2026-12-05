@@ -141,6 +141,7 @@
 				batchPickerType: 'start',
 				watchHandlers: {
 					watchEmployeeChange: this.watchEmployeeChange,
+					watchMultipleEmployeeChange: this.watchMultipleEmployeeChange,
 					watchUniformChange: this.watchUniformChange,
 					watchHandoverEmployeeChange: this.watchHandoverEmployeeChange,
 					watchPositionChange: this.watchPositionChange,
@@ -321,14 +322,9 @@
 						totalMinutes = this.computeTotalMinutes(items);
 
 					} else if (type === 'COMPENSATORY_APPLICATION') {
-						// 调休：直接累加 deduct_minutes（单位已是分钟）
-						const items = formData[itemsField];
-						if (!Array.isArray(items)) return;
-						items.forEach(item => {
-							const minutes = parseFloat(item.deduct_minutes) || 0;
-							totalMinutes += minutes;
-						});
-
+						// 调休：额度改造后不再有 items，直接取顶层 deduct_minutes（单位分钟）
+						const deduct = parseFloat(formData.deduct_minutes);
+						totalMinutes = deduct || 0;
 					} else if (type === 'BUSINESS_TRIP_APPLICATION') {
 						const items = formData[itemsField];
 						if (!Array.isArray(items)) return;
@@ -499,7 +495,7 @@
 			}) {
 				if (option) {
 					formData.employee_name = option.employee_name || '';
-					formData.card = option.card || '';					
+					formData.card = option.card || '';
 					const companyInfo = option.companys;
 					if (companyInfo) {
 						formData.current_company_id = companyInfo.company_id || '';
@@ -524,6 +520,27 @@
 					formData.current_position_id = '';
 					formData.current_position_name = '';
 				}
+				this.$forceUpdate();
+			},
+			watchMultipleEmployeeChange({
+				value,
+				formData,
+				column,
+				index,
+				option
+			}) {
+				let names = [];
+				if (Array.isArray(value) && value.length > 0) {
+					if (option && Array.isArray(option)) {
+						// 多选：option 是选中的对象数组
+						names = option.map(item => item.employee_name || item.label || '');
+					} else if (option && option.employee_name) {
+						// 单选：option 是单个对象
+						names = [option.employee_name];
+					}
+				}
+				// 将拼接好的人名存入 formData 的 employee_names 字段
+				formData.employee_names = names.join('、');
 				this.$forceUpdate();
 			},
 			watchHandoverEmployeeChange({
@@ -894,6 +911,7 @@
 								if (field.disabled) {
 									column.disabled = true;
 								}
+
 								switch (field.type) {
 									case 'text':
 										if (field.maxLength) {
@@ -1036,6 +1054,7 @@
 										break;
 									case 'table-select':
 										column.type = 'table-select';
+										column.oneLine = field.oneLine || false;
 										if (field.action) column.action = field.action;
 										if (field.multiple !== undefined) column.multiple = field.multiple;
 										if (field.columns) column.columns = field.columns;

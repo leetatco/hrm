@@ -144,20 +144,23 @@
 							width: 120
 						},
 						{
-							key: "form_data.items",
-							title: "调休明细",
-							type: "html",
-							width: 400,
-							formatter: (val) => {
-								const field = vk.myfn.getItemFormat("items", this.formSchema);
-								return vk.myfn.formatArrayObjectField(field, val);
-							}
+							key: "form_data.leave_type_name",
+							title: "假期类型",
+							type: "text",
+							width: 120
 						},
 						{
 							key: "form_data.total_minutes",
 							title: "总调休时长",
 							type: "text",
 							width: 120,
+							formatter: (val) => vk.myfn.formatMinutes(val)
+						},
+						{
+							key: "form_data.remaining_minutes",
+							title: "提交时剩余额度",
+							type: "text",
+							width: 140,
 							formatter: (val) => vk.myfn.formatMinutes(val)
 						},
 						{
@@ -331,53 +334,106 @@
 				}
 			},
 
+			/* 取当前人调休假额度（hrm-attendance-leavebalance），不再拼 items 明细 */
+			async fetchBalance(params = {}) {
+				const res = await vk.callFunction({
+					url: 'admin/bpmn/application-form/sys/getListToCompensatory',
+					data: {
+						pageSize: 10,
+						leave_type_id: 'compensatory',
+						...params
+					}
+				});
+				if (res.code !== 0) throw new Error(res.msg || '获取调休额度失败');
+				const rows = res.rows || [];
+				return rows[0] || null;
+			},
+
+			/* 把额度记录拍平成表单字段 */
+			buildBalancePatch(balance) {
+				return {
+					leave_balance_id: balance._id,
+					leave_type_id: balance.leave_type_id || 'compensatory',
+					leave_type_name: balance.leave_type_name || '调休假',
+					year: balance.year,
+					balance_total_minutes: balance.total_minutes || 0,
+					balance_used_minutes: balance.used_minutes || 0,
+					remaining_minutes: balance.remaining_minutes || 0
+				};
+			},
+
+			/* 只校验单个「本次调休分钟」，上限为额度表剩余 */
 			addCustomValidation() {
 				if (!this.formSchema || !this.formSchema.fields) return;
-				const overtimeListField = this.formSchema.fields.find(f => f.name === 'items');
-				if (overtimeListField && overtimeListField.columns) {
-					const deductMinutesCol = overtimeListField.columns.find(c => c.key === 'deduct_minutes');
-					if (deductMinutesCol) {
-						if (!deductMinutesCol.rules) deductMinutesCol.rules = [];
-						deductMinutesCol.rules.push({
-							validator: (rule, value, callback) => {
-								try {
-									const formRef = this.$refs.dynamicFormDialog;
-									if (!formRef || !formRef.form) {
-										callback();
-										return;
-									}
-									const overtimeList = formRef.form.data?.items;
+				const deductField = this.formSchema.fields.find(f => f.name === 'deduct_minutes');
+				if (!deductField) return;
+				if (!deductField.rules) deductField.rules = [];
+				deductField.rules.push({
+					validator: (rule, value, callback) => {
+						try {
+							const formRef = this.$refs.dynamicFormDialog;
+							if (!formRef || !formRef.form) {
+								callback();
+								return;
+							}
+							const formData = formRef.form.data || {};
 
-									const parts = rule.field?.split('.');
-									const rowIndex = parts?.length >= 2 ? parseInt(parts[1], 10) : -1;
-									const rowData = overtimeList?.[rowIndex];
+							if (value === '' || value === null || value === undefined) {
+								callback(new Error('请输入调休时长（分钟）'));
+								return;
+							}
+							if (Number(value) <= 0) {
+								callback(new Error('调休时长必须大于0'));
+								return;
+							}
+							if (!formData.leave_balance_id) {
+								callback(new Error('未获取到调休额度，请关闭后重新新建'));
+								return;
+							}
 
-									if (value === '' || value === null || value === undefined) {
-										callback(new Error('请输入调休时长（分钟）'));
-										return;
-									}
-									if (Number(value) <= 0) {
-										callback(new Error('调休时长必须大于0'));
-										return;
-									}
+							const remaining = parseFloat(formData.remaining_minutes);
+							if (!isNaN(remaining) && Number(value) > remaining) {
+								callback(new Error(`不能超过可用调休时长(${vk.myfn.formatMinutes(remaining)})`));
+								return;
+							}
 
-									const remaining = parseFloat(rowData?.remaining_minutes);
-									if (!isNaN(remaining) && remaining > 0) {
-										if (Number(value) > remaining) {
-											callback(new Error(`不能超过可调休时长(${vk.myfn.formatMinutes(remaining)})`));
-											return;
-										}
-									}
+							callback();
+						} catch (e) {
+							callback();
+						}
+					},
+					trigger: ['change', 'blur']
+				});
+			},
 
-									callback();
-								} catch (e) {
-									callback();
-								}
-							},
-							trigger: ['change', 'blur']
-						});
-					}
+			/* 提交/试算前的整单校验，返回 total（分钟） */
+			validateForm(formData) {
+				const fd = formData && formData.form_data ? formData.form_data : {};
+				const deduct = parseFloat(fd.deduct_minutes);
+
+				if (!fd.leave_balance_id) {
+					return {
+						ok: false,
+						msg: '未获取到调休额度，请关闭弹窗后重新新建'
+					};
 				}
+				if (isNaN(deduct) || deduct <= 0) {
+					return {
+						ok: false,
+						msg: '请输入本次调休时长'
+					};
+				}
+				const remaining = parseFloat(fd.remaining_minutes);
+				if (!isNaN(remaining) && deduct > remaining) {
+					return {
+						ok: false,
+						msg: `本次调休超过可用调休时长(${vk.myfn.formatMinutes(remaining)})`
+					};
+				}
+				return {
+					ok: true,
+					total: deduct
+				};
 			},
 
 			exportExcelAll() {
@@ -390,31 +446,83 @@
 				})
 			},
 
-			addBtn() {
+			async addBtn() {
 				if (!this.formSchema) {
 					this.$message.warning('表单配置未加载');
 					return;
 				}
-				this.formDialog = {
-					show: true,
-					title: '新建调休申请',
-					data: {
-						form_type_code: this.formTypeCode,
-						form_data: {
-							items: [{}]
-						}
+
+				this.addLoading = true;
+				try {
+					// 额度按当前年度取，取不到就直接提示，避免提交时才报错
+					const balance = await this.fetchBalance({
+						year: new Date().getFullYear()
+					});
+					if (!balance) {
+						this.$message.warning('本年度没有可用的调休额度，请联系 HR 核对额度');
+						return;
 					}
-				};
-				this.openForm("formDialog", this.formDialog);
+
+					const patch = this.buildBalancePatch(balance);
+					const remaining = Number(patch.remaining_minutes) || 0;
+					if (remaining < 30) {
+						this.$message.warning(`本年度可调休额度仅剩${vk.myfn.formatMinutes(remaining)}，不足最小申请粒度30分钟`);
+						return;
+					}
+
+					const defaultDeduct = Math.min(30, remaining);
+					this.formDialog = {
+						show: true,
+						title: '新建调休申请',
+						data: {
+							form_type_code: this.formTypeCode,
+							form_data: {
+								...patch,
+								deduct_minutes: defaultDeduct,
+								total_minutes: defaultDeduct,
+								remarks: '',
+								file_attachments: []
+							}
+						}
+					};
+					this.openForm("formDialog", this.formDialog);
+				} catch (error) {
+					console.error('获取调休额度失败:', error);
+					this.$message.error(error.message || '获取调休额度失败');
+				} finally {
+					this.addLoading = false;
+				}
 			},
 
-			updateBtn({ item }) {
+			async updateBtn({
+				item
+			}) {
 				if (!this.formSchema) {
 					this.$message.warning('表单配置未加载');
 					return;
 				}
+
 				const formData = { ...item };
 				if (item.form_data) Object.keys(item.form_data).forEach(key => formData[key] = item.form_data[key]);
+
+				// 草稿进入编辑时重新拉一次额度，保证剩余是最新的
+				try {
+					let balance = null;
+					if (formData.leave_balance_id) {
+						balance = await this.fetchBalance({
+							_id: formData.leave_balance_id
+						});
+					}
+					if (!balance && formData.year) {
+						balance = await this.fetchBalance({
+							year: formData.year
+						});
+					}
+					if (balance) Object.assign(formData, this.buildBalancePatch(balance));
+				} catch (error) {
+					console.error('刷新调休额度失败:', error);
+				}
+
 				this.formDialog = {
 					show: true,
 					title: '编辑调休申请',
@@ -426,9 +534,20 @@
 			async handleFormSave(formData) {
 				this.saveFormLoading = true;
 				try {
+					const deduct = parseFloat(formData?.form_data?.deduct_minutes);
+					const data = {
+						...formData,
+						form_data: {
+							...formData.form_data,
+							total_minutes: isNaN(deduct) ? 0 : deduct
+						}
+					};
 					let url = "admin/bpmn/application-form/sys/add";
 					if (formData._id) url = "admin/bpmn/application-form/sys/update";
-					const res = await vk.callFunction({ url, data: formData });
+					const res = await vk.callFunction({
+						url,
+						data
+					});
 					if (res.code === 0) {
 						this.$message.success('保存成功');
 						this.formDialog.show = false;
@@ -442,15 +561,27 @@
 			},
 
 			async handleFormSubmit(formData) {
+				const check = this.validateForm(formData);
+				if (!check.ok) {
+					this.$message.error(check.msg);
+					return;
+				}
+
 				this.submitFormLoading = true;
 				try {
 					const userInfo = vk.getVuex('$user.userInfo');
 					const calculatedValues = {
-						total_minutes: formData.form_data.total_minutes,
-						compensatory_date: formData.form_data.compensatory_date
+						total_minutes: check.total,
+						compensatory_date: formData.form_data.compensatory_date,
+						leave_type_id: formData.form_data.leave_type_id,
+						year: formData.form_data.year
 					};
 					const submitData = {
 						...formData,
+						form_data: {
+							...formData.form_data,
+							total_minutes: check.total
+						},
 						calculated_values: calculatedValues,
 						userInfo,
 						title: `调休申请 - ${formData.form_data.compensatory_date || ''}`
@@ -476,16 +607,27 @@
 			},
 
 			async handleSimulate(formData) {
+				const check = this.validateForm(formData);
+				if (!check.ok) {
+					this.$message.error(check.msg);
+					return;
+				}
+
 				this.simulateFormLoading = true;
 				try {
 					const userInfo = vk.getVuex('$user.userInfo');
 					const calculatedValues = {
-						total_minutes: formData.form_data.total_minutes,
-						compensatory_date: formData.form_data.compensatory_date
+						total_minutes: check.total,
+						compensatory_date: formData.form_data.compensatory_date,
+						leave_type_id: formData.form_data.leave_type_id,
+						year: formData.form_data.year
 					};
 					const simulateData = {
 						form_type_code: this.formTypeCode,
-						form_data: formData.form_data,
+						form_data: {
+							...formData.form_data,
+							total_minutes: check.total
+						},
 						calculated_values: calculatedValues,
 						process_definition_key: 'COMPENSATORY_APPLICATION',
 						userInfo
@@ -601,7 +743,9 @@
 				return '任务处理';
 			},
 
-			async deleteBtn({ item }) {
+			async deleteBtn({
+				item
+			}) {
 				this.$confirm('确定删除该调休申请吗？', '提示', {
 					type: 'warning'
 				}).then(async () => {
@@ -609,10 +753,12 @@
 					try {
 						const res = await vk.callFunction({
 							url: 'admin/bpmn/application-form/sys/delete',
-							data: { id: item._id }
+							data: {
+								id: item._id
+							}
 						});
 
-						item.form_data?.file_attachments.forEach((e) => {
+						(item.form_data?.file_attachments || []).forEach((e) => {
 							vk.myfn.deleteFile(e);
 						});
 

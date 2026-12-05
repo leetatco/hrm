@@ -104,13 +104,13 @@ module.exports = {
 					card: _.in(cardList),
 					attendance_ym: _.in(attendanceYmList)
 				},
-				foreignDB: [{
-					dbName: "uni-id-users",
-					localKey: "update_id",
-					foreignKey: "_id",
-					as: "users",
-					limit: 1
-				}]
+				// foreignDB: [{
+				// 	dbName: "uni-id-users",
+				// 	localKey: "update_id",
+				// 	foreignKey: "_id",
+				// 	as: "users",
+				// 	limit: 1
+				// }]
 			});
 
 			if (clothesRes.code === 0) {
@@ -128,13 +128,13 @@ module.exports = {
 					card: _.in(cardList),
 					attendance_ym: _.in(attendanceYmList)
 				},
-				foreignDB: [{
-					dbName: "uni-id-users",
-					localKey: "update_id",
-					foreignKey: "_id",
-					as: "users",
-					limit: 1
-				}]
+				// foreignDB: [{
+				// 	dbName: "uni-id-users",
+				// 	localKey: "update_id",
+				// 	foreignKey: "_id",
+				// 	as: "users",
+				// 	limit: 1
+				// }]
 			});
 
 			if (costRes.code === 0) {

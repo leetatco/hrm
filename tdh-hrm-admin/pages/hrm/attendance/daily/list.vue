@@ -372,6 +372,7 @@
 							title: "日期",
 							type: "date",
 							dateType: "date",
+							fixed: true,
 							valueFormat: "yyyy-MM-dd",
 							width: colWidth - 60,
 							formatter: (val) => val ? vk.pubfn.timeFormat(new Date(val), 'yyyy-MM-dd') : ''
