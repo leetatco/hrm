@@ -8,14 +8,15 @@ const _sfc_main = {
     uInputSelectVue,
     FilePreviewDialog,
     RboyUploadSfz
-    // 新增注册
   },
   data() {
     return {
       buttonStyle: {
         primary: {
           height: "64rpx",
-          padding: "0 24rpx"
+          padding: "0 24rpx",
+          background: "#2D503E",
+          border: "none"
         }
       },
       searchMobile: "",
@@ -37,7 +38,6 @@ const _sfc_main = {
       },
       avatarDir: "/entry-forms/avatar",
       fileDir: "/entry-forms/file",
-      // 弹窗
       formDialog: {
         show: false,
         title: ""
@@ -70,15 +70,11 @@ const _sfc_main = {
         comment: "",
         avatar: "",
         file_attachments: [],
-        // ===== 新增：身份证正反面 =====
         id_card_front: "",
         id_card_back: "",
         expected_salary: "",
-        // 期望薪资
         internal_name: "",
-        // 介绍人
         insurance_id: ""
-        // 保险
       },
       formRules: {
         employee_name: {
@@ -96,7 +92,6 @@ const _sfc_main = {
             trigger: "blur"
           }
         ],
-        // ===== 新增：身份证正面校验（仅做必填提示，真正的拦截在 submitForm 里） =====
         id_card_front: {
           required: true,
           message: "请上传身份证正面"
@@ -161,9 +156,7 @@ const _sfc_main = {
         }
       },
       avatarFileList: [],
-      // 头像文件列表（uni-file-picker 用）
       attachFiles: [],
-      // 证明文件列表
       selectVisible: {
         location: false,
         nation: false,
@@ -180,7 +173,6 @@ const _sfc_main = {
       locationOptions: [],
       nationOptions: [],
       eduOptions: [],
-      // 文件预览相关
       filePreview: {
         show: false,
         data: {
@@ -250,7 +242,7 @@ const _sfc_main = {
             label: v.educational_name
           }));
       } catch (err) {
-        common_vendor.index.__f__("error", "at pages/entry-forms/index.vue:473", "加载选项数据失败：", err);
+        common_vendor.index.__f__("error", "at pages/entry-forms/index.vue:470", "加载选项数据失败：", err);
       }
     },
     onSelectConfirm(e, fieldKey) {
@@ -296,7 +288,7 @@ const _sfc_main = {
         this.hasMore = this.list.length < this.pagination.total;
         this.loadMoreStatus = this.hasMore ? "loadmore" : "nomore";
       } catch (err) {
-        common_vendor.index.__f__("error", "at pages/entry-forms/index.vue:516", err);
+        common_vendor.index.__f__("error", "at pages/entry-forms/index.vue:513", err);
         common_vendor.index.showToast({
           title: "网络错误",
           icon: "none"
@@ -394,13 +386,11 @@ const _sfc_main = {
         comment: "",
         avatar: "",
         file_attachments: [],
-        // ===== 新增：重置身份证字段 =====
         id_card_front: "",
         id_card_back: "",
         expected_salary: "",
         internal_name: "",
         insurance_id: ""
-        // 保险
       };
       this.avatarFileList = [];
       this.attachFiles = [];
@@ -536,12 +526,9 @@ const _sfc_main = {
         this.$refs.entryForm.setRules(this.formRules);
       });
     },
-    // ========== 手动上传文件（头像和证明文件共用） ==========
     async onFileSelect(e, fileType) {
-      common_vendor.index.__f__("log", "at pages/entry-forms/index.vue:761", "文件选择事件:", e, "文件类型:", fileType);
-      if (!e.tempFilePaths || e.tempFilePaths.length === 0) {
+      if (!e.tempFilePaths || e.tempFilePaths.length === 0)
         return;
-      }
       try {
         common_vendor.index.showLoading({
           title: "上传中...",
@@ -555,12 +542,7 @@ const _sfc_main = {
           const timestamp = Date.now();
           const random = Math.floor(Math.random() * 1e4);
           const ext = fileName.split(".").pop() || "file";
-          let dirPath;
-          if (fileType === "avatar") {
-            dirPath = `public${this.avatarDir}`;
-          } else {
-            dirPath = `public${this.fileDir}`;
-          }
+          const dirPath = fileType === "avatar" ? `public${this.avatarDir}` : `public${this.fileDir}`;
           const cloudPath = `${dirPath}/${timestamp}_${random}.${ext}`;
           const uploadOptionsRes = await vk.callFunction({
             url: "common/pub/getUploadFileOptions/index",
@@ -568,21 +550,18 @@ const _sfc_main = {
               cloudPath
             }
           });
-          if (uploadOptionsRes.code !== 0) {
+          if (uploadOptionsRes.code !== 0)
             throw new Error(uploadOptionsRes.msg || "获取上传参数失败");
-          }
-          const uploadOptions = uploadOptionsRes.rows;
-          const uploadResult = await new Promise((resolve, reject) => {
+          await new Promise((resolve, reject) => {
             common_vendor.index.uploadFile({
-              ...uploadOptions.uploadFileOptions,
+              ...uploadOptionsRes.rows.uploadFileOptions,
               filePath: tempFilePath,
               name: "file",
               success: (res) => {
-                if (res.statusCode === 200) {
+                if (res.statusCode === 200)
                   resolve(res);
-                } else {
+                else
                   reject(new Error(`上传失败: ${res.statusCode}`));
-                }
               },
               fail: reject
             });
@@ -621,18 +600,13 @@ const _sfc_main = {
         });
       } catch (error) {
         common_vendor.index.hideLoading();
-        common_vendor.index.__f__("error", "at pages/entry-forms/index.vue:861", "文件上传失败:", error);
+        common_vendor.index.__f__("error", "at pages/entry-forms/index.vue:820", "文件上传失败:", error);
         common_vendor.index.showToast({
           title: "上传失败: " + (error.message || "未知错误"),
           icon: "none"
         });
       }
     },
-    // ==================== 新增：身份证正反面上传 ====================
-    /**
-     * RboyUploadSfz 选择图片后触发
-     * e: { msg, name: 'obverse' | 'reverse', tempFilePath, tempFile }
-     */
     async onIdCardSelect(e) {
       const {
         name,
@@ -658,9 +632,8 @@ const _sfc_main = {
             cloudPath
           }
         });
-        if (uploadOptionsRes.code !== 0) {
+        if (uploadOptionsRes.code !== 0)
           throw new Error(uploadOptionsRes.msg || "获取上传参数失败");
-        }
         await new Promise((resolve, reject) => {
           common_vendor.index.uploadFile({
             ...uploadOptionsRes.rows.uploadFileOptions,
@@ -676,11 +649,10 @@ const _sfc_main = {
           });
         });
         const fileUrl = `https://tdhstorage.cntdh.net/${cloudPath}`;
-        if (name === "obverse") {
+        if (name === "obverse")
           this.formData.id_card_front = fileUrl;
-        } else {
+        else
           this.formData.id_card_back = fileUrl;
-        }
         common_vendor.index.hideLoading();
         common_vendor.index.showToast({
           title: "上传成功",
@@ -688,34 +660,29 @@ const _sfc_main = {
         });
       } catch (error) {
         common_vendor.index.hideLoading();
-        common_vendor.index.__f__("error", "at pages/entry-forms/index.vue:938", "身份证上传失败:", error);
+        common_vendor.index.__f__("error", "at pages/entry-forms/index.vue:879", "身份证上传失败:", error);
         common_vendor.index.showToast({
           title: "上传失败",
           icon: "none"
         });
       }
     },
-    /**
-     * RboyUploadSfz 点击删除按钮后触发
-     * e: { name: 'obverse' | 'reverse' }
-     */
     async onIdCardDel(e) {
       const {
         name
       } = e;
       const url = name === "obverse" ? this.formData.id_card_front : this.formData.id_card_back;
-      if (name === "obverse") {
+      if (name === "obverse")
         this.formData.id_card_front = "";
-      } else {
+      else
         this.formData.id_card_back = "";
-      }
       if (url) {
         try {
           await vk.myfn.deleteFile({
             url
           });
         } catch (err) {
-          common_vendor.index.__f__("error", "at pages/entry-forms/index.vue:970", "删除云文件失败:", err);
+          common_vendor.index.__f__("error", "at pages/entry-forms/index.vue:900", "删除云文件失败:", err);
         }
       }
       common_vendor.index.showToast({
@@ -723,45 +690,36 @@ const _sfc_main = {
         icon: "success"
       });
     },
-    // ==============================================================
     getFileNameFromPath(filePath) {
       if (!filePath)
         return "未命名文件";
       const parts = filePath.split("/");
       return parts[parts.length - 1];
     },
-    // ========== 头像删除 ==========
     async onAvatarRemove(e) {
       var _a;
       const cloudPath = ((_a = e.tempFile) == null ? void 0 : _a.url) || this.formData.avatar;
       if (cloudPath) {
         await vk.myfn.deleteFile(e.tempFile);
-        common_vendor.index.__f__("log", "at pages/entry-forms/index.vue:991", "删除云文件:", cloudPath);
+        common_vendor.index.__f__("log", "at pages/entry-forms/index.vue:919", "删除云文件:", cloudPath);
       }
       this.formData.avatar = "";
       this.avatarFileList = [];
     },
     onAttachInput(val) {
       if (Array.isArray(val) && val.length > 0) {
-        const hasTempPath = val.some(
-          (file) => file.url && (file.url.startsWith("http://tmp/") || file.url.startsWith("blob:"))
-        );
-        if (hasTempPath) {
-          common_vendor.index.__f__("log", "at pages/entry-forms/index.vue:1003", "忽略临时路径更新");
+        const hasTempPath = val.some((file) => file.url && (file.url.startsWith("http://tmp/") || file.url.startsWith("blob:")));
+        if (hasTempPath)
           return;
-        }
       }
       this.attachFiles = val;
     },
-    // ========== 证明文件删除 ==========
     async onAttachRemove(e) {
       try {
         const index = e.index;
         const fileToDelete = this.attachFiles[index];
-        common_vendor.index.__f__("log", "at pages/entry-forms/index.vue:1016", fileToDelete);
         if (fileToDelete && fileToDelete.url) {
           await vk.myfn.deleteFile(fileToDelete);
-          common_vendor.index.__f__("log", "at pages/entry-forms/index.vue:1020", "删除云文件:", fileToDelete.url);
         }
         if (index !== void 0 && index >= 0 && index < this.attachFiles.length) {
           this.attachFiles.splice(index, 1);
@@ -771,7 +729,7 @@ const _sfc_main = {
           icon: "success"
         });
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/entry-forms/index.vue:1032", "删除文件失败:", error);
+        common_vendor.index.__f__("error", "at pages/entry-forms/index.vue:949", "删除文件失败:", error);
         common_vendor.index.showToast({
           title: "删除失败",
           icon: "none"
@@ -779,13 +737,12 @@ const _sfc_main = {
       }
     },
     onFileUploadFail(err) {
-      common_vendor.index.__f__("error", "at pages/entry-forms/index.vue:1041", "文件上传失败:", err);
+      common_vendor.index.__f__("error", "at pages/entry-forms/index.vue:958", "文件上传失败:", err);
       common_vendor.index.showToast({
         title: "上传失败",
         icon: "none"
       });
     },
-    // ========== 文件预览 / 下载 ==========
     previewFile(file) {
       if (!(file == null ? void 0 : file.url)) {
         common_vendor.index.showToast({
@@ -953,7 +910,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         i: common_vendor.p({
           name: "clock",
           size: "24",
-          color: "#c0c4cc"
+          color: "#949494"
         }),
         j: common_vendor.t($options.formatDate(item._add_time, "yyyy-MM-dd hh:mm"))
       } : {}, {
@@ -965,7 +922,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     j: common_vendor.p({
       name: "account",
       size: "32",
-      color: "#2979ff"
+      color: "#2D503E"
     }),
     k: common_vendor.p({
       type: "primary",
@@ -974,7 +931,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     l: !$data.loading && $data.list.length === 0
   }, !$data.loading && $data.list.length === 0 ? {
-    m: common_vendor.o($options.addEntry, "1f"),
+    m: common_vendor.o($options.addEntry, "cd"),
     n: common_vendor.p({
       type: "primary",
       shape: "circle",
@@ -982,15 +939,17 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     o: common_vendor.p({
       mode: "data",
-      text: "暂无入职申请记录"
+      text: "暂无入职申请记录",
+      color: "#949494"
     })
   } : {}, {
     p: $data.hasMore && $data.list.length > 0
   }, $data.hasMore && $data.list.length > 0 ? {
-    q: common_vendor.o($options.loadMore, "cc"),
+    q: common_vendor.o($options.loadMore, "4d"),
     r: common_vendor.p({
       status: $data.loadMoreStatus,
-      ["load-text"]: $data.loadText
+      ["load-text"]: $data.loadText,
+      color: "#949494"
     })
   } : {}, {
     s: $data.refreshing,
@@ -998,7 +957,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     v: common_vendor.o((...args) => $options.loadMore && $options.loadMore(...args), "58")
   }), {
     w: common_vendor.t($data.formDialog.title),
-    x: common_vendor.o(($event) => $data.formData.employee_name = $event, "ee"),
+    x: common_vendor.o(($event) => $data.formData.employee_name = $event, "7e"),
     y: common_vendor.p({
       placeholder: "请输入",
       modelValue: $data.formData.employee_name
@@ -1008,8 +967,8 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       prop: "employee_name",
       required: true
     }),
-    A: common_vendor.o($options.onCardBlur, "ec"),
-    B: common_vendor.o(($event) => $data.formData.card = $event, "5c"),
+    A: common_vendor.o($options.onCardBlur, "01"),
+    B: common_vendor.o(($event) => $data.formData.card = $event, "42"),
     C: common_vendor.p({
       placeholder: "请输入",
       modelValue: $data.formData.card
@@ -1019,8 +978,8 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       prop: "card",
       required: true
     }),
-    E: common_vendor.o($options.onIdCardSelect, "d5"),
-    F: common_vendor.o($options.onIdCardDel, "d3"),
+    E: common_vendor.o($options.onIdCardSelect, "4e"),
+    F: common_vendor.o($options.onIdCardDel, "35"),
     G: common_vendor.p({
       obverseUrl: $data.formData.id_card_front,
       reverseUrl: $data.formData.id_card_back
@@ -1030,7 +989,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       prop: "id_card_front",
       required: true
     }),
-    I: common_vendor.o(($event) => $data.formData.mobile = $event, "e8"),
+    I: common_vendor.o(($event) => $data.formData.mobile = $event, "92"),
     J: common_vendor.p({
       placeholder: "请输入",
       modelValue: $data.formData.mobile
@@ -1045,7 +1004,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       label: "性别",
       prop: "gender"
     }),
-    N: common_vendor.o(($event) => $data.formData.birth_date = $event, "98"),
+    N: common_vendor.o(($event) => $data.formData.birth_date = $event, "99"),
     O: common_vendor.p({
       disabled: true,
       placeholder: "自动识别",
@@ -1055,7 +1014,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       label: "出生日期",
       prop: "birth_date"
     }),
-    Q: common_vendor.o(($event) => $data.formData.age = $event, "88"),
+    Q: common_vendor.o(($event) => $data.formData.age = $event, "49"),
     R: common_vendor.p({
       disabled: true,
       placeholder: "自动识别",
@@ -1066,8 +1025,8 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       label: "年龄",
       prop: "age"
     }),
-    T: common_vendor.o($options.validateBankCard, "27"),
-    U: common_vendor.o(($event) => $data.formData.bank_card = $event, "dd"),
+    T: common_vendor.o($options.validateBankCard, "21"),
+    U: common_vendor.o(($event) => $data.formData.bank_card = $event, "5f"),
     V: common_vendor.p({
       placeholder: "请输入",
       modelValue: $data.formData.bank_card
@@ -1076,7 +1035,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       label: "银行卡号",
       prop: "bank_card"
     }),
-    X: common_vendor.o(($event) => $data.formData.bank_id_label = $event, "74"),
+    X: common_vendor.o(($event) => $data.formData.bank_id_label = $event, "84"),
     Y: common_vendor.p({
       disabled: true,
       placeholder: "自动识别",
@@ -1086,7 +1045,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       label: "银行名称",
       prop: "bank_id"
     }),
-    aa: common_vendor.o(($event) => $data.formData.location_id = $event, "45"),
+    aa: common_vendor.o(($event) => $data.formData.location_id = $event, "e5"),
     ab: common_vendor.p({
       options: $data.locationOptions,
       placeholder: "请选择开户地",
@@ -1098,7 +1057,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       label: "开户地",
       prop: "location_id"
     }),
-    ad: common_vendor.o(($event) => $data.formData.nation_id = $event, "e6"),
+    ad: common_vendor.o(($event) => $data.formData.nation_id = $event, "03"),
     ae: common_vendor.p({
       options: $data.nationOptions,
       placeholder: "请选择民族",
@@ -1111,14 +1070,14 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       prop: "nation_id",
       required: true
     }),
-    ag: common_vendor.o((e) => $options.onSelectConfirm(e, "educational_id"), "03"),
-    ah: common_vendor.o(($event) => $data.selectVisible.edu = $event, "9c"),
+    ag: common_vendor.o((e) => $options.onSelectConfirm(e, "educational_id"), "4a"),
+    ah: common_vendor.o(($event) => $data.selectVisible.edu = $event, "fa"),
     ai: common_vendor.p({
       list: $data.eduOptions,
       modelValue: $data.selectVisible.edu
     }),
-    aj: common_vendor.o(($event) => $data.selectVisible.edu = true, "4f"),
-    ak: common_vendor.o(($event) => $data.formData.educational_id_label = $event, "3f"),
+    aj: common_vendor.o(($event) => $data.selectVisible.edu = true, "52"),
+    ak: common_vendor.o(($event) => $data.formData.educational_id_label = $event, "b9"),
     al: common_vendor.p({
       type: "select",
       placeholder: "请选择学历",
@@ -1135,7 +1094,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     ao: common_vendor.p({
       name: "06"
     }),
-    ap: common_vendor.o(($event) => $data.formData.insurance_id = $event, "ce"),
+    ap: common_vendor.o(($event) => $data.formData.insurance_id = $event, "28"),
     aq: common_vendor.p({
       modelValue: $data.formData.insurance_id
     }),
@@ -1150,7 +1109,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     at: common_vendor.p({
       name: 2
     }),
-    av: common_vendor.o(($event) => $data.formData.stay = $event, "da"),
+    av: common_vendor.o(($event) => $data.formData.stay = $event, "64"),
     aw: common_vendor.p({
       modelValue: $data.formData.stay
     }),
@@ -1159,7 +1118,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       prop: "stay",
       required: true
     }),
-    ay: common_vendor.o(($event) => $data.formData.expiration_date = $event, "2d"),
+    ay: common_vendor.o(($event) => $data.formData.expiration_date = $event, "e2"),
     az: common_vendor.p({
       placeholder: "例如 2025-12-31",
       modelValue: $data.formData.expiration_date
@@ -1169,7 +1128,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       prop: "expiration_date",
       required: true
     }),
-    aB: common_vendor.o(($event) => $data.formData.card_location = $event, "f5"),
+    aB: common_vendor.o(($event) => $data.formData.card_location = $event, "80"),
     aC: common_vendor.p({
       type: "textarea",
       modelValue: $data.formData.card_location
@@ -1179,7 +1138,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       prop: "card_location",
       required: true
     }),
-    aE: common_vendor.o(($event) => $data.formData.current_address = $event, "8f"),
+    aE: common_vendor.o(($event) => $data.formData.current_address = $event, "70"),
     aF: common_vendor.p({
       type: "textarea",
       modelValue: $data.formData.current_address
@@ -1189,7 +1148,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       prop: "current_address",
       required: true
     }),
-    aH: common_vendor.o(($event) => $data.formData.emergency_contact = $event, "49"),
+    aH: common_vendor.o(($event) => $data.formData.emergency_contact = $event, "dc"),
     aI: common_vendor.p({
       modelValue: $data.formData.emergency_contact
     }),
@@ -1198,7 +1157,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       prop: "emergency_contact",
       required: true
     }),
-    aK: common_vendor.o(($event) => $data.formData.emergency_mobile = $event, "9a"),
+    aK: common_vendor.o(($event) => $data.formData.emergency_mobile = $event, "8a"),
     aL: common_vendor.p({
       modelValue: $data.formData.emergency_mobile
     }),
@@ -1213,7 +1172,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     aO: common_vendor.p({
       name: 2
     }),
-    aP: common_vendor.o(($event) => $data.formData.marital_status = $event, "92"),
+    aP: common_vendor.o(($event) => $data.formData.marital_status = $event, "8c"),
     aQ: common_vendor.p({
       modelValue: $data.formData.marital_status
     }),
@@ -1228,7 +1187,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     aT: common_vendor.p({
       name: 2
     }),
-    aU: common_vendor.o(($event) => $data.formData.no_crime = $event, "2d"),
+    aU: common_vendor.o(($event) => $data.formData.no_crime = $event, "a9"),
     aV: common_vendor.p({
       modelValue: $data.formData.no_crime
     }),
@@ -1237,7 +1196,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       prop: "no_crime",
       required: true
     }),
-    aX: common_vendor.o(($event) => $data.formData.comment = $event, "a6"),
+    aX: common_vendor.o(($event) => $data.formData.comment = $event, "b1"),
     aY: common_vendor.p({
       type: "textarea",
       modelValue: $data.formData.comment
@@ -1246,7 +1205,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       label: "家庭成员",
       prop: "comment"
     }),
-    ba: common_vendor.o(($event) => $data.formData.expected_salary = $event, "86"),
+    ba: common_vendor.o(($event) => $data.formData.expected_salary = $event, "f0"),
     bb: common_vendor.p({
       type: "number",
       placeholder: "请输入期望薪资",
@@ -1256,7 +1215,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       label: "期望薪资",
       prop: "expected_salary"
     }),
-    bd: common_vendor.o(($event) => $data.formData.internal_name = $event, "b8"),
+    bd: common_vendor.o(($event) => $data.formData.internal_name = $event, "e8"),
     be: common_vendor.p({
       placeholder: "请输入介绍人",
       modelValue: $data.formData.internal_name
@@ -1268,12 +1227,12 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     bg: common_vendor.p({
       name: "camera",
       size: "28",
-      color: "#2979ff"
+      color: "#2D503E"
     }),
-    bh: common_vendor.o((e) => $options.onFileSelect(e, "avatar"), "45"),
-    bi: common_vendor.o((e) => $options.onAvatarRemove(e), "b5"),
-    bj: common_vendor.o($options.onFileUploadFail, "f9"),
-    bk: common_vendor.o(($event) => $data.avatarFileList = $event, "31"),
+    bh: common_vendor.o((e) => $options.onFileSelect(e, "avatar"), "41"),
+    bi: common_vendor.o((e) => $options.onAvatarRemove(e), "98"),
+    bj: common_vendor.o($options.onFileUploadFail, "88"),
+    bk: common_vendor.o(($event) => $data.avatarFileList = $event, "40"),
     bl: common_vendor.p({
       ["auto-upload"]: false,
       limit: 1,
@@ -1286,10 +1245,10 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       label: "头像",
       prop: "avatar"
     }),
-    bn: common_vendor.o((val) => $options.onAttachInput(val), "ff"),
-    bo: common_vendor.o((e) => $options.onFileSelect(e, "attachment"), "ef"),
-    bp: common_vendor.o((e) => $options.onAttachRemove(e), "aa"),
-    bq: common_vendor.o($options.onFileUploadFail, "ec"),
+    bn: common_vendor.o((val) => $options.onAttachInput(val), "ee"),
+    bo: common_vendor.o((e) => $options.onFileSelect(e, "attachment"), "7e"),
+    bp: common_vendor.o((e) => $options.onAttachRemove(e), "ce"),
+    bq: common_vendor.o($options.onFileUploadFail, "4c"),
     br: common_vendor.p({
       value: $data.attachFiles,
       ["file-mediatype"]: "all",
@@ -1310,7 +1269,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     bv: common_vendor.p({
       name: "file-text",
       size: "30",
-      color: "#2979ff"
+      color: "#2D503E"
     })
   } : {}, {
     bw: common_vendor.p({
@@ -1323,23 +1282,32 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       ["label-position"]: "left",
       ["label-width"]: "200rpx"
     }),
-    bz: common_vendor.o($options.closeFormDialog, "c8"),
-    bA: common_vendor.o($options.submitForm, "b2"),
-    bB: common_vendor.p({
-      type: "primary"
+    bz: common_vendor.o($options.closeFormDialog, "2b"),
+    bA: common_vendor.p({
+      shape: "circle"
     }),
-    bC: common_vendor.o($options.closeFormDialog, "e1"),
-    bD: common_vendor.o(($event) => $data.formDialog.show = $event, "dd"),
-    bE: common_vendor.p({
+    bB: common_vendor.o($options.submitForm, "48"),
+    bC: common_vendor.p({
+      shape: "circle",
+      customStyle: {
+        background: "#E8F0EC",
+        color: "#2D503E",
+        border: "none"
+      }
+    }),
+    bD: common_vendor.o($options.closeFormDialog, "55"),
+    bE: common_vendor.o(($event) => $data.formDialog.show = $event, "55"),
+    bF: common_vendor.p({
       mode: "bottom",
       ["border-radius"]: "20",
       height: "90%",
       closeable: true,
+      bgColor: "#F8F6F1",
       modelValue: $data.formDialog.show
     }),
-    bF: common_vendor.o($options.filePreviewClose, "39"),
-    bG: common_vendor.o($options.downloadFile, "0e"),
-    bH: common_vendor.p({
+    bG: common_vendor.o($options.filePreviewClose, "d0"),
+    bH: common_vendor.o($options.downloadFile, "5a"),
+    bI: common_vendor.p({
       value: $data.filePreview.show,
       ["file-data"]: $data.filePreview.data
     })

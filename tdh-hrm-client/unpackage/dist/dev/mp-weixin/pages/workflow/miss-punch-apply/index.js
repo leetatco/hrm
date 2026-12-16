@@ -22,24 +22,26 @@ const _sfc_main = {
       buttonStyle: {
         primary: {
           height: "64rpx",
-          padding: "0 24rpx"
+          padding: "0 24rpx",
+          background: "#2D503E",
+          border: "none"
         },
         plain: {
           padding: "0 24rpx",
-          border: "1rpx solid #2979ff",
-          color: "#2979ff",
+          border: "1rpx solid #2D503E",
+          color: "#2D503E",
           background: "transparent"
         },
         dangerPlain: {
           padding: "0 24rpx",
-          border: "1rpx solid #f56c6c",
-          color: "#f56c6c",
+          border: "1rpx solid #E74C3C",
+          color: "#E74C3C",
           background: "transparent"
         },
         infoPlain: {
           padding: "0 24rpx",
-          border: "1rpx solid #909399",
-          color: "#606266",
+          border: "1rpx solid #E4E1D9",
+          color: "#555555",
           background: "transparent"
         }
       },
@@ -198,7 +200,7 @@ const _sfc_main = {
         }
         await this.loadListData();
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/workflow/miss-punch-apply/index.vue:396", "初始化失败:", error);
+        common_vendor.index.__f__("error", "at pages/workflow/miss-punch-apply/index.vue:399", "初始化失败:", error);
         this.useDefaultFormSchema();
       } finally {
         this.loading = false;
@@ -222,7 +224,7 @@ const _sfc_main = {
           this.formTypeConfigs = configs;
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/workflow/miss-punch-apply/index.vue:420", "加载表单类型失败:", error);
+        common_vendor.index.__f__("error", "at pages/workflow/miss-punch-apply/index.vue:423", "加载表单类型失败:", error);
       }
     },
     async getFormTypeSchema() {
@@ -246,7 +248,7 @@ const _sfc_main = {
           this.formSchema = JSON.parse(this.formTypeConfigs[this.formTypeCode].form_schema);
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/workflow/miss-punch-apply/index.vue:443", "获取表单schema失败:", error);
+        common_vendor.index.__f__("error", "at pages/workflow/miss-punch-apply/index.vue:446", "获取表单schema失败:", error);
       }
     },
     useDefaultFormSchema() {
@@ -362,7 +364,7 @@ const _sfc_main = {
           }
         }
       };
-      common_vendor.index.__f__("log", "at pages/workflow/miss-punch-apply/index.vue:556", "已使用默认签卡表单配置");
+      common_vendor.index.__f__("log", "at pages/workflow/miss-punch-apply/index.vue:559", "已使用默认签卡表单配置");
     },
     async loadListData(reset = true) {
       try {
@@ -406,7 +408,7 @@ const _sfc_main = {
           });
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/workflow/miss-punch-apply/index.vue:600", "加载列表数据失败:", error);
+        common_vendor.index.__f__("error", "at pages/workflow/miss-punch-apply/index.vue:603", "加载列表数据失败:", error);
         common_vendor.index.showToast({
           title: "加载失败",
           icon: "none"
@@ -520,7 +522,7 @@ const _sfc_main = {
           });
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/workflow/miss-punch-apply/index.vue:713", "删除失败:", error);
+        common_vendor.index.__f__("error", "at pages/workflow/miss-punch-apply/index.vue:716", "删除失败:", error);
         common_vendor.index.showToast({
           title: "删除失败",
           icon: "none"
@@ -552,7 +554,7 @@ const _sfc_main = {
           });
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/workflow/miss-punch-apply/index.vue:745", "加载表单schema失败:", error);
+        common_vendor.index.__f__("error", "at pages/workflow/miss-punch-apply/index.vue:748", "加载表单schema失败:", error);
         common_vendor.index.showToast({
           title: "表单配置加载失败",
           icon: "none"
@@ -635,7 +637,7 @@ const _sfc_main = {
           }
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/workflow/miss-punch-apply/index.vue:827", "加载审批流程失败:", error);
+        common_vendor.index.__f__("error", "at pages/workflow/miss-punch-apply/index.vue:830", "加载审批流程失败:", error);
       }
     },
     async loadStatusHistory(item) {
@@ -670,7 +672,7 @@ const _sfc_main = {
         }
         this.statusHistory.sort((a, b) => a.operation_time - b.operation_time);
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/workflow/miss-punch-apply/index.vue:862", "加载状态历史失败:", error);
+        common_vendor.index.__f__("error", "at pages/workflow/miss-punch-apply/index.vue:865", "加载状态历史失败:", error);
       }
     },
     getTaskNameFromHistory(history) {
@@ -709,7 +711,7 @@ const _sfc_main = {
           });
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/workflow/miss-punch-apply/index.vue:897", "保存失败:", error);
+        common_vendor.index.__f__("error", "at pages/workflow/miss-punch-apply/index.vue:900", "保存失败:", error);
         common_vendor.index.showToast({
           title: "保存失败",
           icon: "none"
@@ -771,7 +773,7 @@ const _sfc_main = {
           });
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/workflow/miss-punch-apply/index.vue:961", "提交失败:", error);
+        common_vendor.index.__f__("error", "at pages/workflow/miss-punch-apply/index.vue:964", "提交失败:", error);
         common_vendor.index.showToast({
           title: "提交失败",
           icon: "none"
@@ -811,7 +813,7 @@ const _sfc_main = {
           });
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/workflow/miss-punch-apply/index.vue:999", "试算失败:", error);
+        common_vendor.index.__f__("error", "at pages/workflow/miss-punch-apply/index.vue:1002", "试算失败:", error);
         common_vendor.index.showToast({
           title: "试算失败",
           icon: "none"
@@ -890,7 +892,7 @@ const _sfc_main = {
                 });
               },
               fail: (err) => {
-                common_vendor.index.__f__("error", "at pages/workflow/miss-punch-apply/index.vue:1074", "保存文件失败", err);
+                common_vendor.index.__f__("error", "at pages/workflow/miss-punch-apply/index.vue:1077", "保存文件失败", err);
                 common_vendor.index.showToast({
                   title: "保存失败: " + err.errMsg,
                   icon: "none"
@@ -905,7 +907,7 @@ const _sfc_main = {
           }
         },
         fail: (err) => {
-          common_vendor.index.__f__("error", "at pages/workflow/miss-punch-apply/index.vue:1089", "下载失败", err);
+          common_vendor.index.__f__("error", "at pages/workflow/miss-punch-apply/index.vue:1092", "下载失败", err);
           common_vendor.index.showToast({
             title: "下载失败",
             icon: "none"
@@ -936,7 +938,6 @@ if (!Array) {
   const _easycom_u_dropdown2 = common_vendor.resolveComponent("u-dropdown");
   const _easycom_u_icon2 = common_vendor.resolveComponent("u-icon");
   const _easycom_u_button2 = common_vendor.resolveComponent("u-button");
-  const _easycom_u_tag2 = common_vendor.resolveComponent("u-tag");
   const _easycom_u_empty2 = common_vendor.resolveComponent("u-empty");
   const _easycom_u_loadmore2 = common_vendor.resolveComponent("u-loadmore");
   const _easycom_u_loading2 = common_vendor.resolveComponent("u-loading");
@@ -946,13 +947,12 @@ if (!Array) {
   const _easycom_approve_header_detail2 = common_vendor.resolveComponent("approve-header-detail");
   const _easycom_u_modal2 = common_vendor.resolveComponent("u-modal");
   const _easycom_file_preview_dialog2 = common_vendor.resolveComponent("file-preview-dialog");
-  (_easycom_u_dropdown_item2 + _easycom_u_dropdown2 + _easycom_u_icon2 + _easycom_u_button2 + _easycom_u_tag2 + _easycom_u_empty2 + _easycom_u_loadmore2 + _easycom_u_loading2 + _easycom_dynamic_form_dialog2 + _easycom_u_popup2 + _easycom_simulate_handle_dialog2 + _easycom_approve_header_detail2 + _easycom_u_modal2 + _easycom_file_preview_dialog2)();
+  (_easycom_u_dropdown_item2 + _easycom_u_dropdown2 + _easycom_u_icon2 + _easycom_u_button2 + _easycom_u_empty2 + _easycom_u_loadmore2 + _easycom_u_loading2 + _easycom_dynamic_form_dialog2 + _easycom_u_popup2 + _easycom_simulate_handle_dialog2 + _easycom_approve_header_detail2 + _easycom_u_modal2 + _easycom_file_preview_dialog2)();
 }
 const _easycom_u_dropdown_item = () => "../../../uni_modules/vk-uview-ui/components/u-dropdown-item/u-dropdown-item.js";
 const _easycom_u_dropdown = () => "../../../uni_modules/vk-uview-ui/components/u-dropdown/u-dropdown.js";
 const _easycom_u_icon = () => "../../../uni_modules/vk-uview-ui/components/u-icon/u-icon.js";
 const _easycom_u_button = () => "../../../uni_modules/vk-uview-ui/components/u-button/u-button.js";
-const _easycom_u_tag = () => "../../../uni_modules/vk-uview-ui/components/u-tag/u-tag.js";
 const _easycom_u_empty = () => "../../../uni_modules/vk-uview-ui/components/u-empty/u-empty.js";
 const _easycom_u_loadmore = () => "../../../uni_modules/vk-uview-ui/components/u-loadmore/u-loadmore.js";
 const _easycom_u_loading = () => "../../../uni_modules/vk-uview-ui/components/u-loading/u-loading.js";
@@ -963,12 +963,12 @@ const _easycom_approve_header_detail = () => "../../../components/approve-header
 const _easycom_u_modal = () => "../../../uni_modules/vk-uview-ui/components/u-modal/u-modal.js";
 const _easycom_file_preview_dialog = () => "../../../components/file-preview-dialog/file-preview-dialog.js";
 if (!Math) {
-  (_easycom_u_dropdown_item + _easycom_u_dropdown + _easycom_u_icon + _easycom_u_button + _easycom_u_tag + _easycom_u_empty + _easycom_u_loadmore + _easycom_u_loading + _easycom_dynamic_form_dialog + _easycom_u_popup + _easycom_simulate_handle_dialog + _easycom_approve_header_detail + _easycom_u_modal + _easycom_file_preview_dialog)();
+  (_easycom_u_dropdown_item + _easycom_u_dropdown + _easycom_u_icon + _easycom_u_button + _easycom_u_empty + _easycom_u_loadmore + _easycom_u_loading + _easycom_dynamic_form_dialog + _easycom_u_popup + _easycom_simulate_handle_dialog + _easycom_approve_header_detail + _easycom_u_modal + _easycom_file_preview_dialog)();
 }
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return common_vendor.e({
-    a: common_vendor.o($options.handleStatusChange, "51"),
-    b: common_vendor.o(($event) => $data.queryForm1.formData.status = $event, "a0"),
+    a: common_vendor.o($options.handleStatusChange, "19"),
+    b: common_vendor.o(($event) => $data.queryForm1.formData.status = $event, "24"),
     c: common_vendor.p({
       title: $options.getStatusTitle(),
       options: $data.statusOptions,
@@ -976,14 +976,14 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     d: common_vendor.sr("statusFilter", "d954e150-0"),
     e: common_vendor.p({
-      ["active-color"]: "#2979ff"
+      ["active-color"]: "#2D503E"
     }),
     f: common_vendor.p({
       name: "plus",
       size: "20",
       color: "#fff"
     }),
-    g: common_vendor.o($options.addBtn, "2a"),
+    g: common_vendor.o($options.addBtn, "4e"),
     h: common_vendor.p({
       type: "primary",
       shape: "circle",
@@ -992,11 +992,11 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       ["custom-style"]: $data.buttonStyle.primary
     }),
     i: common_vendor.t($data.totalCount),
-    j: common_vendor.o(($event) => $options.handleStatusChange(""), "c3"),
+    j: common_vendor.o(($event) => $options.handleStatusChange(""), "28"),
     k: common_vendor.t($data.draftCount),
-    l: common_vendor.o(($event) => $options.handleStatusChange("draft"), "0f"),
+    l: common_vendor.o(($event) => $options.handleStatusChange("draft"), "03"),
     m: common_vendor.t($data.pendingCount),
-    n: common_vendor.o(($event) => $options.handleStatusChange("pending"), "59"),
+    n: common_vendor.o(($event) => $options.handleStatusChange("pending"), "90"),
     o: $data.loading && !$data.formSchema
   }, $data.loading && !$data.formSchema ? {
     p: common_vendor.f(3, (i, k0, i0) => {
@@ -1011,57 +1011,52 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         a: "d954e150-4-" + i0,
         b: common_vendor.t(((_a = item.form_data) == null ? void 0 : _a.miss_date) || "未填写日期"),
         c: common_vendor.t($options.getStatusText(item.status)),
-        d: "d954e150-5-" + i0,
-        e: common_vendor.p({
-          type: $options.getStatusTagType(item.status),
-          size: "mini",
-          border: false
-        }),
-        f: common_vendor.t($options.getMissTypeLabel((_b = item.form_data) == null ? void 0 : _b.miss_type)),
-        g: common_vendor.t($options.getMissReasonLabel((_c = item.form_data) == null ? void 0 : _c.miss_reason)),
-        h: common_vendor.t(((_d = item.form_data) == null ? void 0 : _d.miss_time) || "未填写"),
-        i: common_vendor.t(item.applicant_name || "未知"),
-        j: item._add_time
+        d: common_vendor.n("tag-" + item.status),
+        e: common_vendor.t($options.getMissTypeLabel((_b = item.form_data) == null ? void 0 : _b.miss_type)),
+        f: common_vendor.t($options.getMissReasonLabel((_c = item.form_data) == null ? void 0 : _c.miss_reason)),
+        g: common_vendor.t(((_d = item.form_data) == null ? void 0 : _d.miss_time) || "未填写"),
+        h: common_vendor.t(item.applicant_name || "未知"),
+        i: item._add_time
       }, item._add_time ? {
-        k: "d954e150-6-" + i0,
-        l: common_vendor.p({
+        j: "d954e150-5-" + i0,
+        k: common_vendor.p({
           name: "clock",
           size: "24",
           color: "#c0c4cc"
         }),
-        m: common_vendor.t($options.formatDate(item._add_time))
+        l: common_vendor.t($options.formatDate(item._add_time))
       } : {}, {
-        n: $options.canEdit(item)
+        m: $options.canEdit(item)
       }, $options.canEdit(item) ? {
-        o: common_vendor.o(($event) => $options.handleEdit(item), index),
-        p: "d954e150-7-" + i0,
-        q: common_vendor.p({
+        n: common_vendor.o(($event) => $options.handleEdit(item), index),
+        o: "d954e150-6-" + i0,
+        p: common_vendor.p({
           type: "primary",
           size: "medium",
           plain: true,
           ["custom-style"]: $data.buttonStyle.plain
         })
       } : {}, {
-        r: $options.canDelete(item)
+        q: $options.canDelete(item)
       }, $options.canDelete(item) ? {
-        s: common_vendor.o(($event) => $options.handleDelete(item), index),
-        t: "d954e150-8-" + i0,
-        v: common_vendor.p({
+        r: common_vendor.o(($event) => $options.handleDelete(item), index),
+        s: "d954e150-7-" + i0,
+        t: common_vendor.p({
           type: "error",
           size: "medium",
           plain: true,
           ["custom-style"]: $data.buttonStyle.dangerPlain
         })
       } : {}, {
-        w: common_vendor.o(($event) => $options.showDetail(item), index),
-        x: "d954e150-9-" + i0,
-        y: index
+        v: common_vendor.o(($event) => $options.showDetail(item), index),
+        w: "d954e150-8-" + i0,
+        x: index
       });
     }),
     r: common_vendor.p({
       name: "calendar-fill",
       size: "32",
-      color: "#2979ff"
+      color: "#2D503E"
     }),
     s: common_vendor.p({
       type: "info",
@@ -1071,7 +1066,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     t: !$data.loading && $data.tableData.length === 0
   }, !$data.loading && $data.tableData.length === 0 ? {
-    v: common_vendor.o($options.addBtn, "43"),
+    v: common_vendor.o($options.addBtn, "d3"),
     w: common_vendor.p({
       type: "primary",
       shape: "circle",
@@ -1091,8 +1086,8 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     })
   } : {}, {
     A: $data.refreshing,
-    B: common_vendor.o((...args) => $options.onPullDownRefresh && $options.onPullDownRefresh(...args), "65"),
-    C: common_vendor.o((...args) => $options.loadMore && $options.loadMore(...args), "79")
+    B: common_vendor.o((...args) => $options.onPullDownRefresh && $options.onPullDownRefresh(...args), "8d"),
+    C: common_vendor.o((...args) => $options.loadMore && $options.loadMore(...args), "ed")
   }), {
     D: common_vendor.t($data.formDialog.title),
     E: !$data.formSchema
@@ -1100,15 +1095,15 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     F: common_vendor.p({
       mode: "circle",
       size: "36",
-      color: "#2979ff"
+      color: "#B89D6A"
     })
   } : {
-    G: common_vendor.o($options.handleFormSave, "d3"),
-    H: common_vendor.o($options.handleFormSubmit, "b2"),
-    I: common_vendor.o($options.handleSimulate, "56"),
-    J: common_vendor.o($options.previewFile, "06"),
-    K: common_vendor.o($options.closeFormDialog, "2d"),
-    L: common_vendor.o($options.downloadFile, "eb"),
+    G: common_vendor.o($options.handleFormSave, "58"),
+    H: common_vendor.o($options.handleFormSubmit, "dc"),
+    I: common_vendor.o($options.handleSimulate, "73"),
+    J: common_vendor.o($options.previewFile, "14"),
+    K: common_vendor.o($options.closeFormDialog, "42"),
+    L: common_vendor.o($options.downloadFile, "f3"),
     M: common_vendor.p({
       ["form-schema"]: $data.formSchema,
       ["form-type-code"]: $data.formTypeCode,
@@ -1120,19 +1115,19 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       simulateLoading: $data.simulateFormLoading
     })
   }, {
-    N: common_vendor.o(($event) => $data.formDialog.show = $event, "2a"),
+    N: common_vendor.o(($event) => $data.formDialog.show = $event, "0c"),
     O: common_vendor.p({
       mode: $data.popupStyle.mode,
       closeable: true,
       ["border-radius"]: $data.popupStyle.border_radius,
       height: $data.popupStyle.height,
-      ["close-on-click-overlay"]: true,
+      bgColor: "#F8F6F1",
       modelValue: $data.formDialog.show
     }),
     P: common_vendor.p({
       ["simulate-data"]: $data.simulateDialog.data
     }),
-    Q: common_vendor.o(($event) => $data.simulateDialog.show = $event, "9f"),
+    Q: common_vendor.o(($event) => $data.simulateDialog.show = $event, "42"),
     R: common_vendor.p({
       mode: $data.popupStyle.mode,
       closeable: true,
@@ -1145,11 +1140,11 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     T: common_vendor.p({
       mode: "circle",
       size: "36",
-      color: "#2979ff"
+      color: "#2D503E"
     })
   } : {
-    U: common_vendor.o($options.previewFile, "16"),
-    V: common_vendor.o($options.downloadFile, "59"),
+    U: common_vendor.o($options.previewFile, "57"),
+    V: common_vendor.o($options.downloadFile, "a3"),
     W: common_vendor.p({
       ["detail-data"]: $data.detailDialog.data,
       ["form-schema"]: $data.formSchema,
@@ -1164,7 +1159,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       ["form-type-configs"]: $data.formTypeConfigs
     })
   }, {
-    X: common_vendor.o(($event) => $data.detailDialog.show = $event, "16"),
+    X: common_vendor.o(($event) => $data.detailDialog.show = $event, "8f"),
     Y: common_vendor.p({
       mode: $data.popupStyle.mode,
       closeable: true,
@@ -1172,9 +1167,9 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       height: $data.popupStyle.height,
       modelValue: $data.detailDialog.show
     }),
-    Z: common_vendor.o($options.confirmDelete, "e9"),
-    aa: common_vendor.o($options.cancelDelete, "69"),
-    ab: common_vendor.o(($event) => $data.deleteDialog.show = $event, "90"),
+    Z: common_vendor.o($options.confirmDelete, "99"),
+    aa: common_vendor.o($options.cancelDelete, "b0"),
+    ab: common_vendor.o(($event) => $data.deleteDialog.show = $event, "42"),
     ac: common_vendor.p({
       ["show-cancel-button"]: true,
       ["show-confirm-button"]: true,
@@ -1182,8 +1177,8 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       content: $data.deleteDialog.content,
       modelValue: $data.deleteDialog.show
     }),
-    ad: common_vendor.o($options.filePreviewClose, "c0"),
-    ae: common_vendor.o($options.downloadFile, "ed"),
+    ad: common_vendor.o($options.filePreviewClose, "c9"),
+    ae: common_vendor.o($options.downloadFile, "22"),
     af: common_vendor.p({
       value: $data.filePreview.show,
       ["file-data"]: $data.filePreview.data

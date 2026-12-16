@@ -59,6 +59,7 @@ module.exports = {
 			});
 			allEmployees = empRes.rows.map(e => e.employee_id);
 		}
+
 		if (allEmployees.length === 0) {
 			return {
 				code: -1,
@@ -71,9 +72,15 @@ module.exports = {
 		const startTs = new Date(periodRange.startStr + 'T00:00:00').getTime();
 		const endTs = new Date(periodRange.endStr + 'T23:59:59.999').getTime();
 
-		const dailyRes = await vk.myfn.selectAll(util, 'hrm-attendance-daily', {
+		// 增加条件：只查当前员工的日考勤
+		const whereJson = {
 			attendance_date: _.gte(startTs).and(_.lte(endTs))
-		}, {
+		};
+		if (allEmployees && allEmployees.length > 0) {
+			whereJson.employee_id = _.in(allEmployees);
+		}
+
+		const dailyRes = await vk.myfn.selectAll(util, 'hrm-attendance-daily', whereJson, {
 			pageSize: 1000
 		});
 
@@ -127,8 +134,62 @@ module.exports = {
 		};
 		const addList = [];
 		const updateList = [];
+		
+		// 10.1 属于豁免的员工
+		for (const empId of employeesWithoutDaily) {
+			stats.total++;
+			try {
+				const rules = exemptionMap[empId] || [];
+				let exempted = false;
+				let exemptionReason = '';
+				for (const rule of rules) {
+					const endDate = rule.end_date || '9999-12-31';
+					if (rule.start_date <= periodRange.startStr && endDate >= periodRange.endStr) {
+						exempted = true;
+						exemptionReason = rule.reason || '考勤豁免';
+						break;
+					}
+				}
+				if (!exempted) continue;
+		
+				const empInfo = empInfoMap[empId] || {};
+				const salaryInfo = salaryMap[empId] || {};
+				const existRec = existMonthlyMap[empId];
+		
+				if (existRec && existRec.sign_status === 1) {
+					stats.skippedSigned++;
+					stats.exemptedCount++;
+					continue;
+				}
+		
+				const record = buildExemptedRecord({
+					empId,
+					empInfo,
+					salaryInfo,
+					attendance_ym,
+					periodRange,
+					exemptionReason
+				});
+		
+				if (existRec) {
+					updateList.push({
+						_id: existRec._id,
+						record
+					});
+				} else {
+					addList.push(record);
+				}
+				stats.exemptedCount++;
+			} catch (e) {
+				stats.errors.push({
+					empId,
+					error: e.message
+				});
+				console.error(`[豁免补记录异常] ${empId}:`, e.message);
+			}
+		}
 
-		// 10.1 有日考勤的员工
+		// 10.2 有日考勤的员工
 		for (const empId of employeesWithDaily) {
 			stats.total++;
 			try {
@@ -185,61 +246,7 @@ module.exports = {
 				});
 				console.error(`[月汇总异常] ${empId}:`, e.message);
 			}
-		}
-
-		// 10.2 无日考勤但属于豁免的员工
-		for (const empId of employeesWithoutDaily) {
-			stats.total++;
-			try {
-				const rules = exemptionMap[empId] || [];
-				let exempted = false;
-				let exemptionReason = '';
-				for (const rule of rules) {
-					const endDate = rule.end_date || '9999-12-31';
-					if (rule.start_date <= periodRange.startStr && endDate >= periodRange.endStr) {
-						exempted = true;
-						exemptionReason = rule.reason || '考勤豁免';
-						break;
-					}
-				}
-				if (!exempted) continue;
-
-				const empInfo = empInfoMap[empId] || {};
-				const salaryInfo = salaryMap[empId] || {};
-				const existRec = existMonthlyMap[empId];
-
-				if (existRec && existRec.sign_status === 1) {
-					stats.skippedSigned++;
-					stats.exemptedCount++;
-					continue;
-				}
-
-				const record = buildExemptedRecord({
-					empId,
-					empInfo,
-					salaryInfo,
-					attendance_ym,
-					periodRange,
-					exemptionReason
-				});
-
-				if (existRec) {
-					updateList.push({
-						_id: existRec._id,
-						record
-					});
-				} else {
-					addList.push(record);
-				}
-				stats.exemptedCount++;
-			} catch (e) {
-				stats.errors.push({
-					empId,
-					error: e.message
-				});
-				console.error(`[豁免补记录异常] ${empId}:`, e.message);
-			}
-		}
+		}		
 
 		console.log('[计算完成] addList:', addList.length, 'updateList:', updateList.length);
 
@@ -314,7 +321,6 @@ function buildMonthlyRecord({
 			if (dayShould > 0) {
 				shouldDays++;
 				shouldMinutes += dayShould;
-				if (dayActual >= dayShould) actualDays++;
 			} else {
 				restDays++;
 			}
@@ -346,6 +352,21 @@ function buildMonthlyRecord({
 			const hasMissing = day.segments.some(seg => seg.missing_in || seg.missing_out);
 			if (hasMissing) noPunchCount++;
 		}
+	}
+
+	// 逻辑：用员工累计的实际出勤分钟数，除以每天的标准工时（通常是480分钟或考勤组配置的时间），得出等效的出勤天数
+	let standardMinutesForDay = 480;
+	if (groupInfo && groupInfo.standard_work_minutes) {
+		standardMinutesForDay = groupInfo.standard_work_minutes;
+	} else if (params.standard_work_minutes) {
+		standardMinutesForDay = params.standard_work_minutes;
+	}
+
+	// 防止除以0
+	if (actualMinutes > 0 && standardMinutesForDay > 0) {
+		actualDays = Math.round((actualMinutes / standardMinutesForDay) * 100) / 100;
+	} else {
+		actualDays = 0;
 	}
 
 	// --- 核心：根据实际日历推导理论应出勤天数 ---
@@ -465,6 +486,7 @@ function buildMonthlyRecord({
 		rest_days: restDays,
 		should_minutes: shouldMinutes,
 		actual_minutes: actualMinutes,
+		standard_minutes: standardMinutes,
 		late_count: lateCount,
 		late_minutes: lateMinutes,
 		early_count: earlyCount,
@@ -551,7 +573,7 @@ async function loadGroupAndCalendarMap(util, empGroupMap, startDateStr, endDateS
 			});
 		}
 	}
-	
+
 	// console.log("groupMap:",groupMap)
 
 	return {
@@ -587,6 +609,7 @@ function buildExemptedRecord({
 		rest_days: getDaysBetween(periodRange.startStr, periodRange.endStr),
 		should_minutes: 0,
 		actual_minutes: 0,
+		standard_minutes: 0,
 		late_count: 0,
 		late_minutes: 0,
 		early_count: 0,

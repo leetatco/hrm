@@ -135,6 +135,11 @@
 								{{ detailDialog.data.sealed ? '已封存' : '未封存' }}
 							</el-tag>
 						</el-descriptions-item>
+						<el-descriptions-item label="是否豁免">
+							<el-tag :type="detailDialog.data.exempted ? 'warning' : 'info'">
+								{{ detailDialog.data.exempted ? '豁免' : '正常' }}
+							</el-tag>
+						</el-descriptions-item>						
 					</el-descriptions>
 				</el-card>
 

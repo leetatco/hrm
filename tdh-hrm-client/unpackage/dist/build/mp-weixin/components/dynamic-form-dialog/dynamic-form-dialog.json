@@ -1,6 +1,7 @@
 {
   "component": true,
   "usingComponents": {
+    "select-multiple": "../select-multiple/select-multiple",
     "u-input": "../../uni_modules/vk-uview-ui/components/u-input/u-input",
     "u-form-item": "../../uni_modules/vk-uview-ui/components/u-form-item/u-form-item",
     "uni-file-picker": "../../uni_modules/uni-file-picker/components/uni-file-picker/uni-file-picker",

@@ -3,13 +3,13 @@
 		<!-- 温馨提示卡片 -->
 		<view class="hint-card margin-sm">
 			<view class="hint-card__inner">
-				<uni-icons type="info-filled" size="32" color="#ff9f43"></uni-icons>
+				<uni-icons type="info-filled" size="32" color="#B89D6A"></uni-icons>
 				<text class="hint-card__text">📢 设置前请确保 Wi-Fi 和手机定位已开启</text>
 			</view>
 		</view>
 
 		<!-- 空白页 -->
-		<u-empty v-if="empty" text="暂无打卡点，点击下方按钮添加" mode="list"></u-empty>
+		<u-empty v-if="empty" text="暂无打卡点，点击下方按钮添加" mode="list" color="#949494"></u-empty>
 
 		<!-- 列表区 -->
 		<view class="margin-sm" v-for="(item, index) in setDatas" :key="index">
@@ -42,10 +42,10 @@
 						</view>
 						<view class="action-icons">
 							<view class="icon-btn" @tap.stop="toSetting({ id: item._id, type: 'edit' })">
-								<u-icon name="edit-pen" size="36" color="#2d8cff"></u-icon>
+								<u-icon name="edit-pen" size="36" color="#2D503E"></u-icon>
 							</view>
-							<view class="icon-btn" @tap.stop="deleteSetting(item._id)">
-								<u-icon name="trash" size="36" color="#f44336"></u-icon>
+							<view class="icon-btn delete" @tap.stop="deleteSetting(item._id)">
+								<u-icon name="trash" size="36" color="#E74C3C"></u-icon>
 							</view>
 						</view>
 					</view>
@@ -219,23 +219,39 @@
 </script>
 
 <style lang="scss" scoped>
-$theme-color: #2d8cff;
-$bg-gray: #f8f9fc;
-$card-white: #ffffff;
-$border-radius-card: 24rpx;
-$box-shadow-card: 0 8rpx 24rpx rgba(0, 0, 0, 0.04), 0 2rpx 4rpx rgba(0, 0, 0, 0.02);
+/* ============================================================
+   高端餐饮 · Fine Dining 主题变量
+============================================================ */
+$theme-color: #2D503E;           /* 主色：深墨绿 */
+$color-gold: #B89D6A;              /* 哑金 */
+$color-gold-light: #F6F1E8;        /* 米金底色 */
+$color-primary-light: #E8F0EC;     /* 浅墨绿底色 */
+$bg-gray: #F8F6F1;                 /* 象牙米背景 */
+$card-white: #FFFFFF;
+$text-primary: #222222;
+$text-secondary: #555555;
+$text-weak: #949494;
+$border-color: #E4E1D9;
+$danger-red: #E74C3C;
+$border-radius-card: 20rpx;
+$box-shadow-card: 0 8rpx 24rpx rgba(45, 80, 62, 0.06);
+$box-shadow-hover: 0 14rpx 36rpx rgba(45, 80, 62, 0.10);
 
 page, .container {
 	min-height: 100%;
-	background: $bg-gray;
+	background-color: $bg-gray;
+	background-image:
+		radial-gradient(circle at 12% 10%, rgba(45, 80, 62, 0.04) 0, transparent 30%),
+		radial-gradient(circle at 86% 20%, rgba(184, 157, 106, 0.05) 0, transparent 26%);
 }
 
 /* 提示卡片 */
 .hint-card {
-	margin-bottom: 24rpx;
-	background: #fff9e6;
-	border-radius: $border-radius-card;
-	border-left: 8rpx solid #ff9f43;
+	margin: 24rpx 20rpx;
+	background: $color-gold-light;
+	border-radius: 16rpx;
+	border: 1rpx solid $color-gold;
+	border-left: 8rpx solid $color-gold;
 	box-shadow: $box-shadow-card;
 	
 	&__inner {
@@ -247,9 +263,9 @@ page, .container {
 	
 	&__text {
 		flex: 1;
-		font-size: 28rpx;
+		font-size: 26rpx;
 		font-weight: 500;
-		color: #b95f00;
+		color: #8B6C37;
 		line-height: 1.4;
 	}
 }
@@ -260,11 +276,26 @@ page, .container {
 	background: $card-white;
 	border-radius: $border-radius-card;
 	overflow: hidden;
-	transition: transform 0.2s;
+	transition: all 0.22s ease;
 	box-shadow: $box-shadow-card;
+	border: 1rpx solid $border-color;
+	position: relative;
+	
+	/* 左侧墨绿装饰条 */
+	&::before {
+		content: '';
+		position: absolute;
+		left: 0;
+		top: 0;
+		bottom: 0;
+		width: 5rpx;
+		background: $theme-color;
+	}
 	
 	&:active {
-		transform: scale(0.99);
+		background: #FFFEFB;
+		transform: translateY(2rpx);
+		box-shadow: $box-shadow-hover;
 	}
 	
 	&__content {
@@ -296,14 +327,14 @@ page, .container {
 .info-label {
 	width: 160rpx;
 	font-size: 28rpx;
-	color: #6c7a8a;
+	color: $text-secondary;
 	flex-shrink: 0;
 }
 
 .info-value {
 	flex: 1;
 	font-size: 28rpx;
-	color: #1f2f3a;
+	color: $text-primary;
 	font-weight: 500;
 	word-break: break-all;
 }
@@ -317,16 +348,24 @@ page, .container {
 }
 
 .icon-btn {
+	width: 64rpx;
+	height: 64rpx;
 	padding: 8rpx;
-	border-radius: 40rpx;
-	background: #f5f7fa;
+	border-radius: 50%;
+	background: $color-primary-light;
+	border: 1rpx solid $color-gold;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
 	transition: all 0.2s;
+	box-shadow: 0 4rpx 12rpx rgba(45, 80, 62, 0.08);
+	
+	&.delete {
+		background: #FFF1F1;
+		border-color: rgba(231, 76, 60, 0.4);
+	}
 	
 	&:active {
-		background: #e8edf2;
 		transform: scale(0.92);
 	}
 }
@@ -341,18 +380,19 @@ page, .container {
 }
 
 .add-btn {
-	background: linear-gradient(135deg, $theme-color, #1a6ad0);
+	background: linear-gradient(135deg, #2D503E 0%, #4A6B58 100%);
+	border: 1rpx solid $color-gold;
 	display: flex;
 	align-items: center;
 	gap: 12rpx;
 	padding: 20rpx 48rpx;
 	border-radius: 60rpx;
-	box-shadow: 0 8rpx 20rpx rgba(45, 140, 255, 0.3);
+	box-shadow: 0 8rpx 20rpx rgba(45, 80, 62, 0.3);
 	transition: all 0.2s;
 	
 	&:active {
 		transform: scale(0.96);
-		box-shadow: 0 4rpx 12rpx rgba(45, 140, 255, 0.4);
+		box-shadow: 0 4rpx 12rpx rgba(45, 80, 62, 0.4);
 	}
 	
 	text {
@@ -365,6 +405,6 @@ page, .container {
 
 ::v-deep .use-loadmore {
 	margin: 30rpx 0 100rpx;
-	color: #99a9bf;
+	color: $text-weak;
 }
 </style>

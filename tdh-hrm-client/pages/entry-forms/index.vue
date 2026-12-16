@@ -34,7 +34,7 @@
 				<view class="list-container">
 					<view class="list-item" v-for="item in list" :key="item._id">
 						<view class="item-header">
-							<u-icon name="account" size="32" color="#2979ff" />
+							<u-icon name="account" size="32" color="#2D503E" />
 							<text class="item-title">{{ item.employee_name }}</text>
 						</view>
 
@@ -50,33 +50,32 @@
 										class="info-value">{{ item.age }}岁</text></view>
 							</view>
 							<view class="item-footer" v-if="item._add_time">
-								<u-icon name="clock" size="24" color="#c0c4cc" />
+								<u-icon name="clock" size="24" color="#949494" />
 								<text>{{ formatDate(item._add_time, 'yyyy-MM-dd hh:mm') }}</text>
 							</view>
 						</view>
 
 						<view class="item-actions">
 							<u-button type="primary" size="medium" plain @click.stop="editEntry(item)">编辑</u-button>
-							<!-- <u-button type="error" size="medium" plain @click.stop="deleteEntry(item)">删除</u-button> -->
 						</view>
 					</view>
 
 					<view class="empty-wrapper" v-if="!loading && list.length === 0">
-						<u-empty mode="data" text="暂无入职申请记录">
+						<u-empty mode="data" text="暂无入职申请记录" color="#949494">
 							<u-button type="primary" shape="circle" @click="addEntry"
 								:custom-style="buttonStyle.primary">立即新建</u-button>
 						</u-empty>
 					</view>
 
 					<u-loadmore v-if="hasMore && list.length > 0" :status="loadMoreStatus" :load-text="loadText"
-						@loadmore="loadMore" />
+						@loadmore="loadMore" color="#949494" />
 				</view>
 			</scroll-view>
 		</view>
 
 		<!-- 新增/编辑弹窗 -->
 		<u-popup v-model="formDialog.show" mode="bottom" border-radius="20" height="90%" :closeable="true"
-			@close="closeFormDialog">
+			@close="closeFormDialog" bgColor="#F8F6F1">
 			<view class="form-dialog">
 				<view class="form-header">
 					<text class="form-title">{{ formDialog.title }}</text>
@@ -90,14 +89,12 @@
 							<u-input v-model="formData.card" placeholder="请输入" @blur="onCardBlur" />
 						</u-form-item>
 
-						<!-- ======================= 新增：身份证正反面上传 ======================= -->
 						<u-form-item label="身份证照片" prop="id_card_front" required>
 							<view class="idcard-upload">
 								<RboyUploadSfz :obverseUrl="formData.id_card_front" :reverseUrl="formData.id_card_back"
 									@selectChange="onIdCardSelect" @del="onIdCardDel" />
 							</view>
 						</u-form-item>
-						<!-- ==================================================================== -->
 
 						<u-form-item label="手机号" prop="mobile" required>
 							<u-input v-model="formData.mobile" placeholder="请输入" />
@@ -180,20 +177,18 @@
 							<u-input v-model="formData.internal_name" placeholder="请输入介绍人" />
 						</u-form-item>
 
-						<!-- 头像上传 - 手动上传模式 -->
 						<u-form-item label="头像" prop="avatar">
 							<uni-file-picker v-model="avatarFileList" :auto-upload="false" :limit="1"
 								file-mediatype="image" :max-size="1*1024*1024"
 								@select="(e) => onFileSelect(e, 'avatar')" @delete="(e) => onAvatarRemove(e)"
 								@fail="onFileUploadFail" :dir="avatarDir">
 								<view class="custom-upload-btn">
-									<u-icon name="camera" size="28" color="#2979ff" />
+									<u-icon name="camera" size="28" color="#2D503E" />
 									<text class="btn-text">上传头像</text>
 								</view>
 							</uni-file-picker>
 						</u-form-item>
 
-						<!-- 证明文件：手动上传模式 -->
 						<u-form-item label="证明文件(健康证、学历证、技工证等)" prop="file_attachments">
 							<view class="file-upload-container">
 								<uni-file-picker :value="attachFiles" @input="(val) => onAttachInput(val)"
@@ -206,7 +201,7 @@
 									<view class="file-item" v-for="(file, index) in attachFiles"
 										:key="file.uuid || index">
 										<view class="file-info" @click="previewFile(file)">
-											<u-icon name="file-text" size="30" color="#2979ff" />
+											<u-icon name="file-text" size="30" color="#2D503E" />
 											<text
 												class="file-name">{{ file.name || getFileNameFromUrl(file.url) }}</text>
 										</view>
@@ -217,8 +212,14 @@
 					</u-form>
 				</scroll-view>
 				<view class="popup-btns">
-					<u-button @click="closeFormDialog">取消</u-button>
-					<u-button type="primary" @click="submitForm">保存</u-button>
+					<u-button @click="closeFormDialog" shape="circle">取消</u-button>
+					<u-button shape="circle" @click="submitForm" :customStyle="{												  
+											  background: '#E8F0EC',
+											  color: '#2D503E',
+											  border: 'none'
+											}">
+						保存
+					</u-button>
 				</view>
 			</view>
 		</u-popup>
@@ -232,21 +233,22 @@
 <script>
 	import uInputSelectVue from '@/components/u-input-select/u-input-select.vue';
 	import FilePreviewDialog from '@/components/file-preview-dialog/file-preview-dialog.vue';
-	// ===== 新增引入身份证上传组件 =====
 	import RboyUploadSfz from '@/components/Rboy-upload-sfz/Rboy-upload-sfz.vue';
 
 	export default {
 		components: {
 			uInputSelectVue,
 			FilePreviewDialog,
-			RboyUploadSfz // 新增注册
+			RboyUploadSfz
 		},
 		data() {
 			return {
 				buttonStyle: {
 					primary: {
 						height: '64rpx',
-						padding: '0 24rpx'
+						padding: '0 24rpx',
+						background: '#2D503E',
+						border: 'none'
 					}
 				},
 				searchMobile: '',
@@ -268,7 +270,6 @@
 				},
 				avatarDir: '/entry-forms/avatar',
 				fileDir: '/entry-forms/file',
-				// 弹窗
 				formDialog: {
 					show: false,
 					title: ''
@@ -301,12 +302,11 @@
 					comment: '',
 					avatar: '',
 					file_attachments: [],
-					// ===== 新增：身份证正反面 =====
 					id_card_front: '',
 					id_card_back: '',
-					expected_salary: '', // 期望薪资
-					internal_name: '', // 介绍人
-					insurance_id: '', // 保险
+					expected_salary: '',
+					internal_name: '',
+					insurance_id: '',
 				},
 				formRules: {
 					employee_name: {
@@ -323,7 +323,6 @@
 							trigger: 'blur'
 						}
 					],
-					// ===== 新增：身份证正面校验（仅做必填提示，真正的拦截在 submitForm 里） =====
 					id_card_front: {
 						required: true,
 						message: '请上传身份证正面'
@@ -337,7 +336,7 @@
 							message: '手机号格式错误',
 							trigger: 'blur'
 						}
-					],					
+					],
 					nation_id: {
 						required: true,
 						message: '请选择民族'
@@ -385,8 +384,8 @@
 						message: '请选择无犯罪证明'
 					}
 				},
-				avatarFileList: [], // 头像文件列表（uni-file-picker 用）
-				attachFiles: [], // 证明文件列表
+				avatarFileList: [],
+				attachFiles: [],
 				selectVisible: {
 					location: false,
 					nation: false,
@@ -403,7 +402,6 @@
 				locationOptions: [],
 				nationOptions: [],
 				eduOptions: [],
-				// 文件预览相关
 				filePreview: {
 					show: false,
 					data: {
@@ -452,7 +450,6 @@
 							}
 						})
 					]);
-
 					if (banks.code === 0) this.bankOptions = banks.rows.map(v => ({
 						value: v.bank_id,
 						label: v.bank_name
@@ -608,12 +605,11 @@
 					comment: '',
 					avatar: '',
 					file_attachments: [],
-					// ===== 新增：重置身份证字段 =====
 					id_card_front: '',
 					id_card_back: '',
 					expected_salary: '',
 					internal_name: '',
-					insurance_id: '', // 保险
+					insurance_id: '',
 				};
 				this.avatarFileList = [];
 				this.attachFiles = [];
@@ -626,7 +622,6 @@
 				this.formDialog.title = '编辑入职申请';
 				this.formData = JSON.parse(JSON.stringify(item));
 				this.formData.company_id = this.company_id || this.formData.company_id;
-				// ===== 兜底：旧数据可能没有这两个字段 =====
 				if (!this.formData.id_card_front) this.formData.id_card_front = '';
 				if (!this.formData.id_card_back) this.formData.id_card_back = '';
 
@@ -635,7 +630,6 @@
 				const edu = this.eduOptions.find(e => e.value == this.formData.educational_id);
 				if (edu) this.formData.educational_id_label = edu.label;
 
-				// 附件回显（证明文件）
 				if (item.file_attachments && Array.isArray(item.file_attachments)) {
 					this.attachFiles = item.file_attachments.map((url, index) => ({
 						url,
@@ -645,7 +639,6 @@
 				} else {
 					this.attachFiles = [];
 				}
-				// 头像回显（uni-file-picker）
 				if (this.formData.avatar) {
 					this.avatarFileList = [{
 						url: this.formData.avatar,
@@ -663,7 +656,6 @@
 				this.$refs.entryForm.validate(async valid => {
 					if (!valid) return;
 
-					// ===== 新增：身份证正反面手动校验（u-form 对自定义组件不自动拦截） =====
 					if (!this.formData.id_card_front) {
 						uni.showToast({
 							title: '请上传身份证正面',
@@ -684,21 +676,16 @@
 					const data = {
 						...this.formData
 					};
-					// 期望薪资 int 类型，转成数字
 					data.expected_salary = data.expected_salary ? Number(data.expected_salary) : null;
-					// 处理证明文件
 					data.file_attachments = this.attachFiles.map(f => f.url);
-					// 处理头像
 					data.avatar = this.avatarFileList.length ? this.avatarFileList[0].url : '';
-					// 删除不需要提交的字段
 					delete data.bank_id_label;
 					delete data.educational_id_label;
 					delete data._add_time;
 					delete data._update_time;
 
 					vk.confirm('所填内容将作为合同的重要依据,请务必仔细核对,尤其是身份证号、手机号码、户口所在地和现住地址,确保填写准确、清楚、详细！', '温馨提示',
-						'继续', '返回', async (
-							e) => {
+						'继续', '返回', async (e) => {
 							if (e.confirm) {
 								const res = await vk.callFunction({
 									title: '请求中...',
@@ -756,64 +743,40 @@
 				});
 			},
 
-			// ========== 手动上传文件（头像和证明文件共用） ==========
 			async onFileSelect(e, fileType) {
-				console.log('文件选择事件:', e, '文件类型:', fileType);
-
-				if (!e.tempFilePaths || e.tempFilePaths.length === 0) {
-					return;
-				}
-
+				if (!e.tempFilePaths || e.tempFilePaths.length === 0) return;
 				try {
 					uni.showLoading({
 						title: '上传中...',
 						mask: true
 					});
-
 					for (let i = 0; i < e.tempFilePaths.length; i++) {
 						const tempFilePath = e.tempFilePaths[i];
-
 						const fileInfo = e.tempFiles[i] || {};
 						const fileName = fileInfo.name || this.getFileNameFromPath(tempFilePath);
 						const fileSize = fileInfo.size || 0;
-
 						const timestamp = Date.now();
 						const random = Math.floor(Math.random() * 10000);
 						const ext = fileName.split('.').pop() || 'file';
-
-						let dirPath;
-						if (fileType === 'avatar') {
-							dirPath = `public${this.avatarDir}`;
-						} else {
-							dirPath = `public${this.fileDir}`;
-						}
-
+						const dirPath = fileType === 'avatar' ? `public${this.avatarDir}` : `public${this.fileDir}`;
 						const cloudPath = `${dirPath}/${timestamp}_${random}.${ext}`;
 
 						const uploadOptionsRes = await vk.callFunction({
 							url: 'common/pub/getUploadFileOptions/index',
 							data: {
-								cloudPath: cloudPath
+								cloudPath
 							}
 						});
+						if (uploadOptionsRes.code !== 0) throw new Error(uploadOptionsRes.msg || '获取上传参数失败');
 
-						if (uploadOptionsRes.code !== 0) {
-							throw new Error(uploadOptionsRes.msg || '获取上传参数失败');
-						}
-
-						const uploadOptions = uploadOptionsRes.rows;
-
-						const uploadResult = await new Promise((resolve, reject) => {
+						await new Promise((resolve, reject) => {
 							uni.uploadFile({
-								...uploadOptions.uploadFileOptions,
+								...uploadOptionsRes.rows.uploadFileOptions,
 								filePath: tempFilePath,
 								name: 'file',
 								success: (res) => {
-									if (res.statusCode === 200) {
-										resolve(res);
-									} else {
-										reject(new Error(`上传失败: ${res.statusCode}`));
-									}
+									if (res.statusCode === 200) resolve(res);
+									else reject(new Error(`上传失败: ${res.statusCode}`));
 								},
 								fail: reject
 							});
@@ -828,10 +791,9 @@
 								url: fileUrl,
 								fileID: cloudPath,
 								path: fileUrl,
-								cloudPath: cloudPath,
-								ext: ext
+								cloudPath,
+								ext
 							};
-
 							this.avatarFileList = [avatarItem];
 							this.formData.avatar = fileUrl;
 						} else {
@@ -841,21 +803,18 @@
 								url: fileUrl,
 								fileID: cloudPath,
 								path: fileUrl,
-								cloudPath: cloudPath,
-								ext: ext,
+								cloudPath,
+								ext,
 								uuid: `${timestamp}_${random}`
 							};
-
 							this.attachFiles.push(attachItem);
 						}
 					}
-
 					uni.hideLoading();
 					uni.showToast({
 						title: '上传成功',
 						icon: 'success'
 					});
-
 				} catch (error) {
 					uni.hideLoading();
 					console.error('文件上传失败:', error);
@@ -866,11 +825,6 @@
 				}
 			},
 
-			// ==================== 新增：身份证正反面上传 ====================
-			/**
-			 * RboyUploadSfz 选择图片后触发
-			 * e: { msg, name: 'obverse' | 'reverse', tempFilePath, tempFile }
-			 */
 			async onIdCardSelect(e) {
 				const {
 					name,
@@ -878,34 +832,26 @@
 					tempFile
 				} = e;
 				if (!tempFilePath) return;
-
 				try {
 					uni.showLoading({
 						title: '上传中...',
 						mask: true
 					});
-
 					const fileName = tempFile?.name || this.getFileNameFromPath(tempFilePath);
 					const ext = fileName.split('.').pop() || 'png';
 					const timestamp = Date.now();
 					const random = Math.floor(Math.random() * 10000);
-
-					// 身份证专用目录
 					const dirPath = 'public/entry-forms/idcard';
 					const cloudPath = `${dirPath}/${timestamp}_${random}.${ext}`;
 
-					// 1. 获取上传参数
 					const uploadOptionsRes = await vk.callFunction({
 						url: 'common/pub/getUploadFileOptions/index',
 						data: {
 							cloudPath
 						}
 					});
-					if (uploadOptionsRes.code !== 0) {
-						throw new Error(uploadOptionsRes.msg || '获取上传参数失败');
-					}
+					if (uploadOptionsRes.code !== 0) throw new Error(uploadOptionsRes.msg || '获取上传参数失败');
 
-					// 2. 上传到七牛云
 					await new Promise((resolve, reject) => {
 						uni.uploadFile({
 							...uploadOptionsRes.rows.uploadFileOptions,
@@ -920,13 +866,8 @@
 					});
 
 					const fileUrl = `https://tdhstorage.cntdh.net/${cloudPath}`;
-
-					// 3. 回填到对应字段
-					if (name === 'obverse') {
-						this.formData.id_card_front = fileUrl;
-					} else {
-						this.formData.id_card_back = fileUrl;
-					}
+					if (name === 'obverse') this.formData.id_card_front = fileUrl;
+					else this.formData.id_card_back = fileUrl;
 
 					uni.hideLoading();
 					uni.showToast({
@@ -943,24 +884,13 @@
 				}
 			},
 
-			/**
-			 * RboyUploadSfz 点击删除按钮后触发
-			 * e: { name: 'obverse' | 'reverse' }
-			 */
 			async onIdCardDel(e) {
 				const {
 					name
 				} = e;
 				const url = name === 'obverse' ? this.formData.id_card_front : this.formData.id_card_back;
-
-				// 先清空本地展示
-				if (name === 'obverse') {
-					this.formData.id_card_front = '';
-				} else {
-					this.formData.id_card_back = '';
-				}
-
-				// 再删云端文件（失败不影响交互）
+				if (name === 'obverse') this.formData.id_card_front = '';
+				else this.formData.id_card_back = '';
 				if (url) {
 					try {
 						await vk.myfn.deleteFile({
@@ -975,7 +905,6 @@
 					icon: 'success'
 				});
 			},
-			// ==============================================================
 
 			getFileNameFromPath(filePath) {
 				if (!filePath) return '未命名文件';
@@ -983,7 +912,6 @@
 				return parts[parts.length - 1];
 			},
 
-			// ========== 头像删除 ==========
 			async onAvatarRemove(e) {
 				const cloudPath = e.tempFile?.url || this.formData.avatar;
 				if (cloudPath) {
@@ -996,34 +924,23 @@
 
 			onAttachInput(val) {
 				if (Array.isArray(val) && val.length > 0) {
-					const hasTempPath = val.some(file =>
-						file.url && (file.url.startsWith('http://tmp/') || file.url.startsWith('blob:'))
-					);
-					if (hasTempPath) {
-						console.log('忽略临时路径更新');
-						return;
-					}
+					const hasTempPath = val.some(file => file.url && (file.url.startsWith('http://tmp/') || file.url
+						.startsWith('blob:')));
+					if (hasTempPath) return;
 				}
 				this.attachFiles = val;
 			},
 
-			// ========== 证明文件删除 ==========
 			async onAttachRemove(e) {
 				try {
 					const index = e.index;
 					const fileToDelete = this.attachFiles[index];
-
-					console.log(fileToDelete)
-
 					if (fileToDelete && fileToDelete.url) {
 						await vk.myfn.deleteFile(fileToDelete);
-						console.log('删除云文件:', fileToDelete.url);
 					}
-
 					if (index !== undefined && index >= 0 && index < this.attachFiles.length) {
 						this.attachFiles.splice(index, 1);
 					}
-
 					uni.showToast({
 						title: '删除成功',
 						icon: 'success'
@@ -1045,7 +962,6 @@
 				});
 			},
 
-			// ========== 文件预览 / 下载 ==========
 			previewFile(file) {
 				if (!file?.url) {
 					uni.showToast({
@@ -1131,16 +1047,46 @@
 </script>
 
 <style lang="scss" scoped>
+	/* ============================================================
+	   高端餐饮 · Fine Dining 主题变量
+	============================================================ */
+	:root {
+		--color-primary: #2D503E;
+		--color-primary-light: #E8F0EC;
+		--color-gold: #B89D6A;
+		--color-gold-light: #F6F1E8;
+		--color-bg: #F8F6F1;
+		--color-card: #FFFFFF;
+		--color-title: #222222;
+		--color-body: #555555;
+		--color-placeholder: #949494;
+		--color-line: #E4E1D9;
+		--shadow-card: 0 8rpx 24rpx rgba(45, 80, 62, 0.06);
+		--shadow-hover: 0 14rpx 36rpx rgba(45, 80, 62, 0.10);
+		--radius-lg: 20rpx;
+		--radius-md: 16rpx;
+		--radius-sm: 12rpx;
+		--gap-xs: 8rpx;
+		--gap-sm: 12rpx;
+		--gap-md: 16rpx;
+		--gap-lg: 24rpx;
+		--gap-xl: 32rpx;
+	}
+
 	.container {
 		min-height: 100vh;
-		background: #f5f7fa;
+		background-color: var(--color-bg);
+		background-image:
+			radial-gradient(circle at 12% 10%, rgba(45, 80, 62, 0.04) 0, transparent 30%),
+			radial-gradient(circle at 86% 20%, rgba(184, 157, 106, 0.05) 0, transparent 26%);
 		padding-bottom: 20rpx;
 	}
 
+	/* 筛选区 */
 	.filter-section {
-		background: #fff;
-		padding: 24rpx 30rpx;
-		margin-bottom: 16rpx;
+		background: transparent;
+		padding: var(--gap-lg) var(--gap-lg) var(--gap-sm);
+		margin-bottom: 0;
 
 		.filter-row {
 			display: flex;
@@ -1149,34 +1095,130 @@
 
 			.filter-item {
 				flex: 1;
-				margin-right: 20rpx;
+				margin-right: var(--gap-md);
+
+				::v-deep .u-search {
+					border-radius: 38rpx !important;
+					border: 1rpx solid var(--color-gold) !important;
+					background: transparent !important;
+
+					.u-search__content {
+						background: transparent !important;
+						border: none !important;
+					}
+				}
 			}
 		}
 	}
 
+	/* 骨架屏 */
+	.skeleton-section {
+		padding: 0 var(--gap-lg);
+
+		.skeleton-item {
+			background: var(--color-card);
+			border-radius: var(--radius-md);
+			padding: var(--gap-lg);
+			margin-bottom: var(--gap-md);
+			box-shadow: var(--shadow-card);
+			border: 1rpx solid var(--color-line);
+
+			.skeleton-header {
+				display: flex;
+				justify-content: space-between;
+				margin-bottom: var(--gap-lg);
+
+				.skeleton-title {
+					width: 60%;
+					height: 32rpx;
+					background: linear-gradient(90deg, #E6E2D8 25%, #F4F0E7 50%, #E6E2D8 75%);
+					background-size: 200% 100%;
+					animation: skeleton-loading 1.4s infinite;
+					border-radius: 8rpx;
+				}
+
+				.skeleton-tag {
+					width: 80rpx;
+					height: 32rpx;
+					background: linear-gradient(90deg, #E6E2D8 25%, #F4F0E7 50%, #E6E2D8 75%);
+					background-size: 200% 100%;
+					animation: skeleton-loading 1.4s infinite;
+					border-radius: 16rpx;
+				}
+			}
+
+			.skeleton-line {
+				height: 24rpx;
+				background: linear-gradient(90deg, #E6E2D8 25%, #F4F0E7 50%, #E6E2D8 75%);
+				background-size: 200% 100%;
+				animation: skeleton-loading 1.4s infinite;
+				border-radius: 6rpx;
+				margin-bottom: 16rpx;
+
+				&.short {
+					width: 70%;
+				}
+			}
+		}
+	}
+
+	@keyframes skeleton-loading {
+		0% {
+			background-position: 200% 0;
+		}
+
+		100% {
+			background-position: -200% 0;
+		}
+	}
+
+	/* 列表区 */
 	.list-section {
 		.list-scroll {
 			height: calc(100vh - 120rpx);
 		}
 
 		.list-container {
-			padding: 0 30rpx;
+			padding: 0 var(--gap-lg);
 
 			.list-item {
-				background: #fff;
-				margin-bottom: 24rpx;
-				padding: 30rpx 24rpx;
-				border-radius: 24rpx;
-				box-shadow: 0 6rpx 20rpx rgba(0, 0, 0, 0.02);
+				background: var(--color-card);
+				margin-bottom: var(--gap-lg);
+				padding: var(--gap-lg);
+				border-radius: var(--radius-md);
+				box-shadow: var(--shadow-card);
+				border: 1rpx solid var(--color-line);
+				position: relative;
+				overflow: hidden;
+				transition: all 0.22s ease;
+
+				&::before {
+					content: '';
+					position: absolute;
+					left: 0;
+					top: 0;
+					bottom: 0;
+					width: 5rpx;
+					background: var(--color-primary);
+				}
+
+				&:active {
+					background: #FFFEFB;
+					transform: translateY(2rpx);
+					box-shadow: var(--shadow-hover);
+				}
 
 				.item-header {
 					display: flex;
 					align-items: center;
-					margin-bottom: 20rpx;
+					margin-bottom: var(--gap-md);
+					padding-bottom: var(--gap-sm);
+					border-bottom: 1rpx solid var(--color-line);
 
 					.item-title {
 						font-size: 32rpx;
 						font-weight: 600;
+						color: var(--color-title);
 						margin-left: 12rpx;
 					}
 				}
@@ -1193,13 +1235,14 @@
 
 							.info-label {
 								font-size: 26rpx;
-								color: #8e98a3;
+								color: var(--color-placeholder);
 								width: 120rpx;
 							}
 
 							.info-value {
 								font-size: 28rpx;
-								color: #1a1e25;
+								color: var(--color-title);
+								font-weight: 500;
 							}
 						}
 					}
@@ -1210,36 +1253,60 @@
 						align-items: center;
 						gap: 6rpx;
 						font-size: 24rpx;
-						color: #a8b1bd;
+						color: var(--color-placeholder);
 					}
 				}
 
 				.item-actions {
 					display: flex;
 					justify-content: flex-end;
-					margin-top: 24rpx;
-					padding-top: 20rpx;
-					border-top: 1rpx solid #f0f2f5;
-					gap: 16rpx;
+					margin-top: var(--gap-lg);
+					padding-top: var(--gap-md);
+					border-top: 1rpx solid var(--color-line);
+					gap: var(--gap-md);
+
+					::v-deep .u-button {
+						min-width: 120rpx;
+						height: 60rpx;
+						font-size: 24rpx;
+						font-weight: 500;
+						border-color: var(--color-primary) !important;
+						color: var(--color-primary) !important;
+					}
 				}
 			}
 		}
 	}
 
+	/* ============================================================
+	   弹窗表单样式
+	============================================================ */
 	.form-dialog {
-		background: #fff;
-		border-radius: 24rpx 24rpx 0 0;
+		background: var(--color-bg);
+		border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 		padding: 0 30rpx;
+		height: 100%;
+		display: flex;
+		flex-direction: column;
 
 		.form-header {
-			padding: 36rpx 0 20rpx;
+			padding: var(--gap-xl) 0 var(--gap-md);
 			text-align: center;
-			border-bottom: 1rpx solid #f0f2f5;
+			border-bottom: 1rpx solid var(--color-line);
+			flex-shrink: 0;
 
 			.form-title {
 				font-size: 36rpx;
-				font-weight: 700;
+				font-weight: 600;
+				color: var(--color-title);
+				letter-spacing: 1rpx;
 			}
+		}
+
+		scroll-view {
+			flex: 1;
+			height: 0;
+			background: var(--color-bg);
 		}
 
 		::v-deep .u-form-item {
@@ -1256,7 +1323,8 @@
 				padding-right: 20rpx;
 				box-sizing: border-box;
 				font-size: 28rpx;
-				color: #333;
+				font-weight: 500;
+				color: var(--color-title);
 				line-height: 1.4;
 			}
 
@@ -1279,28 +1347,29 @@
 		.popup-btns {
 			display: flex;
 			gap: 30rpx;
-			padding: 30rpx 0;
+			padding: var(--gap-md) 0 var(--gap-xl);
 			justify-content: flex-end;
+			border-top: 1rpx solid var(--color-line);
+			background: var(--color-bg);
+			flex-shrink: 0;
 		}
 
 		.readonly-text {
 			font-size: 28rpx;
-			color: #1a1e25;
+			color: var(--color-primary);
+			font-weight: 600;
 		}
 	}
 
-	/* ==================== 新增：身份证上传容器 ==================== */
+	/* 身份证上传容器 */
 	.idcard-upload {
 		width: 90%;
 
-		/* 两个卡片横排，宽度不够自动换行 */
 		::v-deep .Rboy-box {
 			flex-wrap: wrap;
-			// justify-content: flex-start;
 			gap: 20rpx;
 		}
 
-		/* 组件内部写死了 345rpx，窄屏下收缩到 320rpx，避免溢出 */
 		::v-deep .Rboy-obverse,
 		::v-deep .Rboy-reverse {
 			width: 100% !important;
@@ -1312,9 +1381,7 @@
 		}
 	}
 
-	/* ============================================================== */
-
-	/* 文件上传相关样式 - 修复文件名超出屏幕问题 */
+	/* 文件上传样式 */
 	.file-upload-container {
 		width: 100%;
 
@@ -1322,15 +1389,15 @@
 			display: inline-flex;
 			align-items: center;
 			padding: 12rpx 24rpx;
-			background: #f8f9fa;
-			border: 1rpx dashed #dcdfe6;
+			background: #FFFEFB;
+			border: 1rpx dashed var(--color-gold);
 			border-radius: 8rpx;
 			margin-bottom: 20rpx;
 
 			.btn-text {
 				margin-left: 8rpx;
 				font-size: 28rpx;
-				color: #606266;
+				color: var(--color-primary);
 			}
 		}
 
@@ -1343,9 +1410,9 @@
 				align-items: center;
 				padding: 20rpx;
 				margin-bottom: 16rpx;
-				background: #f8f9fa;
+				background: #FFFEFB;
 				border-radius: 8rpx;
-				border: 1rpx solid #e4e7ed;
+				border: 1rpx solid var(--color-line);
 
 				.file-info {
 					display: flex;
@@ -1367,7 +1434,7 @@
 						text-overflow: ellipsis;
 						margin-left: 12rpx;
 						font-size: 28rpx;
-						color: #303133;
+						color: var(--color-title);
 					}
 				}
 			}

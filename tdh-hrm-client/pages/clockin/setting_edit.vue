@@ -3,7 +3,7 @@
 		<!-- 未连接Wi-Fi时的友好提示 -->
 		<view class="hint-card" v-if="isEmpty">
 			<view class="hint-card__inner">
-				<u-icon name="error-circle" size="32" color="#ff9f43"></u-icon>
+				<u-icon name="error-circle" size="32" color="#B89D6A"></u-icon>
 				<text class="hint-card__text">未检测到Wi-Fi连接。设置前请确保 Wi-Fi 和手机定位已开启，Wi-Fi并连接后，点击「读入Wi-Fi信息」自动填写。</text>
 			</view>
 		</view>
@@ -11,7 +11,7 @@
 		<!-- Wi-Fi信息卡片 -->
 		<view class="info-card">
 			<view class="info-card__title">
-				<u-icon name="wifi" size="32" color="#2d8cff"></u-icon>
+				<u-icon name="wifi" size="32" color="#2D503E"></u-icon>
 				<text>Wi-Fi 设置</text>
 				<text class="info-card__required">* 必填</text>
 			</view>
@@ -43,7 +43,7 @@
 		<!-- 说明提示卡片 -->
 		<view class="tips-card">
 			<view class="tips-card__inner">
-				<u-icon name="pushpin" size="32" color="#2d8cff"></u-icon>
+				<u-icon name="pushpin" size="32" color="#B89D6A"></u-icon>
 				<text class="tips-card__text">设定的Wi-Fi为公司打卡地点的网络，打卡时将校验当前连接的Wi-Fi是否匹配。</text>
 			</view>
 		</view>
@@ -52,7 +52,7 @@
 		<view class="action-bar">
 			<view class="action-bar__inner">
 				<view class="action-btn action-btn--read" @click="getConnectedWifi">
-					<u-icon name="scan" size="28" color="#ffffff"></u-icon>
+					<u-icon name="scan" size="28" color="#2D503E"></u-icon>
 					<text>读入Wi-Fi信息</text>
 				</view>
 				<view class="action-btn action-btn--submit" :class="{ 'action-btn--disabled': submitting }"
@@ -211,26 +211,41 @@
 </script>
 
 <style lang="scss" scoped>
-	$theme-color: #2d8cff;
-	$bg-gray: #f8f9fc;
-	$card-white: #ffffff;
-	$border-radius-card: 24rpx;
-	$box-shadow-card: 0 8rpx 24rpx rgba(0, 0, 0, 0.04), 0 2rpx 4rpx rgba(0, 0, 0, 0.02);
+	/* ============================================================
+	   高端餐饮 · Fine Dining 主题变量
+	============================================================ */
+	$theme-color: #2D503E;           /* 主色：深墨绿 */
+	$color-gold: #B89D6A;            /* 哑金 */
+	$color-gold-light: #F6F1E8;      /* 米金底色 */
+	$color-primary-light: #E8F0EC;   /* 浅墨绿底色 */
+	$bg-gray: #F8F6F1;               /* 象牙米背景 */
+	$card-white: #FFFFFF;
+	$text-primary: #222222;
+	$text-secondary: #555555;
+	$text-weak: #949494;
+	$border-color: #E4E1D9;
+	$border-radius-card: 20rpx;
+	$box-shadow-card: 0 8rpx 24rpx rgba(45, 80, 62, 0.06);
 
 	.settings-page {
 		min-height: 100vh;
-		background: $bg-gray;
+		background-color: $bg-gray;
+		background-image:
+			radial-gradient(circle at 12% 10%, rgba(45, 80, 62, 0.04) 0, transparent 30%),
+			radial-gradient(circle at 86% 20%, rgba(184, 157, 106, 0.05) 0, transparent 26%);
 		padding: 20rpx 30rpx;
 		display: flex;
 		flex-direction: column;
+		box-sizing: border-box;
 	}
 
 	/* 提示卡片 */
 	.hint-card {
 		margin-bottom: 24rpx;
-		background: #fff9e6;
-		border-radius: 20rpx;
-		border-left: 8rpx solid #ff9f43;
+		background: $color-gold-light;
+		border-radius: 16rpx;
+		border: 1rpx solid $color-gold;
+		border-left: 8rpx solid $color-gold;
 		box-shadow: $box-shadow-card;
 
 		&__inner {
@@ -243,7 +258,7 @@
 		&__text {
 			flex: 1;
 			font-size: 26rpx;
-			color: #b95f00;
+			color: #8B6C37;
 			line-height: 1.4;
 		}
 	}
@@ -254,7 +269,21 @@
 		border-radius: $border-radius-card;
 		padding: 28rpx;
 		box-shadow: $box-shadow-card;
+		border: 1rpx solid $border-color;
 		margin-bottom: 24rpx;
+		position: relative;
+		overflow: hidden;
+
+		/* 左侧墨绿装饰条 */
+		&::before {
+			content: '';
+			position: absolute;
+			left: 0;
+			top: 0;
+			bottom: 0;
+			width: 5rpx;
+			background: $theme-color;
+		}
 
 		&__title {
 			display: flex;
@@ -262,15 +291,15 @@
 			gap: 12rpx;
 			font-size: 30rpx;
 			font-weight: 600;
-			color: #1f2f3a;
+			color: $text-primary;
 			margin-bottom: 24rpx;
 			padding-bottom: 16rpx;
-			border-bottom: 1rpx solid #eef2f6;
+			border-bottom: 1rpx solid $border-color;
 		}
 
 		&__required {
 			font-size: 24rpx;
-			color: #f44336;
+			color: #E74C3C;
 			margin-left: auto;
 		}
 	}
@@ -288,18 +317,18 @@
 		&__label {
 			width: 200rpx;
 			font-size: 28rpx;
-			color: #6c7a8a;
+			color: $text-secondary;
 			flex-shrink: 0;
 		}
 
 		&__input {
 			flex: 1;
-			background: #f5f7fa;
+			background: #FFFEFB;
 			border-radius: 16rpx;
 			padding: 20rpx 24rpx;
 			font-size: 28rpx;
-			color: #1f2f3a;
-			border: 1rpx solid #eef2f6;
+			color: $text-primary;
+			border: 1rpx solid $color-gold;
 			transition: all 0.2s;
 
 			&:focus {
@@ -311,19 +340,20 @@
 		&__unit {
 			margin-left: 16rpx;
 			font-size: 26rpx;
-			color: #99a9bf;
+			color: $text-weak;
 		}
 	}
 
 	.placeholder-text {
-		color: #99a9bf;
+		color: $text-weak;
 		font-size: 28rpx;
 	}
 
-	/* 提示卡片 */
+	/* 说明提示卡片 */
 	.tips-card {
-		background: #e8f4ff;
-		border-radius: 20rpx;
+		background: $color-primary-light;
+		border: 1rpx solid $color-gold;
+		border-radius: 16rpx;
 		margin-bottom: 40rpx;
 
 		&__inner {
@@ -336,7 +366,7 @@
 		&__text {
 			flex: 1;
 			font-size: 26rpx;
-			color: #0066cc;
+			color: $theme-color;
 			line-height: 1.4;
 		}
 	}
@@ -363,19 +393,24 @@
 		font-size: 30rpx;
 		font-weight: 500;
 		transition: all 0.2s ease;
-		box-shadow: 0 6rpx 14rpx rgba(0, 0, 0, 0.1);
+		box-shadow: 0 6rpx 14rpx rgba(45, 80, 62, 0.12);
+		border: 1rpx solid $color-gold;
 
 		&:active {
 			transform: scale(0.96);
 		}
 
 		&--read {
-			background: linear-gradient(145deg, #5b8cff, #2d6ef0);
-			color: #ffffff;
+			background: $color-primary-light;
+			color: $theme-color;
+
+			text {
+				color: $theme-color;
+			}
 		}
 
 		&--submit {
-			background: linear-gradient(145deg, #2d8cff, #1a6ad0);
+			background: linear-gradient(135deg, #2D503E 0%, #4A6B58 100%);
 			color: #ffffff;
 		}
 

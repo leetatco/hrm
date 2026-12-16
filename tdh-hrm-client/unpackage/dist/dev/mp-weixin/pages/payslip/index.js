@@ -49,7 +49,7 @@ const _sfc_main = {
           title: "网络异常",
           icon: "none"
         });
-        common_vendor.index.__f__("error", "at pages/payslip/index.vue:72", e);
+        common_vendor.index.__f__("error", "at pages/payslip/index.vue:83", e);
       } finally {
         this.loading = false;
         if (fromRefresh) {
@@ -77,8 +77,9 @@ const _sfc_main = {
 };
 if (!Array) {
   const _component_u_refresh = common_vendor.resolveComponent("u-refresh");
+  const _component_u_loading_icon = common_vendor.resolveComponent("u-loading-icon");
   const _easycom_u_empty2 = common_vendor.resolveComponent("u-empty");
-  (_component_u_refresh + _easycom_u_empty2)();
+  (_component_u_refresh + _component_u_loading_icon + _easycom_u_empty2)();
 }
 const _easycom_u_empty = () => "../../uni_modules/vk-uview-ui/components/u-empty/u-empty.js";
 if (!Math) {
@@ -86,18 +87,26 @@ if (!Math) {
 }
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return common_vendor.e({
-    a: common_vendor.o($options.onRefresh, "ae"),
+    a: common_vendor.o($options.onRefresh, "48"),
     b: common_vendor.p({
-      ["refresher-triggered"]: $data.refreshing
+      ["refresher-triggered"]: $data.refreshing,
+      color: "#B89D6A"
     }),
     c: $data.loading
-  }, $data.loading ? {} : $data.list.length === 0 ? {
-    e: common_vendor.p({
+  }, $data.loading ? {
+    d: common_vendor.p({
+      mode: "circle",
+      text: "加载中...",
+      color: "#B89D6A"
+    })
+  } : $data.list.length === 0 ? {
+    f: common_vendor.p({
       text: "暂无待签薪资",
-      mode: "list"
+      mode: "list",
+      color: "#949494"
     })
   } : {
-    f: common_vendor.f($data.list, (item, k0, i0) => {
+    g: common_vendor.f($data.list, (item, k0, i0) => {
       return {
         a: common_vendor.t($options.formatDate(item.attendance_ym)),
         b: common_vendor.t(item.employee_name),
@@ -106,9 +115,9 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       };
     })
   }, {
-    d: $data.list.length === 0,
-    g: $data.refreshing,
-    h: common_vendor.o((...args) => $options.onRefresh && $options.onRefresh(...args), "f6")
+    e: $data.list.length === 0,
+    h: $data.refreshing,
+    i: common_vendor.o((...args) => $options.onRefresh && $options.onRefresh(...args), "2e")
   });
 }
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-c522121b"]]);

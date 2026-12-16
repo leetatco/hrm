@@ -4,7 +4,7 @@ const _sfc_main = {
   data() {
     return {
       // 主题色
-      themeColor: "#2d8cff",
+      themeColor: "#2D503E",
       // 图片样式配置
       imageStyle: {
         border: {
@@ -162,7 +162,7 @@ const _sfc_main = {
       };
       return typeMap[type] || "type-default";
     },
-    // 下拉刷新：重新加载当前日期
+    // 下拉刷新
     async onRefresherRefresh() {
       if (this.refreshing)
         return;
@@ -173,7 +173,7 @@ const _sfc_main = {
         this.refreshing = false;
       }
     },
-    // 上拉加载更多：切换到前一天（相当于加载更早的记录）
+    // 上拉加载更多
     async onScrollToLower() {
       if (this.loadingMore)
         return;
@@ -205,29 +205,29 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     a: common_vendor.p({
       name: "arrow-left",
       size: "32",
-      color: "#666"
+      color: "#B89D6A"
     }),
-    b: common_vendor.o((...args) => $options.prevDay && $options.prevDay(...args), "8b"),
+    b: common_vendor.o((...args) => $options.prevDay && $options.prevDay(...args), "ed"),
     c: common_vendor.t($data.currentDateStr),
     d: common_vendor.t($data.currentWeekday),
     e: common_vendor.p({
       name: "calendar",
       size: "28",
-      color: "#999"
+      color: "#B89D6A"
     }),
-    f: common_vendor.o((...args) => $options.openCalendar && $options.openCalendar(...args), "16"),
+    f: common_vendor.o((...args) => $options.openCalendar && $options.openCalendar(...args), "56"),
     g: common_vendor.p({
       name: "arrow-right",
       size: "32",
-      color: "#666"
+      color: "#B89D6A"
     }),
-    h: common_vendor.o((...args) => $options.nextDay && $options.nextDay(...args), "13"),
+    h: common_vendor.o((...args) => $options.nextDay && $options.nextDay(...args), "39"),
     i: !$data.empty && $data.clocks.length > 0
   }, !$data.empty && $data.clocks.length > 0 ? {
     j: common_vendor.p({
       name: "checkmark-circle",
       size: "40",
-      color: "#2d8cff"
+      color: "#2D503E"
     }),
     k: common_vendor.t($data.clocks.length)
   } : {}, {
@@ -236,6 +236,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     m: common_vendor.p({
       text: `${$data.currentDateStr} 暂无打卡记录`,
       mode: "list",
+      color: "#949494",
       icon: "http://cdn.uviewui.com/uview/empty/list.png"
     })
   } : {}, {
@@ -265,7 +266,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         k: common_vendor.p({
           name: "wifi",
           size: "28",
-          color: "#999"
+          color: "#949494"
         }),
         l: common_vendor.t(item.wifis.ssid)
       } : {}, {
@@ -282,61 +283,61 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     o: common_vendor.p({
       name: "clock",
       size: "28",
-      color: "#2d8cff"
+      color: "#2D503E"
     }),
     p: common_vendor.p({
       name: "map",
       size: "28",
-      color: "#999"
+      color: "#949494"
     }),
     q: common_vendor.p({
       name: "account",
       size: "28",
-      color: "#999"
+      color: "#949494"
     }),
     r: common_vendor.p({
       name: "edit-pen",
       size: "28",
-      color: "#999"
+      color: "#949494"
     }),
     s: $data.scrollHeight + "px",
     t: $data.refreshing,
-    v: common_vendor.o((...args) => $options.onRefresherRefresh && $options.onRefresherRefresh(...args), "57"),
-    w: common_vendor.o((...args) => $options.onScrollToLower && $options.onScrollToLower(...args), "0f"),
+    v: common_vendor.o((...args) => $options.onRefresherRefresh && $options.onRefresherRefresh(...args), "3d"),
+    w: common_vendor.o((...args) => $options.onScrollToLower && $options.onScrollToLower(...args), "bb"),
     x: common_vendor.p({
       name: "calendar",
       size: "44",
-      color: "#666"
+      color: "#2D503E"
     }),
-    y: common_vendor.o((...args) => $options.openCalendar && $options.openCalendar(...args), "58"),
+    y: common_vendor.o((...args) => $options.openCalendar && $options.openCalendar(...args), "9a"),
     z: common_vendor.p({
       name: "order",
       size: "44",
-      color: "#666"
+      color: "#2D503E"
     }),
-    A: common_vendor.o((...args) => $options.todayDatas && $options.todayDatas(...args), "04"),
+    A: common_vendor.o((...args) => $options.todayDatas && $options.todayDatas(...args), "5e"),
     B: _ctx.uniIDHasRole("clockinAdmin") || _ctx.uniIDHasRole("admin")
   }, _ctx.uniIDHasRole("clockinAdmin") || _ctx.uniIDHasRole("admin") ? {
     C: common_vendor.p({
       name: "setting",
       size: "44",
-      color: "#666"
+      color: "#2D503E"
     }),
-    D: common_vendor.o((...args) => $options.toSetting && $options.toSetting(...args), "2d")
+    D: common_vendor.o((...args) => $options.toSetting && $options.toSetting(...args), "fc")
   } : {}, {
     E: common_vendor.p({
       name: "map",
       size: "40",
       color: "#ffffff"
     }),
-    F: common_vendor.o((...args) => $options.toClockin && $options.toClockin(...args), "0a"),
-    G: common_vendor.o($options.handleCalendarChange, "ff"),
-    H: common_vendor.o(($event) => $data.showCalendar = $event, "72"),
+    F: common_vendor.o((...args) => $options.toClockin && $options.toClockin(...args), "13"),
+    G: common_vendor.o($options.handleCalendarChange, "26"),
+    H: common_vendor.o(($event) => $data.showCalendar = $event, "26"),
     I: common_vendor.p({
       mode: $data.mode,
       color: $data.themeColor,
-      ["bg-color"]: "#ffffff",
-      ["month-bg"]: "#f5f5f5",
+      ["bg-color"]: "#F8F6F1",
+      ["month-bg"]: "#E4E1D9",
       ["btn-type"]: "primary",
       modelValue: $data.showCalendar
     })

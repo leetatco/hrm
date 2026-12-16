@@ -9,4 +9,15 @@
 // 详细JQL语法，请参考：https://uniapp.dcloud.net.cn/uniCloud/jql.html
 
 // 下面示例查询uni-id-users表的所有数据
-db.collection('uni-id-users').get();
+db.collection('hrm-attendance-daily').get();
+
+const tableName = "hrm-attendance-monthly";
+// const tableName="hrm-attendance-daily";
+
+// const tableName = "hrm-attendance-calendar";
+
+const dbCmd = db.command;
+
+db.collection(tableName).where({
+	_id: dbCmd.neq(null)
+}).remove()

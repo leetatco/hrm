@@ -2,125 +2,189 @@
 /*文字颜色*/
 /* 边框颜色 */
 /* 图片加载中颜色 */
+/* ============================================================
+   高端餐饮 · Fine Dining 主题变量
+============================================================ */
+.data-v-861f37f2:root {
+  --color-primary: #2D503E;
+  /* 主色：深墨绿 */
+  --color-primary-light: #E8F0EC;
+  /* 浅墨绿底色 */
+  --color-gold: #B89D6A;
+  /* 哑金 */
+  --color-gold-light: #F6F1E8;
+  /* 米金底色 */
+  --color-bg: #F8F6F1;
+  /* 象牙米背景 */
+  --color-card: #FFFFFF;
+  --color-title: #222222;
+  --color-body: #555555;
+  --color-placeholder: #949494;
+  --color-line: #E4E1D9;
+  /* 浅茶灰分割线 */
+  --shadow-card: 0 8rpx 24rpx rgba(45, 80, 62, 0.06);
+  --shadow-hover: 0 14rpx 36rpx rgba(45, 80, 62, 0.10);
+  --radius-lg: 20rpx;
+  --radius-md: 16rpx;
+  --radius-sm: 12rpx;
+  --gap-xs: 8rpx;
+  --gap-sm: 12rpx;
+  --gap-md: 16rpx;
+  --gap-lg: 24rpx;
+  --gap-xl: 32rpx;
+}
 .page.data-v-861f37f2 {
   min-height: 100vh;
-  background: linear-gradient(180deg, #f5f7fa 0%, #ffffff 100%);
-}
-.custom-nav-bar.data-v-861f37f2 {
-  height: 88rpx;
-  display: flex;
-  align-items: center;
-  background: #ffffff;
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
-}
-.custom-nav-bar .nav-bar-content.data-v-861f37f2 {
-  width: 100%;
-  padding: 0 32rpx;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.custom-nav-bar .nav-bar-content .nav-title.data-v-861f37f2 {
-  font-size: 36rpx;
-  font-weight: bold;
-  color: #333333;
+  background-color: var(--color-bg);
+  background-image: radial-gradient(circle at 12% 10%, rgba(45, 80, 62, 0.04) 0, transparent 30%), radial-gradient(circle at 86% 20%, rgba(184, 157, 106, 0.05) 0, transparent 26%);
+  padding-bottom: 120rpx;
+  box-sizing: border-box;
 }
 .account-management.data-v-861f37f2 {
-  padding: 32rpx;
+  padding: var(--gap-lg);
 }
-.list-section.data-v-861f37f2 {
-  background: #ffffff;
-  border-radius: 24rpx;
-  margin-bottom: 22rpx;
+
+/* ============================================================
+   统一卡片样式
+============================================================ */
+.list-section.data-v-861f37f2,
+.user-info-section.data-v-861f37f2 {
+  background: var(--color-card);
+  border-radius: var(--radius-lg);
+  margin-bottom: var(--gap-lg);
   padding: 0 32rpx;
-  box-shadow: 0 4rpx 24rpx rgba(0, 0, 0, 0.04);
+  border: 1rpx solid var(--color-line);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
 }
-.list-section .list-title.data-v-861f37f2 {
+.list-title.data-v-861f37f2 {
   font-size: 28rpx;
-  color: #999999;
+  font-weight: 600;
+  color: var(--color-title);
   padding: 32rpx 0 24rpx;
-  border-bottom: 1rpx solid #f0f0f0;
+  border-bottom: 1rpx solid var(--color-line);
+  display: flex;
+  align-items: center;
 }
-.list-section .avatar-item.data-v-861f37f2 {
+.list-title.data-v-861f37f2::before {
+  content: "";
+  display: inline-block;
+  width: 6rpx;
+  height: 24rpx;
+  background: var(--color-gold);
+  border-radius: 3rpx;
+  margin-right: 12rpx;
+}
+
+/* ============================================================
+   列表项样式
+============================================================ */
+.avatar-item.data-v-861f37f2,
+.list-item.data-v-861f37f2 {
   height: 120rpx;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1rpx solid #f0f0f0;
+  border-bottom: 1rpx solid var(--color-line);
 }
-.list-section .avatar-item.data-v-861f37f2:last-child {
+.avatar-item.data-v-861f37f2:last-child,
+.list-item.data-v-861f37f2:last-child {
   border-bottom: none;
 }
-.list-section .avatar-item .item-label.data-v-861f37f2 {
+.avatar-item .item-label.data-v-861f37f2,
+.list-item .item-label.data-v-861f37f2 {
   font-size: 32rpx;
-  color: #333333;
+  color: var(--color-title);
 }
-.list-section .avatar-item .item-right.data-v-861f37f2 {
+.avatar-item .item-right.data-v-861f37f2,
+.list-item .item-right.data-v-861f37f2 {
   display: flex;
   align-items: center;
 }
-.list-section .avatar-item .item-right.data-v-861f37f2 .u-avatar {
+.avatar-item .item-right.data-v-861f37f2 .u-avatar,
+.list-item .item-right.data-v-861f37f2 .u-avatar {
   margin-right: 24rpx;
-  border: 2rpx solid #f0f0f0;
+  border: 2rpx solid var(--color-gold-light);
 }
-.list-section .list-item.data-v-861f37f2 {
+.list-item.data-v-861f37f2 {
   height: 100rpx;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1rpx solid #f0f0f0;
+  transition: background 0.2s;
 }
-.list-section .list-item.data-v-861f37f2:last-child {
-  border-bottom: none;
+.list-item.data-v-861f37f2:active {
+  background: rgba(45, 80, 62, 0.04);
 }
-.list-section .list-item .item-left.data-v-861f37f2 {
+.list-item .item-left.data-v-861f37f2 {
   display: flex;
   align-items: center;
 }
-.list-section .list-item .item-left .item-label.data-v-861f37f2 {
+.list-item .item-left .icon-wrapper.data-v-861f37f2 {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 12rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 20rpx;
+}
+.list-item .item-left .item-label.data-v-861f37f2 {
   font-size: 32rpx;
-  color: #333333;
-  margin-left: 24rpx;
+  color: var(--color-title);
 }
+
+/* ============================================================
+   用户信息展示
+============================================================ */
 .user-info-section.data-v-861f37f2 {
-  background: #ffffff;
-  border-radius: 24rpx;
   padding: 32rpx;
-  box-shadow: 0 4rpx 24rpx rgba(0, 0, 0, 0.04);
 }
 .user-info-section .info-title.data-v-861f37f2 {
-  font-size: 32rpx;
-  font-weight: bold;
-  color: #333333;
-  margin-bottom: 32rpx;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--color-title);
+  margin-bottom: 24rpx;
   padding-bottom: 24rpx;
-  border-bottom: 1rpx solid #f0f0f0;
+  border-bottom: 1rpx solid var(--color-line);
+  display: flex;
+  align-items: center;
+}
+.user-info-section .info-title.data-v-861f37f2::before {
+  content: "";
+  display: inline-block;
+  width: 6rpx;
+  height: 24rpx;
+  background: var(--color-gold);
+  border-radius: 3rpx;
+  margin-right: 12rpx;
 }
 .user-info-section .info-item.data-v-861f37f2 {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 24rpx 0;
-  border-bottom: 1rpx solid #f0f0f0;
+  border-bottom: 1rpx solid var(--color-line);
 }
 .user-info-section .info-item.data-v-861f37f2:last-child {
   border-bottom: none;
 }
 .user-info-section .info-item .info-label.data-v-861f37f2 {
   font-size: 28rpx;
-  color: #666666;
+  color: var(--color-body);
 }
 .user-info-section .info-item .info-value.data-v-861f37f2 {
   font-size: 28rpx;
-  color: #333333;
+  color: var(--color-title);
   max-width: 60%;
   text-align: right;
 }
 .user-info-section .info-item .info-value.uid.data-v-861f37f2 {
   font-size: 24rpx;
-  color: #999999;
+  color: var(--color-placeholder);
   word-break: break-all;
 }
+
+/* ============================================================
+   裁剪弹窗
+============================================================ */
 .crop-container.data-v-861f37f2 {
   width: 100%;
   padding: 32rpx;
@@ -129,31 +193,34 @@
   margin-top: 32rpx;
   text-align: center;
   font-size: 24rpx;
-  color: #999999;
+  color: var(--color-placeholder);
 }
 
-/* 响应式调整 */
+/* ============================================================
+   响应式适配
+============================================================ */
 @media (max-width: 768px) {
 .account-management.data-v-861f37f2 {
-    padding: 24rpx;
+    padding: 20rpx;
 }
-.list-section.data-v-861f37f2 {
+.list-section.data-v-861f37f2,
+.user-info-section.data-v-861f37f2 {
     padding: 0 24rpx;
+    margin-bottom: 20rpx;
 }
-.list-section .avatar-item .item-label.data-v-861f37f2 {
-    font-size: 28rpx;
+.avatar-item.data-v-861f37f2,
+.list-item.data-v-861f37f2 {
+    height: 100rpx;
 }
-.list-section .list-item .item-left .item-label.data-v-861f37f2 {
+.avatar-item .item-label.data-v-861f37f2,
+.list-item .item-label.data-v-861f37f2 {
     font-size: 28rpx;
-    margin-left: 20rpx;
 }
 .user-info-section.data-v-861f37f2 {
     padding: 24rpx;
 }
-.user-info-section .info-item .info-label.data-v-861f37f2 {
-    font-size: 26rpx;
-}
-.user-info-section .info-item .info-value.data-v-861f37f2 {
+.info-item .info-label.data-v-861f37f2,
+.info-item .info-value.data-v-861f37f2 {
     font-size: 26rpx;
 }
 }

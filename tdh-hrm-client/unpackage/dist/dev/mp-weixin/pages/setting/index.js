@@ -38,7 +38,7 @@ const _sfc_main = {
                 vk.navigateToLogin();
               },
               fail: (err) => {
-                common_vendor.index.__f__("error", "at pages/setting/index.vue:128", "退出登录失败:", err);
+                common_vendor.index.__f__("error", "at pages/setting/index.vue:131", "退出登录失败:", err);
                 common_vendor.index.showToast({
                   title: "切换失败，请重试",
                   icon: "none"
@@ -70,7 +70,7 @@ const _sfc_main = {
           this.showCropModal = true;
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/setting/index.vue:163", "选择图片失败:", error);
+        common_vendor.index.__f__("error", "at pages/setting/index.vue:166", "选择图片失败:", error);
         common_vendor.index.showToast({
           title: "选择图片失败",
           icon: "none"
@@ -121,7 +121,7 @@ const _sfc_main = {
         const avatarUrl = `https://tdhstorage.cntdh.net/${cloudPath}`;
         await this.submitForm(avatarUrl, cloudPath);
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/setting/index.vue:230", "上传头像失败:", error);
+        common_vendor.index.__f__("error", "at pages/setting/index.vue:233", "上传头像失败:", error);
         common_vendor.index.showToast({
           title: "上传失败，请重试" + error.toString(),
           icon: "none"
@@ -169,12 +169,12 @@ const _sfc_main = {
                 });
               }
             } catch (deleteError) {
-              common_vendor.index.__f__("error", "at pages/setting/index.vue:287", "删除旧头像失败:", deleteError);
+              common_vendor.index.__f__("error", "at pages/setting/index.vue:290", "删除旧头像失败:", deleteError);
             }
           }
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/setting/index.vue:293", "更新头像失败:", error);
+        common_vendor.index.__f__("error", "at pages/setting/index.vue:296", "更新头像失败:", error);
         common_vendor.index.showToast({
           title: "更新失败，请重试",
           icon: "none"
@@ -184,12 +184,11 @@ const _sfc_main = {
   }
 };
 if (!Array) {
-  const _component_u_status_bar = common_vendor.resolveComponent("u-status-bar");
   const _easycom_u_avatar2 = common_vendor.resolveComponent("u-avatar");
   const _easycom_u_icon2 = common_vendor.resolveComponent("u-icon");
   const _easycom_u_modal2 = common_vendor.resolveComponent("u-modal");
   const _easycom_u_loading_page2 = common_vendor.resolveComponent("u-loading-page");
-  (_component_u_status_bar + _easycom_u_avatar2 + _easycom_u_icon2 + _easycom_u_modal2 + _easycom_u_loading_page2)();
+  (_easycom_u_avatar2 + _easycom_u_icon2 + _easycom_u_modal2 + _easycom_u_loading_page2)();
 }
 const _easycom_u_avatar = () => "../../uni_modules/vk-uview-ui/components/u-avatar/u-avatar.js";
 const _easycom_u_icon = () => "../../uni_modules/vk-uview-ui/components/u-icon/u-icon.js";
@@ -201,73 +200,75 @@ if (!Math) {
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return common_vendor.e({
     a: common_vendor.p({
-      bgColor: "transparent"
-    }),
-    b: common_vendor.p({
       src: _ctx.vk.getVuex("$user.userInfo").avatar ? _ctx.vk.getVuex("$user.userInfo").avatar : $data.defaultAvatar,
       size: "80",
       mode: "aspectFill",
       shape: "circle"
     }),
-    c: common_vendor.p({
+    b: common_vendor.p({
       name: "arrow-right",
-      color: "#999",
+      color: "#B89D6A",
       size: "24"
     }),
-    d: common_vendor.o((...args) => $options.chooseAndUploadFile && $options.chooseAndUploadFile(...args), "3f"),
-    e: common_vendor.p({
+    c: common_vendor.o((...args) => $options.chooseAndUploadFile && $options.chooseAndUploadFile(...args), "ca"),
+    d: common_vendor.p({
       name: "lock",
-      size: "44",
-      color: "#2979ff"
+      size: "36",
+      color: "#2D503E"
     }),
-    f: common_vendor.p({
+    e: common_vendor.p({
       name: "arrow-right",
-      color: "#999",
+      color: "#B89D6A",
       size: "24"
     }),
-    g: common_vendor.o((...args) => $options.goto && $options.goto(...args), "e6"),
+    f: common_vendor.o((...args) => $options.goto && $options.goto(...args), "6d"),
+    g: common_vendor.p({
+      name: "account",
+      size: "36",
+      color: "#2D503E"
+    }),
     h: common_vendor.p({
-      name: "swap",
-      size: "44",
-      color: "#ff4444"
-    }),
-    i: common_vendor.p({
       name: "arrow-right",
-      color: "#999",
+      color: "#B89D6A",
       size: "24"
     }),
-    j: common_vendor.o((...args) => $options.bindLogout && $options.bindLogout(...args), "10"),
-    k: _ctx.vk.getVuex("$user.userInfo").username
+    i: common_vendor.o((...args) => $options.bindLogout && $options.bindLogout(...args), "4d"),
+    j: _ctx.vk.getVuex("$user.userInfo").username
   }, _ctx.vk.getVuex("$user.userInfo").username ? common_vendor.e({
-    l: common_vendor.t(_ctx.vk.getVuex("$user.userInfo").username),
-    m: _ctx.vk.getVuex("$user.userInfo").nickname
+    k: common_vendor.t(_ctx.vk.getVuex("$user.userInfo").username),
+    l: _ctx.vk.getVuex("$user.userInfo").nickname
   }, _ctx.vk.getVuex("$user.userInfo").nickname ? {
-    n: common_vendor.t(_ctx.vk.getVuex("$user.userInfo").nickname)
+    m: common_vendor.t(_ctx.vk.getVuex("$user.userInfo").nickname)
   } : {}, {
-    o: _ctx.vk.getVuex("$user.userInfo").mobile
+    n: _ctx.vk.getVuex("$user.userInfo").mobile
   }, _ctx.vk.getVuex("$user.userInfo").mobile ? {
-    p: common_vendor.t(_ctx.vk.getVuex("$user.userInfo").mobile)
+    o: common_vendor.t(_ctx.vk.getVuex("$user.userInfo").mobile)
   } : {}, {
-    q: common_vendor.t(_ctx.vk.getVuex("$user.userInfo")._id)
+    p: common_vendor.t(_ctx.vk.getVuex("$user.userInfo")._id)
   }) : {}, {
-    r: $data.showCropModal
+    q: $data.showCropModal
   }, $data.showCropModal ? {
-    s: $data.tempAvatarPath,
-    t: common_vendor.o($options.confirmCrop, "1a"),
-    v: common_vendor.o($options.cancelCrop, "c9"),
-    w: common_vendor.o(($event) => $data.showCropModal = $event, "4d"),
-    x: common_vendor.p({
+    r: $data.tempAvatarPath,
+    s: common_vendor.o($options.confirmCrop, "3b"),
+    t: common_vendor.o($options.cancelCrop, "49"),
+    v: common_vendor.o(($event) => $data.showCropModal = $event, "9f"),
+    w: common_vendor.p({
       ["show-cancel-button"]: true,
       ["show-confirm-button"]: true,
       ["confirm-text"]: "确认上传",
       ["cancel-text"]: "取消",
       title: "裁剪头像",
+      bgColor: "#F8F6F1",
+      confirmColor: "#2D503E",
+      cancelColor: "#949494",
       modelValue: $data.showCropModal
     })
   } : {}, {
-    y: common_vendor.p({
+    x: common_vendor.p({
       loading: $data.isUploading,
-      ["loading-text"]: "头像上传中..."
+      ["loading-text"]: "头像上传中...",
+      color: "#B89D6A",
+      bgColor: "#F8F6F1"
     })
   });
 }

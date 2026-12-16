@@ -1,15 +1,19 @@
 <template>
 	<view class="notice-list-container">
-		<!-- 返回主页按钮（左上角，与状态栏同行） -->
-		<view class="back-home-btn" :style="{ top: statusBarHeight + 6 + 'px' }" @click="goHome">
-			<u-icon name="home" size="45"></u-icon>
-		</view>
+		<!-- 顶部状态栏占位 -->
+		<view class="status-bar" :style="{ height: statusBarHeight + 'px' }"></view>
 
-		<!-- 搜索栏（小清新表头） -->
-		<view class="filter-section">
-			<view class="search-bar">
+		<!-- 顶部操作区（主页按钮 + 搜索框） -->
+		<view class="top-action-row">
+			<!-- 返回主页按钮 -->
+			<view class="back-home-btn" @click="goHome">
+				<u-icon name="home" size="36" color="#2D503E"></u-icon>
+			</view>
+
+			<!-- 搜索框 -->
+			<view class="search-box">
 				<u-search v-model="keyword" placeholder="请输入公告标题" @search="handleSearch" @clear="handleClear"
-					shape="round" bg-color="#ffffff" height="70" :showAction="false"></u-search>
+					shape="round" height="70" :showAction="false"></u-search>
 			</view>
 		</view>
 
@@ -18,7 +22,7 @@
 			<view v-for="item in noticeList" :key="item._id" class="notice-card" @click="showDetail(item)">
 				<view class="notice-card-title">
 					<text class="title-text">{{ item.title }}</text>
-					<u-icon name="arrow-right" size="16" color="#b0b7c3"></u-icon>
+					<u-icon name="arrow-right" size="16" color="#B89D6A"></u-icon>
 				</view>
 				<view class="notice-card-meta">
 					<text class="meta-date">{{ formatDate(item.publish_date) }}</text>
@@ -28,21 +32,21 @@
 		</view>
 
 		<!-- 空状态 -->
-		<u-empty v-if="!loading && noticeList.length === 0" text="暂无公告" mode="list"></u-empty>
+		<u-empty v-if="!loading && noticeList.length === 0" text="暂无公告" mode="list" color="#949494"></u-empty>
 
 		<!-- 加载更多 -->
 		<u-loadmore v-if="noticeList.length > 0" :status="loadStatus" :icon-type="loadIconType" @loadmore="loadMore"
-			class="load-more" />
+			class="load-more" color="#949494" />
 
 		<!-- 公告详情弹窗 -->
 		<u-popup v-model="showDetailPopup" mode="bottom" :closeable="true" :mask-close-able="true" width="100%"
-			height="90%" border-radius="16">
+			height="90%" border-radius="16" bgColor="#F8F6F1">
 			<view class="detail-popup">
 				<scroll-view scroll-y class="detail-scroll">
 					<view class="detail-title">{{ currentNotice.title }}</view>
 					<view class="detail-meta">
 						<text>发布时间：{{ formatDate(currentNotice.publish_date) }}</text>
-						<text v-if="currentNotice.publisher_name"> 发布人：{{ currentNotice.publisher_name }}</text>
+						<text v-if="currentNotice.publisher_name" class="meta-publisher"> 发布人：{{ currentNotice.publisher_name }}</text>
 					</view>
 					<view class="detail-content">
 						<!-- 使用 u-parse 组件展示富文本内容 -->
@@ -201,250 +205,222 @@
 </script>
 
 <style lang="scss" scoped>
-	.notice-list-container {
-		min-height: 100vh;
-		background: linear-gradient(180deg, #f5f9ff 0%, #f0f4fa 100%);
-		padding-bottom: 40rpx;
-		box-sizing: border-box;
+/* ============================================================
+   高端餐饮 · Fine Dining 主题变量
+============================================================ */
+:root {
+  --color-primary: #2D503E;           /* 主色：深墨绿 */
+  --color-primary-light: #E8F0EC;     /* 浅墨绿底色 */
+  --color-gold: #B89D6A;              /* 哑金 */
+  --color-gold-light: #F6F1E8;        /* 米金底色 */
+  --color-bg: #F8F6F1;                /* 象牙米背景 */
+  --color-card: #FFFFFF;
+  --color-title: #222222;
+  --color-body: #555555;
+  --color-placeholder: #949494;
+  --color-line: #E4E1D9;              /* 浅茶灰分割线 */
+  --shadow-card: 0 8rpx 24rpx rgba(45, 80, 62, 0.06);
+  --shadow-hover: 0 14rpx 36rpx rgba(45, 80, 62, 0.10);
+  --radius-lg: 20rpx;
+  --radius-md: 16rpx;
+  --radius-sm: 12rpx;
+  --gap-xs: 8rpx;
+  --gap-sm: 12rpx;
+  --gap-md: 16rpx;
+  --gap-lg: 24rpx;
+  --gap-xl: 32rpx;
+}
+
+.notice-list-container {
+	min-height: 100vh;
+	background-color: var(--color-bg);
+	background-image:
+		radial-gradient(circle at 12% 10%, rgba(45, 80, 62, 0.04) 0, transparent 30%),
+		radial-gradient(circle at 86% 20%, rgba(184, 157, 106, 0.05) 0, transparent 26%);
+	padding-bottom: 40rpx;
+	box-sizing: border-box;
+}
+
+/* ============================================================
+   顶部操作区（主页按钮 + 搜索框同行 Flex 布局）
+============================================================ */
+.top-action-row {
+	display: flex;
+	align-items: center;
+	padding: var(--gap-lg);
+	padding-right: 220rpx; /* 右侧留白，完美避开微信胶囊按钮 */
+	gap: var(--gap-md);
+}
+
+/* 返回主页按钮 */
+.back-home-btn {
+	flex-shrink: 0;
+	width: 64rpx;
+	height: 64rpx;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: rgba(255, 254, 251, 0.92);
+	border: 1rpx solid var(--color-gold);
+	border-radius: 50%;
+	box-shadow: 0 4rpx 12rpx rgba(45, 80, 62, 0.08);
+	transition: all 0.2s;
+	backdrop-filter: blur(8rpx);
+	-webkit-backdrop-filter: blur(8rpx);
+
+	&:active {
+		transform: scale(0.92);
+		background: rgba(255, 255, 255, 0.96);
+		box-shadow: 0 2rpx 8rpx rgba(45, 80, 62, 0.12);
+	}
+}
+
+/* 搜索框：按公司要求的最简样式 */
+.search-box {
+	flex: 1; /* 撑满剩余空间 */
+	position: relative;
+	z-index: 1;
+	border-radius: 38rpx !important;					
+	border: 1rpx solid var(--color-gold) !important;
+}
+
+/* ============================================================
+   公告卡片列表
+============================================================ */
+.notice-list {
+	padding: 0 var(--gap-lg) var(--gap-lg);
+}
+
+.notice-card {
+	background: var(--color-card);
+	border-radius: var(--radius-md);
+	padding: var(--gap-lg);
+	margin-bottom: var(--gap-md);
+	box-shadow: var(--shadow-card);
+	border: 1rpx solid var(--color-line);
+	transition: all 0.22s ease;
+	position: relative;
+	overflow: hidden;
+
+	&:active {
+		background: #FFFEFB;
+		transform: translateY(2rpx);
+		box-shadow: var(--shadow-hover);
 	}
 
-	/* ========== 返回主页按钮（左上角固定） ========== */
-	.back-home-btn {
-		position: fixed;
-		left: 24rpx;
-		z-index: 999;
-		width: 48rpx;
-		height: 48rpx;
+	/* 左侧墨绿装饰条 */
+	&::before {
+		content: '';
+		position: absolute;
+		left: 0;
+		top: 0;
+		bottom: 0;
+		width: 5rpx;
+		background: var(--color-primary);
+		border-radius: 5rpx 0 0 5rpx;
+	}
+
+	.notice-card-title {
 		display: flex;
+		justify-content: space-between;
 		align-items: center;
-		justify-content: center;
-		// background: rgba(255, 255, 255, 0.88);
-		border-radius: 50%;
-		box-shadow: 0 4rpx 16rpx rgba(41, 121, 255, 0.12);
-		transition: all 0.2s;
-		backdrop-filter: blur(8rpx);
-		-webkit-backdrop-filter: blur(8rpx);
+		margin-bottom: var(--gap-sm);
 
-		&:active {
-			transform: scale(0.88);
-			background: rgba(255, 255, 255, 0.96);
-			box-shadow: 0 2rpx 8rpx rgba(41, 121, 255, 0.2);
+		.title-text {
+			flex: 1;
+			font-size: 30rpx;
+			font-weight: 600;
+			color: var(--color-title);
+			line-height: 1.4;
+			margin-right: var(--gap-md);
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
 		}
 	}
 
-	/* ========== 筛选区域（小清新表头） ========== */
-	.filter-section {
-		position: relative;
-		overflow: hidden;
-		padding: 24rpx 30rpx;
-		background: 
-			radial-gradient(circle at 15% 30%, rgba(255, 255, 255, 0.7) 0%, transparent 30%),
-			radial-gradient(circle at 85% 70%, rgba(255, 255, 255, 0.5) 0%, transparent 25%),
-			radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.2) 0%, transparent 40%),
-			linear-gradient(160deg, #ffffff 0%, #eaf6ff 30%, #fff0f6 60%, #f0fdf4 100%);
-		box-shadow: 0 6rpx 30rpx rgba(180, 210, 240, 0.15);
-		margin-bottom: 20rpx;
-		border-bottom-left-radius: 24rpx;
-		border-bottom-right-radius: 24rpx;
-	}
+	.notice-card-meta {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		font-size: 24rpx;
+		color: var(--color-placeholder);
 
-	/* 装饰光晕 1（左上角，天空蓝） */
-	.filter-section::before {
-		content: '';
-		position: absolute;
-		top: -80rpx;
-		right: -60rpx;
-		width: 280rpx;
-		height: 280rpx;
-		border-radius: 50%;
-		background: radial-gradient(circle, rgba(135, 206, 250, 0.3) 0%, rgba(135, 206, 250, 0.1) 40%, transparent 70%);
-		pointer-events: none;
-		z-index: 0;
-		animation: floatGlow 6s ease-in-out infinite;
-	}
-
-	/* 装饰光晕 2（右下角，薄荷绿） */
-	.filter-section::after {
-		content: '';
-		position: absolute;
-		bottom: -60rpx;
-		left: -40rpx;
-		width: 220rpx;
-		height: 220rpx;
-		border-radius: 50%;
-		background: radial-gradient(circle, rgba(144, 238, 144, 0.3) 0%, rgba(144, 238, 144, 0.1) 45%, transparent 70%);
-		pointer-events: none;
-		z-index: 0;
-		animation: floatGlow 8s ease-in-out infinite reverse;
-	}
-
-	/* 光晕浮动动画 */
-	@keyframes floatGlow {
-		0%, 100% {
-			transform: translate(0, 0) scale(1);
-			opacity: 0.8;
-		}
-		50% {
-			transform: translate(8rpx, -12rpx) scale(1.03);
-			opacity: 1;
+		.meta-publisher {
+			margin-left: 20rpx;
 		}
 	}
+}
 
-	/* 搜索栏 */
-	.search-bar {
-		margin-top: 160rpx;
-		position: relative;
-		z-index: 1;
+/* 空状态与加载 */
+.u-empty {
+	margin-top: 100rpx;
+}
 
-		::v-deep .u-search {
-			background: rgba(255, 255, 255, 0.85) !important;
-			border-radius: 40rpx !important;
-			box-shadow: 0 4rpx 16rpx rgba(180, 210, 240, 0.2);
-			backdrop-filter: blur(10rpx);
-			-webkit-backdrop-filter: blur(10rpx);
+.load-more {
+	margin-top: 20rpx;
+}
 
-			.u-search__content {
-				background: transparent !important;
-			}
+/* ============================================================
+   详情弹窗
+============================================================ */
+.detail-popup {
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+	background-color: var(--color-bg);
 
-			.u-search__content__input {
-				font-size: 28rpx;
-				color: #333;
-			}
-
-			.u-search__content__icon {
-				color: #999;
-			}
-		}
+	.detail-scroll {
+		flex: 1;
+		padding: 40rpx 32rpx;
 	}
 
-	/* ========== 公告卡片列表 ========== */
+	.detail-title {
+		font-size: 38rpx;
+		font-weight: 600;
+		color: var(--color-title);
+		margin-bottom: var(--gap-md);
+		line-height: 1.4;
+	}
+
+	.detail-meta {
+		font-size: 26rpx;
+		color: var(--color-placeholder);
+		margin-bottom: var(--gap-lg);
+		display: flex;
+		gap: var(--gap-lg);
+		padding-bottom: var(--gap-md);
+		border-bottom: 1rpx solid var(--color-line);
+	}
+
+	.detail-content {
+		font-size: 30rpx;
+		color: var(--color-body);
+		line-height: 1.8;
+	}
+}
+
+/* ============================================================
+   响应式适配
+============================================================ */
+@media (max-width: 750px) {
+	.top-action-row {
+		padding: 20rpx;
+		padding-right: 200rpx; /* 如果机型较窄，这里也可以微调 */
+		gap: 16rpx;
+	}
+	
+	.back-home-btn {
+		width: 56rpx;
+		height: 56rpx;
+	}
+
 	.notice-list {
-		padding: 0 30rpx;
+		padding: 0 20rpx 20rpx;
 	}
 
 	.notice-card {
-		background: #ffffff;
-		border-radius: 20rpx;
-		padding: 26rpx 24rpx;
-		margin-bottom: 20rpx;
-		box-shadow: 0 4rpx 16rpx rgba(180, 210, 240, 0.12);
-		transition: all 0.2s;
-		position: relative;
-		overflow: hidden;
-
-		&:active {
-			background: #fafcff;
-			transform: translateY(2rpx);
-			box-shadow: 0 2rpx 8rpx rgba(180, 210, 240, 0.15);
-		}
-
-		/* 左侧装饰条 */
-		&::before {
-			content: '';
-			position: absolute;
-			left: 0;
-			top: 0;
-			bottom: 0;
-			width: 6rpx;
-			background: linear-gradient(180deg, #5a9cff, #2979ff);
-			border-radius: 6rpx 0 0 6rpx;
-		}
-
-		.notice-card-title {
-			display: flex;
-			justify-content: space-between;
-			align-items: center;
-			margin-bottom: 12rpx;
-
-			.title-text {
-				flex: 1;
-				font-size: 30rpx;
-				font-weight: 500;
-				color: #2a3441;
-				line-height: 1.4;
-				margin-right: 16rpx;
-				overflow: hidden;
-				text-overflow: ellipsis;
-				white-space: nowrap;
-			}
-		}
-
-		.notice-card-meta {
-			display: flex;
-			justify-content: space-between;
-			align-items: center;
-			font-size: 24rpx;
-			color: #a0b0c0;
-
-			.meta-publisher {
-				margin-left: 20rpx;
-			}
-		}
+		padding: 22rpx 20rpx;
 	}
-
-	/* 空状态 */
-	.u-empty {
-		margin-top: 100rpx;
-	}
-
-	/* 加载更多 */
-	.load-more {
-		margin-top: 20rpx;
-	}
-
-	/* ========== 详情弹窗 ========== */
-	.detail-popup {
-		height: 100%;
-		display: flex;
-		flex-direction: column;
-
-		.detail-scroll {
-			flex: 1;
-			padding: 30rpx 32rpx 40rpx;
-		}
-
-		.detail-title {
-			font-size: 36rpx;
-			font-weight: 600;
-			color: #2a3441;
-			margin-bottom: 20rpx;
-			line-height: 1.4;
-		}
-
-		.detail-meta {
-			font-size: 24rpx;
-			color: #a0b0c0;
-			margin-bottom: 30rpx;
-			display: flex;
-			gap: 24rpx;
-		}
-
-		.detail-content {
-			font-size: 28rpx;
-			color: #5a6b7d;
-			line-height: 1.6;
-		}
-	}
-
-	/* ========== 响应式调整 ========== */
-	@media (max-width: 750px) {
-		.filter-section {
-			padding: 20rpx 24rpx;
-		}
-
-		.notice-list {
-			padding: 0 24rpx;
-		}
-
-		.notice-card {
-			padding: 22rpx 20rpx;
-		}
-
-		.back-home-btn {
-			left: 18rpx;
-			width: 42rpx;
-			height: 42rpx;
-		}
-	}
+}
 </style>

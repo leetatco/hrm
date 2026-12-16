@@ -52,7 +52,7 @@ const _sfc_main = {
         const sysInfo = common_vendor.index.getSystemInfoSync();
         this.statusBarHeight = sysInfo.statusBarHeight || 20;
       } catch (e) {
-        common_vendor.index.__f__("error", "at pages/opendb-notice/index.vue:100", "获取状态栏高度失败:", e);
+        common_vendor.index.__f__("error", "at pages/opendb-notice/index.vue:104", "获取状态栏高度失败:", e);
         this.statusBarHeight = 20;
       }
     },
@@ -118,7 +118,7 @@ const _sfc_main = {
           });
         }
       } catch (e) {
-        common_vendor.index.__f__("error", "at pages/opendb-notice/index.vue:167", "获取公告列表失败", e);
+        common_vendor.index.__f__("error", "at pages/opendb-notice/index.vue:171", "获取公告列表失败", e);
         common_vendor.index.showToast({
           title: "网络错误，请稍后重试",
           icon: "none"
@@ -173,19 +173,19 @@ if (!Math) {
 }
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return common_vendor.e({
-    a: common_vendor.p({
+    a: $data.statusBarHeight + "px",
+    b: common_vendor.p({
       name: "home",
-      size: "45"
+      size: "36",
+      color: "#2D503E"
     }),
-    b: $data.statusBarHeight + 6 + "px",
-    c: common_vendor.o((...args) => $options.goHome && $options.goHome(...args), "b3"),
-    d: common_vendor.o($options.handleSearch, "e4"),
-    e: common_vendor.o($options.handleClear, "6a"),
-    f: common_vendor.o(($event) => $data.keyword = $event, "d9"),
+    c: common_vendor.o((...args) => $options.goHome && $options.goHome(...args), "c8"),
+    d: common_vendor.o($options.handleSearch, "23"),
+    e: common_vendor.o($options.handleClear, "ff"),
+    f: common_vendor.o(($event) => $data.keyword = $event, "ec"),
     g: common_vendor.p({
       placeholder: "请输入公告标题",
       shape: "round",
-      ["bg-color"]: "#ffffff",
       height: "70",
       showAction: false,
       modelValue: $data.keyword
@@ -208,22 +208,24 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     j: common_vendor.p({
       name: "arrow-right",
       size: "16",
-      color: "#b0b7c3"
+      color: "#B89D6A"
     })
   } : {}, {
     k: !$data.loading && $data.noticeList.length === 0
   }, !$data.loading && $data.noticeList.length === 0 ? {
     l: common_vendor.p({
       text: "暂无公告",
-      mode: "list"
+      mode: "list",
+      color: "#949494"
     })
   } : {}, {
     m: $data.noticeList.length > 0
   }, $data.noticeList.length > 0 ? {
-    n: common_vendor.o($options.loadMore, "26"),
+    n: common_vendor.o($options.loadMore, "4a"),
     o: common_vendor.p({
       status: $data.loadStatus,
-      ["icon-type"]: $options.loadIconType
+      ["icon-type"]: $options.loadIconType,
+      color: "#949494"
     })
   } : {}, {
     p: common_vendor.t($data.currentNotice.title),
@@ -235,7 +237,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     t: common_vendor.p({
       html: $data.currentNotice.content
     }),
-    v: common_vendor.o(($event) => $data.showDetailPopup = $event, "81"),
+    v: common_vendor.o(($event) => $data.showDetailPopup = $event, "95"),
     w: common_vendor.p({
       mode: "bottom",
       closeable: true,
@@ -243,6 +245,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       width: "100%",
       height: "90%",
       ["border-radius"]: "16",
+      bgColor: "#F8F6F1",
       modelValue: $data.showDetailPopup
     })
   });

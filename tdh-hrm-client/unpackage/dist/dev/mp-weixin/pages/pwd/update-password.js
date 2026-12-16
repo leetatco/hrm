@@ -68,11 +68,9 @@ const _sfc_main = {
   },
   methods: {
     ...common_vendor.mapMutations(["logout"]),
-    // 导航返回
     navBack() {
       common_vendor.index.navigateBack();
     },
-    // 提交表单
     submitForm() {
       this.$refs.form.validate((valid) => {
         if (valid) {
@@ -80,7 +78,6 @@ const _sfc_main = {
         }
       });
     },
-    // 重置表单
     resetForm() {
       this.password = {
         oldPassword: "",
@@ -92,7 +89,6 @@ const _sfc_main = {
       this.showConfirmPassword = false;
       this.$refs.form.resetFields();
     },
-    // 保存修改
     async save(formData) {
       this.isLoading = true;
       try {
@@ -106,6 +102,7 @@ const _sfc_main = {
               content: "密码修改成功，请重新登录",
               showCancel: false,
               confirmText: "重新登录",
+              confirmColor: "#2D503E",
               success: (modalRes) => {
                 if (modalRes.confirm) {
                   vk.userCenter.logout({
@@ -113,7 +110,7 @@ const _sfc_main = {
                       vk.navigateToLogin();
                     },
                     fail: (err) => {
-                      common_vendor.index.__f__("error", "at pages/pwd/update-password.vue:255", "退出登录失败:", err);
+                      common_vendor.index.__f__("error", "at pages/pwd/update-password.vue:245", "退出登录失败:", err);
                       common_vendor.index.showToast({
                         title: "切换失败，请重试",
                         icon: "none"
@@ -133,7 +130,7 @@ const _sfc_main = {
           }
         });
       } catch (e) {
-        common_vendor.index.__f__("error", "at pages/pwd/update-password.vue:276", "修改密码失败:", e);
+        common_vendor.index.__f__("error", "at pages/pwd/update-password.vue:266", "修改密码失败:", e);
         common_vendor.index.showToast({
           title: "网络错误，请稍后重试",
           icon: "none",
@@ -146,7 +143,6 @@ const _sfc_main = {
   }
 };
 if (!Array) {
-  const _component_u_status_bar = common_vendor.resolveComponent("u-status-bar");
   const _easycom_u_icon2 = common_vendor.resolveComponent("u-icon");
   const _component_template = common_vendor.resolveComponent("template");
   const _easycom_u_input2 = common_vendor.resolveComponent("u-input");
@@ -154,7 +150,7 @@ if (!Array) {
   const _easycom_u_form2 = common_vendor.resolveComponent("u-form");
   const _easycom_u_button2 = common_vendor.resolveComponent("u-button");
   const _easycom_u_loading_page2 = common_vendor.resolveComponent("u-loading-page");
-  (_component_u_status_bar + _easycom_u_icon2 + _component_template + _easycom_u_input2 + _easycom_u_form_item2 + _easycom_u_form2 + _easycom_u_button2 + _easycom_u_loading_page2)();
+  (_easycom_u_icon2 + _component_template + _easycom_u_input2 + _easycom_u_form_item2 + _easycom_u_form2 + _easycom_u_button2 + _easycom_u_loading_page2)();
 }
 const _easycom_u_icon = () => "../../uni_modules/vk-uview-ui/components/u-icon/u-icon.js";
 const _easycom_u_input = () => "../../uni_modules/vk-uview-ui/components/u-input/u-input.js";
@@ -168,163 +164,164 @@ if (!Math) {
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return common_vendor.e({
     a: common_vendor.p({
-      bgColor: "transparent"
-    }),
-    b: common_vendor.p({
       name: "lock",
       size: "36",
-      color: "#2979ff"
+      color: "#B89D6A"
     }),
-    c: common_vendor.o(($event) => $data.showOldPassword = !$data.showOldPassword, "58"),
-    d: common_vendor.p({
+    b: common_vendor.o(($event) => $data.showOldPassword = !$data.showOldPassword, "eb"),
+    c: common_vendor.p({
       name: $data.showOldPassword ? "eye-fill" : "eye",
       size: "36",
-      color: "#909399"
+      color: "#949494"
     }),
-    e: common_vendor.o(($event) => $data.password.oldPassword = $event, "b8"),
-    f: common_vendor.p({
+    d: common_vendor.o(($event) => $data.password.oldPassword = $event, "73"),
+    e: common_vendor.p({
       type: $data.showOldPassword ? "text" : "password",
       placeholder: "请输入原密码",
       clearable: false,
       border: false,
       modelValue: $data.password.oldPassword
     }),
-    g: common_vendor.p({
+    f: common_vendor.p({
       label: "原密码",
       prop: "oldPassword",
       ["border-bottom"]: true
     }),
-    h: common_vendor.p({
+    g: common_vendor.p({
       name: "lock-open",
       size: "36",
-      color: "#2979ff"
+      color: "#B89D6A"
     }),
-    i: common_vendor.o(($event) => $data.showNewPassword = !$data.showNewPassword, "15"),
-    j: common_vendor.p({
+    h: common_vendor.o(($event) => $data.showNewPassword = !$data.showNewPassword, "e5"),
+    i: common_vendor.p({
       name: $data.showNewPassword ? "eye-fill" : "eye",
       size: "36",
-      color: "#909399"
+      color: "#949494"
     }),
-    k: common_vendor.o(($event) => $data.password.newPassword = $event, "41"),
-    l: common_vendor.p({
+    j: common_vendor.o(($event) => $data.password.newPassword = $event, "38"),
+    k: common_vendor.p({
       type: $data.showNewPassword ? "text" : "password",
       placeholder: "请输入新密码",
       clearable: false,
       border: false,
       modelValue: $data.password.newPassword
     }),
-    m: common_vendor.p({
+    l: common_vendor.p({
       label: "新密码",
       prop: "newPassword",
       ["border-bottom"]: true
     }),
-    n: common_vendor.p({
+    m: common_vendor.p({
       name: "checkmark-circle",
       size: "36",
-      color: "#2979ff"
+      color: "#B89D6A"
     }),
-    o: common_vendor.o(($event) => $data.showConfirmPassword = !$data.showConfirmPassword, "f3"),
-    p: common_vendor.p({
+    n: common_vendor.o(($event) => $data.showConfirmPassword = !$data.showConfirmPassword, "e3"),
+    o: common_vendor.p({
       name: $data.showConfirmPassword ? "eye-fill" : "eye",
       size: "36",
-      color: "#909399"
+      color: "#949494"
     }),
-    q: common_vendor.o($options.submitForm, "a1"),
-    r: common_vendor.o(($event) => $data.password.passwordConfirmation = $event, "1d"),
-    s: common_vendor.p({
+    p: common_vendor.o($options.submitForm, "ca"),
+    q: common_vendor.o(($event) => $data.password.passwordConfirmation = $event, "eb"),
+    r: common_vendor.p({
       type: $data.showConfirmPassword ? "text" : "password",
       placeholder: "请再次输入新密码",
       clearable: false,
       border: false,
       modelValue: $data.password.passwordConfirmation
     }),
-    t: common_vendor.p({
+    s: common_vendor.p({
       label: "确认新密码",
       prop: "passwordConfirmation",
       ["border-bottom"]: true
     }),
-    v: common_vendor.sr("form", "451fa565-1"),
-    w: common_vendor.p({
+    t: common_vendor.sr("form", "451fa565-0"),
+    v: common_vendor.p({
       model: $data.password,
       rules: $data.rules,
       ["label-position"]: "top"
     }),
-    x: $data.password.newPassword.length >= 6
+    w: $data.password.newPassword.length >= 6
   }, $data.password.newPassword.length >= 6 ? {
+    x: common_vendor.p({
+      name: "checkmark",
+      size: "24",
+      color: "#2D503E"
+    })
+  } : {
     y: common_vendor.p({
-      name: "checkmark",
-      size: "24",
-      color: "#19be6b"
-    })
-  } : {
-    z: common_vendor.p({
       name: "close",
       size: "24",
-      color: "#fa3534"
+      color: "#E74C3C"
     })
   }, {
-    A: /[a-zA-Z]/.test($data.password.newPassword)
+    z: /[a-zA-Z]/.test($data.password.newPassword)
   }, /[a-zA-Z]/.test($data.password.newPassword) ? {
+    A: common_vendor.p({
+      name: "checkmark",
+      size: "24",
+      color: "#2D503E"
+    })
+  } : {
     B: common_vendor.p({
-      name: "checkmark",
-      size: "24",
-      color: "#19be6b"
-    })
-  } : {
-    C: common_vendor.p({
       name: "close",
       size: "24",
-      color: "#fa3534"
+      color: "#E74C3C"
     })
   }, {
-    D: /\d/.test($data.password.newPassword)
+    C: /\d/.test($data.password.newPassword)
   }, /\d/.test($data.password.newPassword) ? {
+    D: common_vendor.p({
+      name: "checkmark",
+      size: "24",
+      color: "#2D503E"
+    })
+  } : {
     E: common_vendor.p({
-      name: "checkmark",
-      size: "24",
-      color: "#19be6b"
-    })
-  } : {
-    F: common_vendor.p({
       name: "close",
       size: "24",
-      color: "#fa3534"
+      color: "#E74C3C"
     })
   }, {
-    G: $data.password.newPassword && $data.password.passwordConfirmation && $data.password.newPassword === $data.password.passwordConfirmation
+    F: $data.password.newPassword && $data.password.passwordConfirmation && $data.password.newPassword === $data.password.passwordConfirmation
   }, $data.password.newPassword && $data.password.passwordConfirmation && $data.password.newPassword === $data.password.passwordConfirmation ? {
-    H: common_vendor.p({
+    G: common_vendor.p({
       name: "checkmark",
       size: "24",
-      color: "#19be6b"
+      color: "#2D503E"
     })
   } : {
-    I: common_vendor.p({
+    H: common_vendor.p({
       name: "close",
       size: "24",
-      color: "#fa3534"
+      color: "#E74C3C"
     })
   }, {
-    J: common_vendor.o($options.submitForm, "39"),
-    K: common_vendor.p({
-      type: "primary",
+    I: common_vendor.o($options.submitForm, "4d"),
+    J: common_vendor.p({
       shape: "circle",
       disabled: !$options.canSubmit,
       customStyle: {
-        height: "88rpx",
-        fontSize: "32rpx",
-        fontWeight: "500"
+        height: "60rpx",
+        fontSize: "30rpx",
+        marginTop: "70rpx",
+        background: "#E8F0EC",
+        color: "#B89D6A",
+        border: "none"
       }
     }),
-    L: common_vendor.o((...args) => $options.resetForm && $options.resetForm(...args), "cb"),
-    M: common_vendor.p({
+    K: common_vendor.o((...args) => $options.resetForm && $options.resetForm(...args), "fa"),
+    L: common_vendor.p({
       name: "info-circle",
-      size: "36",
-      color: "#2979ff"
+      size: "32",
+      color: "#2D503E"
     }),
-    N: common_vendor.p({
+    M: common_vendor.p({
       loading: $data.isLoading,
-      ["loading-text"]: "修改中..."
+      ["loading-text"]: "修改中...",
+      color: "#B89D6A",
+      bgColor: "#F8F6F1"
     })
   });
 }

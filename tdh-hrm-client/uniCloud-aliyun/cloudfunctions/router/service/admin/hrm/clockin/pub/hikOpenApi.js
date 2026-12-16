@@ -132,7 +132,7 @@ module.exports = {
 					// ========== 返回未匹配人员信息给前端展示 ==========
 					res.unmatchedEmployees = result.unmatchedEmployees;
 					res.unmatchedCount = result.unmatchedEmployees.length;
-					if (res.unmatchedCount > 0) {						
+					if (res.unmatchedCount > 0) {
 						res.msg = `拉取 ${result.records.length} 条记录，但有 ${res.unmatchedCount} 位人员未匹配到员工信息`;
 					}
 					break;
@@ -343,7 +343,8 @@ async function getOriginRecords(_, vk, uid, {
 	)];
 
 	// 2. 批量查询 hrm-employees，拿到 employee_id → company_id 映射
-	const employeeCompanyMap = {};
+	let employeeCompanyMap = {};
+	let employeeDeptMap = {};
 	if (employeeIds.length > 0) {
 		// uniCloud 单次 in 查询建议不超过 100~500 个，分批查
 		const batchSize = 500;
@@ -357,12 +358,14 @@ async function getOriginRecords(_, vk, uid, {
 				},
 				fieldJson: {
 					employee_id: 1,
-					company_id: 1
+					company_id: 1,
+					department_id: 1
 				},
 				pageSize: batchSize
 			});
 			(empRes.rows || []).forEach(emp => {
 				employeeCompanyMap[emp.employee_id] = emp.company_id || '';
+				employeeDeptMap[emp.employee_id] = emp.department_id || '';
 			});
 		}
 	}
@@ -407,6 +410,7 @@ async function getOriginRecords(_, vk, uid, {
 			// ========== 主表字段 ==========employee_id: employeeId || 'TD-00318',			
 			employee_id: employeeId || '',
 			company_id: employeeCompanyMap[employeeId] || '', // 新增：公司ID
+			department_id: employeeDeptMap[employeeId] || '',
 			position: e.deviceName || '',
 			type: '公司卡',
 			remark: e.remark || '',

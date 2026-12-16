@@ -3,55 +3,72 @@
 /* 边框颜色 */
 /* 图片加载中颜色 */
 /* ============================================================
-   全局样式 – 与设置页面完全一致
-   ============================================================ */
+   高端餐饮 · Fine Dining 主题变量
+============================================================ */
+.data-v-79e6a490:root {
+  --color-primary: #2D503E;
+  /* 主色：深墨绿 */
+  --color-primary-light: #E8F0EC;
+  /* 浅墨绿底色 */
+  --color-gold: #B89D6A;
+  /* 哑金 */
+  --color-gold-light: #F6F1E8;
+  /* 米金底色 */
+  --color-bg: #F8F6F1;
+  /* 象牙米背景 */
+  --color-card: #FFFFFF;
+  --color-title: #222222;
+  --color-body: #555555;
+  --color-placeholder: #949494;
+  --color-line: #E4E1D9;
+  /* 浅茶灰分割线 */
+  --shadow-card: 0 8rpx 24rpx rgba(45, 80, 62, 0.06);
+  --shadow-hover: 0 14rpx 36rpx rgba(45, 80, 62, 0.10);
+  --radius-lg: 20rpx;
+  --radius-md: 16rpx;
+  --radius-sm: 12rpx;
+  --gap-xs: 8rpx;
+  --gap-sm: 12rpx;
+  --gap-md: 16rpx;
+  --gap-lg: 24rpx;
+  --gap-xl: 32rpx;
+}
 .page.data-v-79e6a490 {
   min-height: 100vh;
-  background: linear-gradient(180deg, #f5f7fa 0%, #ffffff 100%);
+  background-color: var(--color-bg);
+  background-image: radial-gradient(circle at 12% 10%, rgba(45, 80, 62, 0.04) 0, transparent 30%), radial-gradient(circle at 86% 20%, rgba(184, 157, 106, 0.05) 0, transparent 26%);
   padding-bottom: 120rpx;
-  padding: 1rpx 0;
+  /* 新增：在这里加上顶部内边距，给胶囊留出空间 */
+  padding-top: 88rpx;
   box-sizing: border-box;
 }
 
+/* 如果你保留下方的 .status-bar 占位，把它高度变小或者直接删掉 */
+.status-bar.data-v-79e6a490 {
+  width: 100%;
+  background: transparent;
+}
+
 /* ============================================================
-   用户卡片（保留渐变，但间距与设置统一）
-   ============================================================ */
+   用户卡片：质感哑光，去除多彩渐变，改为高级墨绿
+============================================================ */
 .user-card.data-v-79e6a490 {
-  background: linear-gradient(145deg, #4a7aff 0%, #6c8cff 60%, #8aa4ff 100%);
-  border-radius: 24rpx;
-  margin: 24rpx 24rpx;
-  /* 上下左右统一 24rpx */
+  background: linear-gradient(145deg, #FFFEFB 0%, #FDFAF4 100%);
+  border: 1rpx solid var(--color-gold);
+  border-radius: var(--radius-lg);
+  margin: var(--gap-lg) var(--gap-lg);
   padding: 40rpx 32rpx 32rpx;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 16rpx 48rpx rgba(41, 121, 255, 0.25);
-  /* 装饰光晕 */
+  box-shadow: var(--shadow-card);
+  /* 未登录时用极浅的米色 */
+  /* 删除了原来的光晕，改用细腻的哑金边框线 */
 }
 .user-card.not-login.data-v-79e6a490 {
-  background: linear-gradient(145deg, #ff6b6b 0%, #ff8e8e 60%, #ffb0b0 100%);
-  box-shadow: 0 16rpx 48rpx rgba(255, 107, 107, 0.25);
+  background: linear-gradient(145deg, #F8F6F1 0%, #F2EFE9 100%);
 }
-.user-card.data-v-79e6a490::before {
-  content: "";
-  position: absolute;
-  top: -120rpx;
-  right: -80rpx;
-  width: 320rpx;
-  height: 320rpx;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.15) 0%, transparent 70%);
-  pointer-events: none;
-}
-.user-card.data-v-79e6a490::after {
-  content: "";
-  position: absolute;
-  bottom: -80rpx;
-  left: -60rpx;
-  width: 240rpx;
-  height: 240rpx;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
-  pointer-events: none;
+.user-card.data-v-79e6a490::before, .user-card.data-v-79e6a490::after {
+  display: none;
 }
 .user-card .card-content.data-v-79e6a490 {
   display: flex;
@@ -64,8 +81,8 @@
   margin-right: 24rpx;
 }
 .user-card .avatar-section.data-v-79e6a490 .u-avatar {
-  border: 4rpx solid rgba(255, 255, 255, 0.3);
-  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.15);
+  border: 4rpx solid var(--color-gold-light);
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.05);
 }
 .user-card .user-detail.data-v-79e6a490 {
   flex: 1;
@@ -75,18 +92,18 @@
 .user-card .user-detail .user-name.data-v-79e6a490 {
   font-size: 34rpx;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--color-title);
   margin-bottom: 4rpx;
   line-height: 1.3;
 }
 .user-card .user-detail .user-account.data-v-79e6a490 {
   font-size: 26rpx;
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--color-body);
   margin-bottom: 2rpx;
 }
 .user-card .user-detail .user-position.data-v-79e6a490 {
   font-size: 24rpx;
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--color-gold);
 }
 .user-card .login-arrow.data-v-79e6a490 {
   flex-shrink: 0;
@@ -109,7 +126,7 @@
   justify-content: space-around;
   margin-top: 32rpx;
   padding-top: 28rpx;
-  border-top: 1rpx solid rgba(255, 255, 255, 0.2);
+  border-top: 1rpx solid var(--color-line);
   position: relative;
   z-index: 1;
 }
@@ -119,63 +136,68 @@
   align-items: center;
   flex: 1;
   padding: 6rpx 0;
-  border-radius: 12rpx;
+  border-radius: var(--radius-sm);
   transition: background 0.2s;
 }
 .user-card .user-status .status-item.data-v-79e6a490:active {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(45, 80, 62, 0.04);
 }
 .user-card .user-status .status-item .status-value.data-v-79e6a490 {
   font-size: 32rpx;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--color-primary);
   margin-bottom: 4rpx;
-  text-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
 }
 .user-card .user-status .status-item .status-label.data-v-79e6a490 {
   font-size: 22rpx;
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--color-body);
 }
 .user-card .user-status .status-divider.data-v-79e6a490 {
   width: 1rpx;
   height: 44rpx;
-  background: rgba(255, 255, 255, 0.2);
+  background: var(--color-line);
   flex-shrink: 0;
 }
 
 /* ============================================================
-   功能区块 & 账户设置 – 白色卡片，与设置完全一致
-   ============================================================ */
+   功能区块 & 账户设置：统一为干净的米色卡片
+============================================================ */
 .function-section.data-v-79e6a490,
 .account-section.data-v-79e6a490 {
-  background: #ffffff;
-  border-radius: 24rpx;
-  margin: 0 24rpx 24rpx;
-  /* 左右24，底部24（顶部由上一元素间距撑开） */
-  box-shadow: 0 8rpx 30rpx rgba(0, 0, 0, 0.05);
+  background: var(--color-card);
+  border-radius: var(--radius-lg);
+  margin: 0 var(--gap-lg) var(--gap-lg);
+  border: 1rpx solid var(--color-line);
+  box-shadow: var(--shadow-card);
   overflow: hidden;
   padding: 0 32rpx;
-  /* 左右内边距与设置一致 */
 }
 
-/* 区块标题 – 仿设置页面的 .list-title */
+/* 区块标题 */
 .section-header .section-title.data-v-79e6a490 {
-  display: block;
+  display: flex;
+  align-items: center;
   font-size: 28rpx;
-  color: #999999;
+  font-weight: 600;
+  color: var(--color-title);
   padding: 32rpx 0 24rpx;
-  border-bottom: 1rpx solid #f0f0f0;
+  border-bottom: 1rpx solid var(--color-line);
 }
 .section-header .section-title.data-v-79e6a490::before {
-  display: none;
+  content: "";
+  display: inline-block;
+  width: 6rpx;
+  height: 24rpx;
+  background: var(--color-gold);
+  border-radius: 3rpx;
+  margin-right: 12rpx;
 }
 
 /* ============================================================
-   我的功能 – 网格布局（图标统一 44rpx，文字 28rpx）
+   我的功能
    ============================================================ */
 .function-section.data-v-79e6a490 {
   padding: 0 32rpx 16rpx;
-  /* 底部留白 */
 }
 .function-section .function-grid.data-v-79e6a490 {
   display: flex;
@@ -193,19 +215,19 @@
   min-width: 100rpx;
 }
 .function-section .function-grid .grid-item.data-v-79e6a490:active {
-  background: rgba(0, 0, 0, 0.03);
+  background: rgba(45, 80, 62, 0.04);
   transform: scale(0.96);
 }
 .function-section .function-grid .grid-item .item-icon.data-v-79e6a490 {
   width: 80rpx;
-  /* 适应44rpx图标 */
   height: 80rpx;
   border-radius: 20rpx;
   display: flex;
   align-items: center;
   justify-content: center;
   margin-bottom: 16rpx;
-  box-shadow: 0 6rpx 16rpx rgba(0, 0, 0, 0.08);
+  box-shadow: 0 6rpx 16rpx rgba(45, 80, 62, 0.1);
+  border: 1rpx solid var(--color-gold);
   transition: transform 0.2s;
 }
 .function-section .function-grid .grid-item:active .item-icon.data-v-79e6a490 {
@@ -213,33 +235,30 @@
 }
 .function-section .function-grid .grid-item .item-text.data-v-79e6a490 {
   font-size: 28rpx;
-  /* 与设置标签一致 */
-  color: #666666;
+  color: var(--color-body);
   font-weight: 500;
   text-align: center;
 }
 
 /* ============================================================
-   账户设置 – 列表项与设置完全一致
+   账户设置
    ============================================================ */
 .account-section.data-v-79e6a490 {
   padding: 0 32rpx 4rpx;
-  /* 底部留白 */
 }
 .account-section .account-list .account-item.data-v-79e6a490 {
   display: flex;
   align-items: center;
   justify-content: space-between;
   height: 100rpx;
-  /* 固定高度，与设置一致 */
-  border-bottom: 1rpx solid #f0f0f0;
+  border-bottom: 1rpx solid var(--color-line);
   transition: all 0.2s;
 }
 .account-section .account-list .account-item.data-v-79e6a490:last-child {
   border-bottom: none;
 }
 .account-section .account-list .account-item.data-v-79e6a490:active {
-  background: rgba(0, 0, 0, 0.02);
+  background: rgba(45, 80, 62, 0.04);
 }
 .account-section .account-list .account-item .item-left.data-v-79e6a490 {
   display: flex;
@@ -254,14 +273,12 @@
   align-items: center;
   justify-content: center;
   margin-right: 24rpx;
-  /* 与设置间距一致 */
-  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.06);
+  box-shadow: 0 4rpx 12rpx rgba(45, 80, 62, 0.15);
   flex-shrink: 0;
 }
 .account-section .account-list .account-item .item-left .item-title.data-v-79e6a490 {
   font-size: 32rpx;
-  /* 与设置标签一致 */
-  color: #333333;
+  color: var(--color-title);
   font-weight: 400;
 }
 .account-section .account-list .account-item .item-right.data-v-79e6a490 {
@@ -271,7 +288,7 @@
 }
 .account-section .account-list .account-item .item-right .item-desc.data-v-79e6a490 {
   font-size: 24rpx;
-  color: #ff9900;
+  color: var(--color-gold);
   margin-right: 10rpx;
 }
 .account-section .account-list .account-item .feedback-btn.data-v-79e6a490 {
@@ -294,40 +311,43 @@
 }
 
 /* ============================================================
-   公告详情弹窗（保持不变）
+   公告详情弹窗
    ============================================================ */
 .detail-popup.data-v-79e6a490 {
   height: 100%;
   display: flex;
   flex-direction: column;
+  background-color: var(--color-bg);
+  /* 米色底 */
 }
 .detail-popup .detail-scroll.data-v-79e6a490 {
   flex: 1;
-  padding: 30rpx 32rpx 40rpx;
+  padding: 40rpx 32rpx;
 }
 .detail-popup .detail-title.data-v-79e6a490 {
-  font-size: 36rpx;
+  font-size: 38rpx;
   font-weight: 600;
-  color: #1a1a2e;
-  margin-bottom: 20rpx;
+  color: var(--color-title);
+  margin-bottom: var(--gap-md);
   line-height: 1.4;
 }
 .detail-popup .detail-meta.data-v-79e6a490 {
-  font-size: 24rpx;
-  color: #b0b7c3;
-  margin-bottom: 30rpx;
+  font-size: 26rpx;
+  color: var(--color-placeholder);
+  margin-bottom: var(--gap-lg);
   display: flex;
-  gap: 24rpx;
-  flex-wrap: wrap;
+  gap: var(--gap-lg);
+  padding-bottom: var(--gap-md);
+  border-bottom: 1rpx solid var(--color-line);
 }
 .detail-popup .detail-content.data-v-79e6a490 {
-  font-size: 28rpx;
-  color: #666666;
+  font-size: 30rpx;
+  color: var(--color-body);
   line-height: 1.8;
 }
 
 /* ============================================================
-   响应式适配 – 与设置页面保持一致
+   响应式适配
    ============================================================ */
 @media (max-width: 750px) {
 .user-card.data-v-79e6a490,

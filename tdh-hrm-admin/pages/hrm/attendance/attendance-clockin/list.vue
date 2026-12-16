@@ -13,19 +13,24 @@
 		<view class="btn-group">
 			<el-row>
 				<el-button type="success" v-if="$hasRole('admin') || $hasPermission('hrm-attendance-add')" size="small"
-					icon="el-icon-edit" @click="importHKDates">导入打卡机数据</el-button>
+					icon="el-icon-edit" @click="openImportDialog">导入打卡机数据</el-button>
 				<el-button type="success" size="small" icon="el-icon-circle-plus-outline"
 					v-if="$hasRole('admin') || $hasPermission('hrm-attendance-add')" @click="addBtn">添加打卡记录</el-button>
 				<el-button type="primary" size="small" icon="el-icon-download"
 					v-if="$hasRole('admin') || $hasPermission('hrm-attendance-export')"
 					@click="exportExcel">导出全部</el-button>
+				<!-- 批量删除 -->
+				<el-button type="danger" size="small" icon="el-icon-delete"
+					v-if="$hasRole('admin') || $hasPermission('hrm-attendance-delete')"
+					:disabled="table1.multipleSelection.length === 0"
+					@click="batchDelete">批量删除</el-button>
 			</el-row>
 		</view>
 
 		<!-- 表格区域 -->
 		<vk-data-table ref="table1" :action="table1.action" :columns="table1.columns" :query-form-param="queryForm1"
-			:right-btns="table1.rightBtns" :selection="false" :row-no="false" :pagination="true" @update="updateBtn"
-			@delete="deleteBtn">
+			:right-btns="table1.rightBtns" :selection="true" :row-no="false" :pagination="true" @update="updateBtn"
+			@delete="deleteBtn" @selection-change="selectionChange">
 		</vk-data-table>
 
 		<!-- 添加/编辑弹窗 -->
@@ -35,18 +40,38 @@
 				:form-type="form1.props.formType" :columns='form1.props.columns' label-width="140px" :inline="true"
 				:columnsNumber="2" @success="form1.props.show = false;refresh();" :border="true"></vk-data-form>
 		</vk-data-dialog>
+
+		<!-- 导入打卡机数据弹窗 -->
+		<vk-data-dialog v-model="importForm.props.show" title="导入打卡机数据" width="600px" mode="form"
+			:close-on-click-modal="false">
+			<el-form label-width="120px">
+				<el-form-item label="打卡日期" required>
+					<vk-data-input-date-time v-model="importForm.data.clockintime"
+						type="daterange"></vk-data-input-date-time>
+				</el-form-item>
+				<el-form-item label="海康编号">
+					<el-input v-model="importForm.data.personNo" placeholder="请输入海康编号（多个用英文逗号分隔,留空表示全部）"
+						clearable></el-input>
+				</el-form-item>
+			</el-form>
+			<view slot="footer" class="dialog-footer">
+				<el-button @click="importForm.props.show = false">取 消</el-button>
+				<el-button type="primary" :loading="importForm.props.loading" @click="importHKDates">确 定</el-button>
+			</view>
+		</vk-data-dialog>
 	</view>
 </template>
 
 <script>
 	let vk = uni.vk;
-	let originalForms = {}; // 表单初始化数据	
+	let originalForms = {}; // 表单初始化数据
 	const colWidth = 200;
 	export default {
 		data() {
 			return {
 				table1: {
 					action: "admin/hrm/clockin/sys/getList",
+					multipleSelection: [],
 					rightBtns: [{
 							mode: 'detail_auto',
 							title: '详细',
@@ -194,7 +219,7 @@
 					data: {
 						employee_id: '',
 						clockintime: '', // 字符串格式: "2022-10-18 11:00:00"
-						type: '',
+						type: "公司卡",
 						wifis: {
 							address: ''
 						},
@@ -273,80 +298,6 @@
 								width: colWidth,
 								placeholder: "请输入打卡地点"
 							},
-							// {
-							// 	key: "bssid",
-							// 	title: "允许打卡地点",
-							// 	type: "table-select",
-							// 	placeholder: "请选择打卡地点",
-							// 	width: colWidth,
-							// 	multiple: false,
-							// 	action: "admin/hrm/clockin/sys/setting/getList",
-							// 	columns: [{
-							// 			key: "bssid",
-							// 			title: "WiFi名称",
-							// 			type: "text",
-							// 			idKey: true,
-							// 			show: ["detail", "update", "add"]
-							// 		},
-							// 		{
-							// 			key: "company_name",
-							// 			title: "公司别",
-							// 			type: "text",
-							// 			width: 100
-							// 		},
-							// 		{
-							// 			key: "department_name",
-							// 			title: "部门名称",
-							// 			type: "text",
-							// 			width: 120
-							// 		},
-							// 		{
-							// 			key: "address",
-							// 			title: "位置",
-							// 			type: "text",
-							// 			nameKey: true
-							// 		},
-							// 		{
-							// 			key: "ssid",
-							// 			title: "WiFi Mac",
-							// 			type: "text"
-							// 		}
-							// 	],
-							// 	queryColumns: [{
-							// 			key: "company_name",
-							// 			title: "公司名称",
-							// 			type: "text",
-							// 			width: 150,
-							// 			mode: "%%"
-							// 		},
-							// 		{
-							// 			key: "department_name",
-							// 			title: "部门名称",
-							// 			type: "text",
-							// 			width: 150,
-							// 			mode: "%%"
-							// 		},
-							// 		{
-							// 			key: "address",
-							// 			title: "位置",
-							// 			type: "text",
-							// 			width: 150,
-							// 			mode: "%%"
-							// 		},
-							// 		{
-							// 			key: "bssid",
-							// 			title: "WiFi名称",
-							// 			type: "text",
-							// 			width: 150,
-							// 			mode: "%%"
-							// 		}
-							// 	],
-							// 	formData: (row) => {
-							// 		return {
-							// 			flatten: true
-							// 		};
-							// 	}
-							// },
 							{
 								key: "img",
 								title: "考勤图片",
@@ -391,6 +342,17 @@
 						title: "",
 						show: false
 					}
+				},
+				// 导入打卡机数据弹窗
+				importForm: {
+					data: {
+						clockintime: [],
+						personNo: ""
+					},
+					props: {
+						show: false,
+						loading: false
+					}
 				}
 			};
 		},
@@ -415,6 +377,10 @@
 			// 刷新
 			refresh() {
 				this.$refs.table1.refresh();
+			},
+			// 多选变化
+			selectionChange(list) {
+				this.table1.multipleSelection = list;
 			},
 			// 添加
 			addBtn() {
@@ -455,6 +421,32 @@
 					}
 				});
 			},
+			// 批量删除
+			batchDelete() {
+				const list = this.table1.multipleSelection;
+				if (!list || list.length === 0) {
+					return vk.alert('请先选择要删除的数据');
+				}
+				vk.confirm(`确定删除选中的 ${list.length} 条打卡记录吗？`, '提示', '确定', '取消', async (res) => {
+					if (res.confirm) {
+						const ids = list.map(item => item._id);
+						const delRes = await vk.callFunction({
+							url: "admin/hrm/clockin/sys/batchDelet",
+							title: "删除中...",
+							data: {
+								ids: ids
+							}
+						});
+						if (delRes.code === 0) {
+							vk.alert(`${delRes.total}条打卡记录，批量删除成功`);
+							this.table1.multipleSelection = [];
+							this.refresh();
+						} else {
+							vk.alert(delRes.msg || '批量删除失败');
+						}
+					}
+				});
+			},
 			// 导出
 			exportExcel() {
 				this.$refs.table1.exportExcel({
@@ -477,41 +469,65 @@
 				return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
 			},
 
-			//拉海康打卡机数据
+			// 打开导入打卡机数据弹窗
+			openImportDialog() {
+				this.importForm.data.clockintime = [];
+				this.importForm.data.personNo = "";
+				this.importForm.props.loading = false;
+				this.importForm.props.show = true;
+			},
+
+			// 拉海康打卡机数据（弹窗确定按钮）
 			async importHKDates() {
-				const clockintime = this.queryForm1.formData.clockintime || [];
-				if (vk.pubfn.isNull(clockintime)) {
+				const clockintime = this.importForm.data.clockintime || [];
+				if (vk.pubfn.isNull(clockintime) || clockintime.length < 2) {
 					return vk.alert('打卡日期不能为空！');
 				}
-				// 1. 从海康拉取
-				const hikRes = await vk.callFunction({
-					url: 'admin/hrm/clockin/pub/hikOpenApi',
-					title: "正在导入数据...",
-					data: {
-						action: 'getOriginRecords',
-						beginDate: vk.pubfn.timeFormat(new Date(clockintime[0]), 'yyyy-MM-dd'),
-						endDate: vk.pubfn.timeFormat(new Date(clockintime[1]), 'yyyy-MM-dd'),
-						personNos: ['CY048646036'],
-					}
-				});
-				// 2. 组装好的记录直接传给 batchAdd
-				if (hikRes.code === 0 && hikRes.rows.length > 0) {
+				// 海康编号：多个用英文逗号分隔，留空表示全部
+				let personNos = [];
+				const personNoStr = (this.importForm.data.personNo || '').trim();
+				if (personNoStr) {
+					personNos = personNoStr.split(',').map(s => s.trim()).filter(Boolean);
+				}
 
-					const addRes = await vk.callFunction({
-						url: 'admin/hrm/clockin/sys/batchAdd',
+				try {
+					this.importForm.props.loading = true;
+					// 1. 从海康拉取
+					const hikRes = await vk.callFunction({
+						url: 'admin/hrm/clockin/pub/hikOpenApi',
+						title: "正在导入数据...",
 						data: {
-							items: hikRes.rows,
+							action: 'getOriginRecords',
 							beginDate: vk.pubfn.timeFormat(new Date(clockintime[0]), 'yyyy-MM-dd'),
-							endDate: vk.pubfn.timeFormat(new Date(clockintime[1]), 'yyyy-MM-dd')
+							endDate: vk.pubfn.timeFormat(new Date(clockintime[1]), 'yyyy-MM-dd'),
+							personNos: personNos, // 为空数组时后端视为不限制
 						}
 					});
-					if (addRes.code === 0) {
-						vk.alert(addRes.msg);
-						this.search();
+					// 2. 组装好的记录直接传给 batchAdd
+					if (hikRes.code === 0 && hikRes.rows.length > 0) {
+						const addRes = await vk.callFunction({
+							url: 'admin/hrm/clockin/sys/batchAdd',
+							data: {
+								items: hikRes.rows,
+								beginDate: vk.pubfn.timeFormat(new Date(clockintime[0]), 'yyyy-MM-dd'),
+								endDate: vk.pubfn.timeFormat(new Date(clockintime[1]), 'yyyy-MM-dd')
+							}
+						});
+						if (addRes.code === 0) {
+							this.importForm.props.show = false;
+							vk.alert(addRes.msg);
+							this.search();
+						} else {
+							vk.alert('导入失败');
+						}
 					} else {
-						vk.alert('导入失败');
+						vk.alert('未拉取到打卡数据');
 					}
-					console.log(addRes.msg); // "删除旧数据，新增 120 条"
+				} catch (error) {
+					console.error('导入打卡机数据失败:', error);
+					vk.alert(`导入失败: ${error.message}`);
+				} finally {
+					this.importForm.props.loading = false;
 				}
 			}
 		}
@@ -525,5 +541,9 @@
 
 	.btn-group {
 		margin: 20rpx 0;
+	}
+
+	.dialog-footer {
+		text-align: right;
 	}
 </style>

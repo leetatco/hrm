@@ -861,6 +861,7 @@
 				});
 				this.form.props.rules = rules;
 			},
+			// 核心代码
 			// ================= 转换字段为columns =================
 			convertFieldsToColumns() {
 				if (!this.formSchema || !this.formSchema.fields) return [];

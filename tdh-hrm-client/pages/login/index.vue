@@ -5,7 +5,7 @@
 
 		<!-- 返回主页按钮（与微信胶囊同行） -->
 		<view class="back-home-btn" :style="{ top: backHomeTop + 6 +'px' }" @click="goHome">
-			<u-icon name="home" size="45"></u-icon>
+			<u-icon name="home" size="40" color="#2D503E"></u-icon>
 		</view>
 
 		<!-- 头部logo区域（位于胶囊下方） -->
@@ -22,7 +22,7 @@
 				<u-form-item label="账号" prop="username" borderBottom>
 					<u-input v-model="form.username" placeholder="请输入账号" clearable :border="false"
 						:customStyle="{padding: '10rpx 0'}" disabled>
-						<u-icon slot="prefix" name="account" size="20" color="#6c8cff"
+						<u-icon slot="prefix" name="account" size="20" color="#B89D6A"
 							:customStyle="{ marginRight: '10rpx' }"></u-icon>
 					</u-input>
 				</u-form-item>
@@ -30,19 +30,19 @@
 				<u-form-item label="密码" prop="password" borderBottom>
 					<u-input v-model="form.password" type="password" placeholder="请输入密码" clearable :border="false"
 						:customStyle="{padding: '10rpx 0'}" disabled>
-						<u-icon slot="prefix" name="lock" size="20" color="#6c8cff"
+						<u-icon slot="prefix" name="lock" size="20" color="#B89D6A"
 							:customStyle="{ marginRight: '10rpx' }"></u-icon>
 					</u-input>
 				</u-form-item>
 
 				<!-- 登录按钮 -->
 				<view class="btn-group">
-					<u-button type="primary" shape="circle" @click="handleLogin" :customStyle="{
+					<u-button shape="circle" @click="handleLogin" :customStyle="{
               height: '90rpx',
               fontSize: '32rpx',
               marginTop: '70rpx',
-              background: 'linear-gradient(135deg, #6c8cff, #a78bfa)',
-              boxShadow: '0 12rpx 36rpx rgba(108, 140, 255, 0.35)',
+              background: '#E8F0EC',
+              color: '#2D503E',
               border: 'none'
             }">
 						登 录
@@ -81,7 +81,6 @@
 				<text class="third-text">手机号快捷登录</text>
 			</view>
 			<!-- #endif -->
-			<!-- 移除了返回主页项，已移至左上角 -->
 		</view>
 
 		<!-- 协议声明（复选框 + 链接） -->
@@ -99,7 +98,7 @@
 
 		<!-- ========== 协议弹窗 ========== -->
 		<u-popup v-model="agreementPopupVisible" :mode="'bottom'" :closeable="true" :mask-close-able="true"
-			:height="'85%'" :border-radius="20">
+			:height="'85%'" :border-radius="20" bgColor="#F8F6F1">
 			<view class="agreement-popup">
 				<view class="popup-header">
 					<text class="popup-title">{{ agreementTitle }}</text>
@@ -110,9 +109,9 @@
 			</view>
 		</u-popup>
 
-		<!-- ========== 【修改】绑定账号弹窗：直接弹出，不再经过中间提示 ========== -->
+		<!-- ========== 绑定账号弹窗 ========== -->
 		<u-popup v-model="inputModalVisible" :mode="'bottom'" :closeable="true" :mask-close-able="false"
-			:height="'auto'" :border-radius="20" @close="onInputPopupClose">
+			:height="'auto'" :border-radius="20" @close="onInputPopupClose" bgColor="#F8F6F1">
 			<view class="bind-popup">
 				<view class="bind-popup-header">
 					<text class="bind-popup-title">绑定账号</text>
@@ -120,7 +119,7 @@
 				</view>
 				<view class="bind-popup-body">
 					<button class="wechat-phone-btn" open-type="getPhoneNumber" @getphonenumber="getPhoneNumber">
-						<u-icon name="phone-fill" size="30" color="#07c160"
+						<u-icon name="phone-fill" size="30" color="#2D503E"
 							:customStyle="{ marginRight: '12rpx' }"></u-icon>
 						获取本机号码
 					</button>
@@ -136,7 +135,7 @@
 			return {
 				statusBarHeight: 20,
 				logoMarginTop: 0,
-				backHomeTop: 30, // 返回按钮的 top 值，动态计算
+				backHomeTop: 30,
 				form: {
 					username: '',
 					password: '',
@@ -203,13 +202,11 @@
 			}
 		},
 		methods: {
-			// 返回主页
 			goHome() {
 				uni.switchTab({
 					url: '/pages/index/index'
 				});
 			},
-			// 预先获取 encryptedKey
 			async prepareEncryptedKey() {
 				try {
 					const res = await vk.userCenter.code2SessionWeixin({
@@ -225,7 +222,6 @@
 				}
 			},
 
-			// 获取微信手机号
 			getPhoneNumber(e) {
 				const {
 					encryptedData,
@@ -366,8 +362,7 @@
 					const capsuleBottom = menuRect.top + menuRect.height;
 					const pxToRpx = 750 / sysInfo.windowWidth;
 					this.logoMarginTop = (capsuleBottom + 10) * pxToRpx;
-					// 计算返回按钮的 top：胶囊垂直居中位置 (top + height/2)
-					this.backHomeTop = menuRect.top + menuRect.height / 2 - 22; // 22为图标高度一半（44/2）
+					this.backHomeTop = menuRect.top + menuRect.height / 2 - 22;
 					// #endif
 
 					// #ifndef MP-WEIXIN
@@ -547,9 +542,7 @@
 				}
 			},
 
-			onInputPopupClose() {
-				// 可在此重置一些状态
-			},
+			onInputPopupClose() {},
 
 			async confirmInputBind() {
 				const account = this.bindAccountInput.trim();
@@ -577,7 +570,7 @@
 						username: account,
 						wx_openid: this.wxOpenid
 					}
-				});				
+				});
 
 				if (userRes.code !== 0) {
 					uni.showToast({
@@ -588,11 +581,9 @@
 					return;
 				}
 
-				//人员档案资料没有建立
 				if (userRes.total === 0) {
 					vk.confirm(userRes.msg, '提示', '返回首页', '取消', (res) => {
 						if (res.confirm) {
-							// 点击确定按钮后的回调							
 							this.goHome();
 						}
 					});
@@ -650,11 +641,43 @@
 
 <style lang="scss" scoped>
 	/* ============================================================
-	   小清新风格 - 柔和的马卡龙色系
-	   ============================================================ */
+	   高端餐饮 · Fine Dining 主题变量
+	============================================================ */
+	:root {
+		--color-primary: #2D503E;
+		/* 主色：深墨绿 */
+		--color-primary-light: #E8F0EC;
+		/* 浅墨绿底色 */
+		--color-gold: #B89D6A;
+		/* 哑金 */
+		--color-gold-light: #F6F1E8;
+		/* 米金底色 */
+		--color-bg: #F8F6F1;
+		/* 象牙米背景 */
+		--color-card: #FFFFFF;
+		--color-title: #222222;
+		--color-body: #555555;
+		--color-placeholder: #949494;
+		--color-line: #E4E1D9;
+		/* 浅茶灰分割线 */
+		--shadow-card: 0 8rpx 24rpx rgba(45, 80, 62, 0.06);
+		--shadow-hover: 0 14rpx 36rpx rgba(45, 80, 62, 0.10);
+		--radius-lg: 20rpx;
+		--radius-md: 16rpx;
+		--radius-sm: 12rpx;
+		--gap-xs: 8rpx;
+		--gap-sm: 12rpx;
+		--gap-md: 16rpx;
+		--gap-lg: 24rpx;
+		--gap-xl: 32rpx;
+	}
+
 	.container {
 		min-height: 100vh;
-		background: linear-gradient(150deg, #e8f0fe 0%, #f5e8fd 40%, #fce4ec 100%);
+		background-color: var(--color-bg);
+		background-image:
+			radial-gradient(circle at 12% 10%, rgba(45, 80, 62, 0.04) 0, transparent 30%),
+			radial-gradient(circle at 86% 20%, rgba(184, 157, 106, 0.05) 0, transparent 26%);
 		padding: 0 50rpx 40rpx;
 		box-sizing: border-box;
 		display: flex;
@@ -667,20 +690,22 @@
 		flex-shrink: 0;
 	}
 
-	/* 返回主页按钮 - 固定定位，与胶囊水平对齐 */
+	/* 返回主页按钮 */
 	.back-home-btn {
 		position: fixed;
 		left: 20rpx;
 		z-index: 999;
-		width: 44rpx;
-		height: 44rpx;
+		width: 56rpx;
+		height: 56rpx;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		// background: rgba(255, 255, 255, 0.8);
+		background: rgba(255, 254, 251, 0.85);
+		border: 1rpx solid var(--color-gold);
 		border-radius: 50%;
-		box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.08);
+		box-shadow: 0 4rpx 12rpx rgba(45, 80, 62, 0.10);
 		transition: all 0.2s;
+		backdrop-filter: blur(8rpx);
 
 		&:active {
 			transform: scale(0.92);
@@ -698,32 +723,33 @@
 		.logo-wrapper {
 			width: 140rpx;
 			height: 140rpx;
-			border-radius: 24rpx;
-			background: linear-gradient(135deg, #ffffff, #f8faff);
+			border-radius: 28rpx;
+			background: #FFFEFB;
+			border: 1rpx solid var(--color-gold);
 			display: flex;
 			align-items: center;
 			justify-content: center;
-			box-shadow: 0 16rpx 48rpx rgba(108, 140, 255, 0.12);
+			box-shadow: var(--shadow-card);
 			margin-bottom: 24rpx;
 
 			.logo {
 				width: 100rpx;
 				height: 100rpx;
-				border-radius: 24rpx;
+				border-radius: 20rpx;
 			}
 		}
 
 		.app-name {
 			font-size: 40rpx;
 			font-weight: 600;
-			color: #4a4a6a;
+			color: var(--color-title);
 			letter-spacing: 2rpx;
 			margin-bottom: 8rpx;
 		}
 
 		.app-desc {
 			font-size: 26rpx;
-			color: #a8b5d9;
+			color: var(--color-placeholder);
 			letter-spacing: 1rpx;
 		}
 	}
@@ -731,13 +757,10 @@
 	.form-box {
 		width: 100%;
 		max-width: 600rpx;
-		background: rgba(255, 255, 255, 0.82);
-		backdrop-filter: blur(20rpx);
-		-webkit-backdrop-filter: blur(20rpx);
-		border-radius: 36rpx;
+		background: #FFFFFF;
+		border-radius: var(--radius-lg);
 		padding: 56rpx 44rpx 48rpx;
-		box-shadow: 0 24rpx 64rpx rgba(108, 140, 255, 0.10),
-			inset 0 1rpx 0 rgba(255, 255, 255, 0.6);
+		box-shadow: var(--shadow-card);
 
 		::v-deep .u-form-item {
 			padding: 6rpx 0;
@@ -754,10 +777,10 @@
 		::v-deep .u-input {
 			padding: 16rpx 0 !important;
 			font-size: 30rpx;
-			color: #4a4a6a;
+			color: var(--color-title);
 
 			.u-input__input {
-				color: #4a4a6a;
+				color: var(--color-title);
 			}
 		}
 
@@ -771,14 +794,19 @@
 
 			::v-deep .u-button {
 				border: none !important;
+				background: #E8F0EC !important;
+				color: #2D503E !important;
 				font-weight: 500;
 				letter-spacing: 4rpx;
 				transition: all 0.3s;
 
 				&:active {
 					transform: scale(0.97);
-					box-shadow: 0 6rpx 20rpx rgba(108, 140, 255, 0.25) !important;
+					box-shadow: 0 6rpx 20rpx rgba(45, 80, 62, 0.25) !important;
 				}
+			}
+			::v-deep .u-button__text {
+				color: #2D503E !important;
 			}
 
 			.register-link {
@@ -789,7 +817,7 @@
 
 				.tip-text {
 					font-size: 26rpx;
-					color: #b0bcdb;
+					color: var(--color-placeholder);
 				}
 			}
 		}
@@ -805,13 +833,13 @@
 		.divider-line {
 			flex: 1;
 			height: 1rpx;
-			background: linear-gradient(to right, transparent, rgba(160, 180, 210, 0.3), transparent);
+			background: linear-gradient(to right, transparent, var(--color-line), transparent);
 		}
 
 		.divider-text {
 			padding: 0 28rpx;
 			font-size: 24rpx;
-			color: #b8c5e0;
+			color: var(--color-placeholder);
 			white-space: nowrap;
 			font-weight: 400;
 			letter-spacing: 2rpx;
@@ -833,27 +861,26 @@
 			.third-icon {
 				width: 88rpx;
 				height: 88rpx;
-				border-radius: 50%;
+				border-radius: 50%;				
 				display: flex;
 				align-items: center;
 				justify-content: center;
 				margin-bottom: 14rpx;
-				box-shadow: 0 8rpx 24rpx rgba(7, 193, 96, 0.20);
+				box-shadow: 0 8rpx 24rpx rgba(45, 80, 62, 0.15);
 				transition: transform 0.2s, box-shadow 0.2s;
 
 				&.wechat {
-					background: linear-gradient(135deg, #07c160, #0dd06a);
+					background: #2D503E;
 				}
 
 				&:active {
 					transform: scale(0.92);
-					box-shadow: 0 4rpx 12rpx rgba(7, 193, 96, 0.15);
 				}
 			}
 
 			.third-text {
 				font-size: 24rpx;
-				color: #b0bcdb;
+				color: var(--color-body);
 				font-weight: 400;
 			}
 		}
@@ -882,8 +909,8 @@
 				width: 36rpx;
 				height: 36rpx;
 				border-radius: 6rpx;
-				border: 2rpx solid #c5d0e8;
-				background: #ffffff;
+				border: 2rpx solid var(--color-line);
+				background: #FFFFFF;
 				display: flex;
 				align-items: center;
 				justify-content: center;
@@ -892,26 +919,26 @@
 				flex-shrink: 0;
 
 				&.checked {
-					background: #6c8cff;
-					border-color: #6c8cff;
+					background: var(--color-primary);
+					border-color: var(--color-primary);
 				}
 			}
 
 			.agreement-text {
 				font-size: 24rpx;
-				color: #c5d0e8;
+				color: var(--color-body);
 			}
 
 			.agreement-link {
 				font-size: 24rpx;
-				color: #8aa4e8;
+				color: var(--color-primary);
 				font-weight: 500;
 				padding: 4rpx 6rpx;
 				border-radius: 12rpx;
 				transition: background 0.2s;
 
 				&:active {
-					background: rgba(138, 164, 232, 0.15);
+					background: rgba(45, 80, 62, 0.08);
 				}
 			}
 		}
@@ -921,13 +948,13 @@
 		height: 100%;
 		display: flex;
 		flex-direction: column;
-		background: #ffffff;
-		border-radius: 20rpx 20rpx 0 0;
+		background: var(--color-bg);
+		border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 		overflow: hidden;
 
 		.popup-header {
 			padding: 32rpx 40rpx 20rpx;
-			border-bottom: 1rpx solid #f0f2f5;
+			border-bottom: 1rpx solid var(--color-line);
 			flex-shrink: 0;
 			display: flex;
 			align-items: center;
@@ -936,7 +963,7 @@
 			.popup-title {
 				font-size: 34rpx;
 				font-weight: 600;
-				color: #4a4a6a;
+				color: var(--color-title);
 				letter-spacing: 1rpx;
 			}
 		}
@@ -948,44 +975,44 @@
 
 		.popup-content {
 			font-size: 28rpx;
-			color: #4a4a6a;
+			color: var(--color-body);
 			line-height: 1.8;
 
 			h2 {
 				font-size: 34rpx;
 				font-weight: 600;
-				color: #4a4a6a;
+				color: var(--color-title);
 				text-align: center;
 				margin: 30rpx 0 20rpx;
 				padding-bottom: 16rpx;
-				border-bottom: 2rpx solid #f0f2f5;
+				border-bottom: 2rpx solid var(--color-line);
 			}
 
 			h3 {
 				font-size: 30rpx;
 				font-weight: 600;
-				color: #6c8cff;
+				color: var(--color-primary);
 				margin: 28rpx 0 12rpx;
 			}
 
 			p {
 				font-size: 27rpx;
-				color: #666;
+				color: var(--color-body);
 				margin-bottom: 10rpx;
 				text-indent: 2em;
 			}
 
 			strong {
-				color: #4a4a6a;
+				color: var(--color-title);
 				font-weight: 600;
 			}
 		}
 	}
 
-	/* 绑定弹窗样式 */
+	/* 绑定弹窗 */
 	.bind-popup {
-		background: #ffffff;
-		border-radius: 20rpx 20rpx 0 0;
+		background: var(--color-bg);
+		border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 		padding: 40rpx 36rpx 48rpx;
 		display: flex;
 		flex-direction: column;
@@ -998,14 +1025,14 @@
 			.bind-popup-title {
 				font-size: 36rpx;
 				font-weight: 600;
-				color: #4a4a6a;
+				color: var(--color-title);
 				display: block;
 				margin-bottom: 8rpx;
 			}
 
 			.bind-popup-desc {
 				font-size: 26rpx;
-				color: #b0bcdb;
+				color: var(--color-placeholder);
 			}
 		}
 
@@ -1019,17 +1046,14 @@
 			display: flex;
 			align-items: center;
 			justify-content: center;
-			background: #f0f7ff;
-			border: 2rpx solid #d4e3ff;
+			background: var(--color-primary-light);
+			border: 1rpx solid var(--color-gold);
 			border-radius: 50rpx;
 			padding: 18rpx 0;
 			font-size: 30rpx;
-			color: #07c160;
+			color: var(--color-primary);
 			font-weight: 500;
 			transition: all 0.2s;
-			background-color: transparent;
-			background: none;
-			border: none;
 			box-shadow: none;
 			outline: none;
 
@@ -1038,19 +1062,8 @@
 			}
 
 			&:active {
-				background: rgba(7, 193, 96, 0.08);
+				background: #dce8e1;
 				transform: scale(0.97);
-			}
-
-			&[type="default"] {
-				background: #f0f7ff;
-				border: 2rpx solid #d4e3ff;
-				border-radius: 50rpx;
-				padding: 18rpx 0;
-				font-size: 28rpx;
-				color: #07c160;
-				font-weight: 500;
-				line-height: 1;
 			}
 		}
 

@@ -31,30 +31,32 @@ const _sfc_main = {
       buttonStyle: {
         primary: {
           height: "64rpx",
-          padding: "0 24rpx"
+          padding: "0 24rpx",
+          background: "#2D503E",
+          border: "none"
         },
         plain: {
           padding: "0 24rpx",
-          border: "1rpx solid #2979ff",
-          color: "#2979ff",
+          border: "1rpx solid #2D503E",
+          color: "#2D503E",
           background: "transparent"
         },
         dangerPlain: {
           padding: "0 24rpx",
-          border: "1rpx solid #f56c6c",
-          color: "#f56c6c",
+          border: "1rpx solid #E74C3C",
+          color: "#E74C3C",
           background: "transparent"
         },
         infoPlain: {
           padding: "0 24rpx",
-          border: "1rpx solid #909399",
-          color: "#606266",
+          border: "1rpx solid #E4E1D9",
+          color: "#555555",
           background: "transparent"
         },
         warningPlain: {
           padding: "0 24rpx",
-          border: "1rpx solid #e6a23c",
-          color: "#e6a23c",
+          border: "1rpx solid #e67e22",
+          color: "#e67e22",
           background: "transparent"
         }
       },
@@ -181,7 +183,7 @@ const _sfc_main = {
         await this.loadFormTypes();
         await this.loadListData();
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/workflow/application-form/list.vue:462", "初始化失败:", error);
+        common_vendor.index.__f__("error", "at pages/workflow/application-form/list.vue:458", "初始化失败:", error);
         common_vendor.index.showToast({
           title: "页面初始化失败",
           icon: "none"
@@ -214,7 +216,7 @@ const _sfc_main = {
           ];
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/workflow/application-form/list.vue:495", "加载表单类型失败:", error);
+        common_vendor.index.__f__("error", "at pages/workflow/application-form/list.vue:491", "加载表单类型失败:", error);
       }
     },
     getFormTypeSchema(formTypeCode) {
@@ -296,7 +298,7 @@ const _sfc_main = {
           });
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/workflow/application-form/list.vue:591", "加载列表失败:", error);
+        common_vendor.index.__f__("error", "at pages/workflow/application-form/list.vue:587", "加载列表失败:", error);
         common_vendor.index.showToast({
           title: "加载失败",
           icon: "none"
@@ -386,7 +388,7 @@ const _sfc_main = {
           this.detailDialog.title = "申请详情";
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/workflow/application-form/list.vue:698", "加载详情失败:", error);
+        common_vendor.index.__f__("error", "at pages/workflow/application-form/list.vue:693", "加载详情失败:", error);
         this.detailDialog.data = item;
         this.detailDialog.approvalHistory = [];
         this.detailDialog.currentTasks = [];
@@ -421,7 +423,7 @@ const _sfc_main = {
           }
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/workflow/application-form/list.vue:736", "加载流程失败:", error);
+        common_vendor.index.__f__("error", "at pages/workflow/application-form/list.vue:731", "加载流程失败:", error);
       }
     },
     async showApproveDialog(task) {
@@ -450,7 +452,7 @@ const _sfc_main = {
           });
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/workflow/application-form/list.vue:767", "获取申请详情失败:", error);
+        common_vendor.index.__f__("error", "at pages/workflow/application-form/list.vue:762", "获取申请详情失败:", error);
         common_vendor.index.showToast({
           title: "获取申请详情失败",
           icon: "none"
@@ -489,7 +491,7 @@ const _sfc_main = {
           });
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/workflow/application-form/list.vue:808", "处理失败:", error);
+        common_vendor.index.__f__("error", "at pages/workflow/application-form/list.vue:803", "处理失败:", error);
         common_vendor.index.showToast({
           title: error.message || "处理失败",
           icon: "none"
@@ -517,7 +519,7 @@ const _sfc_main = {
         }
         await this.showApproveDialog(task);
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/workflow/application-form/list.vue:838", "转交任务失败:", error);
+        common_vendor.index.__f__("error", "at pages/workflow/application-form/list.vue:833", "转交任务失败:", error);
         common_vendor.index.showToast({
           title: "转交任务失败",
           icon: "none"
@@ -572,7 +574,7 @@ const _sfc_main = {
           });
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/workflow/application-form/list.vue:895", "批量处理失败:", error);
+        common_vendor.index.__f__("error", "at pages/workflow/application-form/list.vue:890", "批量处理失败:", error);
         common_vendor.index.showToast({
           title: "批量处理失败",
           icon: "none"
@@ -615,7 +617,7 @@ const _sfc_main = {
         this.returnDialog.title = `退回处理 - ${this.getFormTypeName(task.form_type_code)}`;
         this.returnDialog.show = true;
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/workflow/application-form/list.vue:939", "处理退回任务失败:", error);
+        common_vendor.index.__f__("error", "at pages/workflow/application-form/list.vue:934", "处理退回任务失败:", error);
         common_vendor.index.showToast({
           title: "处理退回任务失败",
           icon: "none"
@@ -662,7 +664,6 @@ const _sfc_main = {
         formTypeCode,
         data: formData
       };
-      common_vendor.index.__f__("log", "at pages/workflow/application-form/list.vue:989", this.dynamicFormDialog);
     },
     async handleDynamicFormSave(formData) {
       try {
@@ -693,7 +694,7 @@ const _sfc_main = {
           });
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/workflow/application-form/list.vue:1022", "保存失败:", error);
+        common_vendor.index.__f__("error", "at pages/workflow/application-form/list.vue:1014", "保存失败:", error);
         common_vendor.index.showToast({
           title: "保存失败",
           icon: "none"
@@ -740,7 +741,7 @@ const _sfc_main = {
           });
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/workflow/application-form/list.vue:1071", "处理失败:", error);
+        common_vendor.index.__f__("error", "at pages/workflow/application-form/list.vue:1063", "处理失败:", error);
         common_vendor.index.showToast({
           title: "处理失败",
           icon: "none"
@@ -789,7 +790,7 @@ const _sfc_main = {
           });
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/workflow/application-form/list.vue:1124", "撤回失败:", error);
+        common_vendor.index.__f__("error", "at pages/workflow/application-form/list.vue:1116", "撤回失败:", error);
         common_vendor.index.showToast({
           title: "撤回失败",
           icon: "none"
@@ -819,22 +820,14 @@ const _sfc_main = {
     },
     getDueDateColor(dueDate) {
       if (!dueDate)
-        return "#909399";
+        return "#949494";
       const now = Date.now();
       const dueTime = new Date(dueDate).getTime();
       if (dueTime < now)
-        return "#f56c6c";
+        return "#E74C3C";
       if (dueTime - now < 24 * 60 * 60 * 1e3)
-        return "#e6a23c";
-      return "#909399";
-    },
-    getTaskTypeTag(nodeType) {
-      const map = {
-        userTask: "info",
-        approval: "warning",
-        return: "error"
-      };
-      return map[nodeType] || "default";
+        return "#e67e22";
+      return "#949494";
     },
     getTaskTypeText(nodeType) {
       const map = {
@@ -887,7 +880,7 @@ const _sfc_main = {
                 });
               },
               fail: (err) => {
-                common_vendor.index.__f__("error", "at pages/workflow/application-form/list.vue:1225", "保存文件失败", err);
+                common_vendor.index.__f__("error", "at pages/workflow/application-form/list.vue:1208", "保存文件失败", err);
                 common_vendor.index.showToast({
                   title: "保存失败",
                   icon: "none"
@@ -902,7 +895,7 @@ const _sfc_main = {
           }
         },
         fail: (err) => {
-          common_vendor.index.__f__("error", "at pages/workflow/application-form/list.vue:1240", "下载失败", err);
+          common_vendor.index.__f__("error", "at pages/workflow/application-form/list.vue:1223", "下载失败", err);
           common_vendor.index.showToast({
             title: "下载失败",
             icon: "none"
@@ -933,7 +926,6 @@ if (!Array) {
   const _easycom_u_dropdown2 = common_vendor.resolveComponent("u-dropdown");
   const _easycom_u_icon2 = common_vendor.resolveComponent("u-icon");
   const _easycom_u_button2 = common_vendor.resolveComponent("u-button");
-  const _easycom_u_tag2 = common_vendor.resolveComponent("u-tag");
   const _easycom_u_empty2 = common_vendor.resolveComponent("u-empty");
   const _easycom_u_loadmore2 = common_vendor.resolveComponent("u-loadmore");
   const _easycom_approve_handle_dialog2 = common_vendor.resolveComponent("approve-handle-dialog");
@@ -949,13 +941,12 @@ if (!Array) {
   const _easycom_u_input2 = common_vendor.resolveComponent("u-input");
   const _easycom_dynamic_form_dialog2 = common_vendor.resolveComponent("dynamic-form-dialog");
   const _easycom_file_preview_dialog2 = common_vendor.resolveComponent("file-preview-dialog");
-  (_easycom_u_dropdown_item2 + _easycom_u_dropdown2 + _easycom_u_icon2 + _easycom_u_button2 + _easycom_u_tag2 + _easycom_u_empty2 + _easycom_u_loadmore2 + _easycom_approve_handle_dialog2 + _easycom_u_popup2 + _easycom_approve_header_detail2 + _component_u_alert + _easycom_u_radio2 + _easycom_u_radio_group2 + _easycom_u_form_item2 + _component_u_textarea + _easycom_u_form2 + _easycom_return_handle_dialog2 + _easycom_u_input2 + _easycom_dynamic_form_dialog2 + _easycom_file_preview_dialog2)();
+  (_easycom_u_dropdown_item2 + _easycom_u_dropdown2 + _easycom_u_icon2 + _easycom_u_button2 + _easycom_u_empty2 + _easycom_u_loadmore2 + _easycom_approve_handle_dialog2 + _easycom_u_popup2 + _easycom_approve_header_detail2 + _component_u_alert + _easycom_u_radio2 + _easycom_u_radio_group2 + _easycom_u_form_item2 + _component_u_textarea + _easycom_u_form2 + _easycom_return_handle_dialog2 + _easycom_u_input2 + _easycom_dynamic_form_dialog2 + _easycom_file_preview_dialog2)();
 }
 const _easycom_u_dropdown_item = () => "../../../uni_modules/vk-uview-ui/components/u-dropdown-item/u-dropdown-item.js";
 const _easycom_u_dropdown = () => "../../../uni_modules/vk-uview-ui/components/u-dropdown/u-dropdown.js";
 const _easycom_u_icon = () => "../../../uni_modules/vk-uview-ui/components/u-icon/u-icon.js";
 const _easycom_u_button = () => "../../../uni_modules/vk-uview-ui/components/u-button/u-button.js";
-const _easycom_u_tag = () => "../../../uni_modules/vk-uview-ui/components/u-tag/u-tag.js";
 const _easycom_u_empty = () => "../../../uni_modules/vk-uview-ui/components/u-empty/u-empty.js";
 const _easycom_u_loadmore = () => "../../../uni_modules/vk-uview-ui/components/u-loadmore/u-loadmore.js";
 const _easycom_approve_handle_dialog = () => "../../../components/approve-handle-dialog/approve-handle-dialog.js";
@@ -970,7 +961,7 @@ const _easycom_u_input = () => "../../../uni_modules/vk-uview-ui/components/u-in
 const _easycom_dynamic_form_dialog = () => "../../../components/dynamic-form-dialog/dynamic-form-dialog.js";
 const _easycom_file_preview_dialog = () => "../../../components/file-preview-dialog/file-preview-dialog.js";
 if (!Math) {
-  (_easycom_u_dropdown_item + _easycom_u_dropdown + _easycom_u_icon + _easycom_u_button + _easycom_u_tag + _easycom_u_empty + _easycom_u_loadmore + _easycom_approve_handle_dialog + _easycom_u_popup + _easycom_approve_header_detail + _easycom_u_radio + _easycom_u_radio_group + _easycom_u_form_item + _easycom_u_form + _easycom_return_handle_dialog + _easycom_u_input + _easycom_dynamic_form_dialog + _easycom_file_preview_dialog)();
+  (_easycom_u_dropdown_item + _easycom_u_dropdown + _easycom_u_icon + _easycom_u_button + _easycom_u_empty + _easycom_u_loadmore + _easycom_approve_handle_dialog + _easycom_u_popup + _easycom_approve_header_detail + _easycom_u_radio + _easycom_u_radio_group + _easycom_u_form_item + _easycom_u_form + _easycom_return_handle_dialog + _easycom_u_input + _easycom_dynamic_form_dialog + _easycom_file_preview_dialog)();
 }
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return common_vendor.e({
@@ -983,7 +974,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     d: common_vendor.sr("typeFilter", "a8e85c39-0"),
     e: common_vendor.p({
-      ["active-color"]: "#2979ff"
+      ["active-color"]: "#2D503E"
     }),
     f: common_vendor.p({
       name: "reload",
@@ -1002,9 +993,9 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     i: !$data.loading
   }, !$data.loading ? {
     j: common_vendor.t($data.stats.pending),
-    k: common_vendor.o(($event) => $options.filterByStatus("pending"), "98"),
+    k: common_vendor.o(($event) => $options.filterByStatus("pending"), "d8"),
     l: common_vendor.t($data.stats.completed),
-    m: common_vendor.o(($event) => $options.filterByStatus("completed"), "10")
+    m: common_vendor.o(($event) => $options.filterByStatus("completed"), "f9")
   } : {}, {
     n: $data.loading
   }, $data.loading ? {
@@ -1019,65 +1010,60 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         a: "a8e85c39-4-" + i0,
         b: common_vendor.t(item.task_name || "未命名任务"),
         c: common_vendor.t($options.getTaskTypeText(item.node_type)),
-        d: "a8e85c39-5-" + i0,
-        e: common_vendor.p({
-          type: $options.getTaskTypeTag(item.node_type),
-          size: "mini",
-          border: false
-        }),
-        f: common_vendor.t(item.application_title || "-"),
-        g: common_vendor.t($options.getFormTypeName(item.form_type_code)),
-        h: common_vendor.t(item.applicant_name || "-"),
-        i: common_vendor.t(item.applicant_department || "-"),
-        j: "a8e85c39-6-" + i0,
-        k: common_vendor.t($options.formatDate(item._add_time)),
-        l: item.due_date
+        d: common_vendor.n("type-" + item.node_type),
+        e: common_vendor.t(item.application_title || "-"),
+        f: common_vendor.t($options.getFormTypeName(item.form_type_code)),
+        g: common_vendor.t(item.applicant_name || "-"),
+        h: common_vendor.t(item.applicant_department || "-"),
+        i: "a8e85c39-5-" + i0,
+        j: common_vendor.t($options.formatDate(item._add_time)),
+        k: item.due_date
       }, item.due_date ? {
-        m: "a8e85c39-7-" + i0,
-        n: common_vendor.p({
+        l: "a8e85c39-6-" + i0,
+        m: common_vendor.p({
           name: "warning",
           size: "24",
           color: $options.getDueDateColor(item.due_date)
         }),
-        o: common_vendor.t($options.formatDueDate(item.due_date)),
-        p: $options.getDueDateColor(item.due_date)
+        n: common_vendor.t($options.formatDueDate(item.due_date)),
+        o: $options.getDueDateColor(item.due_date)
       } : {}, {
-        q: common_vendor.o(($event) => $options.showDetail(item), index),
-        r: "a8e85c39-8-" + i0,
-        s: $options.canHandleTask(item) && item.node_type !== "return" && item.status == "pending"
+        p: common_vendor.o(($event) => $options.showDetail(item), index),
+        q: "a8e85c39-7-" + i0,
+        r: $options.canHandleTask(item) && item.node_type !== "return" && item.status == "pending"
       }, $options.canHandleTask(item) && item.node_type !== "return" && item.status == "pending" ? {
-        t: common_vendor.o(($event) => $options.showApproveDialog(item), index),
-        v: "a8e85c39-9-" + i0,
-        w: common_vendor.p({
+        s: common_vendor.o(($event) => $options.showApproveDialog(item), index),
+        t: "a8e85c39-8-" + i0,
+        v: common_vendor.p({
           type: "primary",
           size: "medium",
           plain: true,
           ["custom-style"]: $data.buttonStyle.plain
         })
       } : {}, {
-        x: item.node_type === "return" && $options.canHandleReturnTask(item) && item.status == "pending"
+        w: item.node_type === "return" && $options.canHandleReturnTask(item) && item.status == "pending"
       }, item.node_type === "return" && $options.canHandleReturnTask(item) && item.status == "pending" ? {
-        y: common_vendor.o(($event) => $options.handleReturnTask(item), index),
-        z: "a8e85c39-10-" + i0,
-        A: common_vendor.p({
+        x: common_vendor.o(($event) => $options.handleReturnTask(item), index),
+        y: "a8e85c39-9-" + i0,
+        z: common_vendor.p({
           type: "warning",
           size: "medium",
           plain: true,
           ["custom-style"]: $data.buttonStyle.warningPlain
         })
       } : {}, {
-        B: index
+        A: index
       });
     }),
     q: common_vendor.p({
       name: "file-text-fill",
       size: "32",
-      color: "#2979ff"
+      color: "#2D503E"
     }),
     r: common_vendor.p({
       name: "clock",
       size: "24",
-      color: "#c0c4cc"
+      color: "#949494"
     }),
     s: common_vendor.p({
       type: "info",
@@ -1087,7 +1073,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     t: !$data.loading && $data.tableData.length === 0
   }, !$data.loading && $data.tableData.length === 0 ? {
-    v: common_vendor.o($options.refresh, "d4"),
+    v: common_vendor.o($options.refresh, "54"),
     w: common_vendor.p({
       type: "primary",
       shape: "circle",
@@ -1096,25 +1082,27 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     x: common_vendor.p({
       mode: "data",
       icon: "/static/empty.png",
-      text: "暂无待办任务"
+      text: "暂无待办任务",
+      color: "#949494"
     })
   } : {}, {
     y: $data.hasMore && $data.tableData.length > 0
   }, $data.hasMore && $data.tableData.length > 0 ? {
     z: common_vendor.p({
       status: $data.loadMoreStatus,
-      ["load-text"]: $data.loadText
+      ["load-text"]: $data.loadText,
+      color: "#949494"
     })
   } : {}, {
     A: $data.refreshing,
-    B: common_vendor.o((...args) => $options.onPullDownRefresh && $options.onPullDownRefresh(...args), "13"),
-    C: common_vendor.o((...args) => $options.loadMore && $options.loadMore(...args), "cf")
+    B: common_vendor.o((...args) => $options.onPullDownRefresh && $options.onPullDownRefresh(...args), "f2"),
+    C: common_vendor.o((...args) => $options.loadMore && $options.loadMore(...args), "7b")
   }), {
     D: common_vendor.t($data.approveDialog.title),
-    E: common_vendor.o($options.previewFile, "81"),
-    F: common_vendor.o($options.downloadFile, "d8"),
-    G: common_vendor.o($options.onActionChange, "d5"),
-    H: common_vendor.o($options.handleApproveSubmit, "e8"),
+    E: common_vendor.o($options.previewFile, "dd"),
+    F: common_vendor.o($options.downloadFile, "fd"),
+    G: common_vendor.o($options.onActionChange, "87"),
+    H: common_vendor.o($options.handleApproveSubmit, "13"),
     I: common_vendor.p({
       task: $data.currentTask,
       application: $data.currentApplication,
@@ -1128,17 +1116,18 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       ["show-add-sign-option"]: $data.showAddSignOption,
       loading: $data.approveLoading
     }),
-    J: common_vendor.o(($event) => $data.approveDialog.show = $event, "af"),
+    J: common_vendor.o(($event) => $data.approveDialog.show = $event, "ed"),
     K: common_vendor.p({
       mode: $data.popupStyle.mode,
       closeable: true,
       ["border-radius"]: $data.popupStyle.border_radius,
       height: $data.popupStyle.height,
+      bgColor: "#F8F6F1",
       modelValue: $data.approveDialog.show
     }),
     L: common_vendor.t($data.detailDialog.title),
-    M: common_vendor.o($options.previewFile, "43"),
-    N: common_vendor.o($options.downloadFile, "2f"),
+    M: common_vendor.o($options.previewFile, "82"),
+    N: common_vendor.o($options.downloadFile, "23"),
     O: common_vendor.p({
       ["detail-data"]: $data.detailDialog.data,
       ["form-schema"]: $options.getFormTypeSchema($data.detailDialog.data ? $data.detailDialog.data.form_type_code : ""),
@@ -1152,12 +1141,13 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       ["show-handle-form"]: false,
       ["form-type-configs"]: $data.formTypeConfigs
     }),
-    P: common_vendor.o(($event) => $data.detailDialog.show = $event, "a4"),
+    P: common_vendor.o(($event) => $data.detailDialog.show = $event, "dd"),
     Q: common_vendor.p({
       mode: $data.popupStyle.mode,
       closeable: true,
       height: $data.popupStyle.height,
       ["border-radius"]: $data.popupStyle.border_radius,
+      bgColor: "#F8F6F1",
       modelValue: $data.detailDialog.show
     }),
     R: common_vendor.p({
@@ -1170,7 +1160,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     T: common_vendor.p({
       label: "reject"
     }),
-    U: common_vendor.o(($event) => $data.batchApproveForm.action = $event, "7f"),
+    U: common_vendor.o(($event) => $data.batchApproveForm.action = $event, "1e"),
     V: common_vendor.p({
       modelValue: $data.batchApproveForm.action
     }),
@@ -1179,7 +1169,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       prop: "action",
       required: true
     }),
-    X: common_vendor.o(($event) => $data.batchApproveForm.comment = $event, "d5"),
+    X: common_vendor.o(($event) => $data.batchApproveForm.comment = $event, "2f"),
     Y: common_vendor.p({
       placeholder: "请输入统一的审批意见",
       maxlength: 200,
@@ -1190,31 +1180,36 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       prop: "comment",
       required: true
     }),
-    aa: common_vendor.sr("batchApproveFormRef", "a8e85c39-20,a8e85c39-18"),
+    aa: common_vendor.sr("batchApproveFormRef", "a8e85c39-19,a8e85c39-17"),
     ab: common_vendor.p({
       model: $data.batchApproveForm,
       ["label-position"]: "top"
     }),
-    ac: common_vendor.o(($event) => $data.batchApproveDialog.show = false, "36"),
-    ad: common_vendor.o($options.handleBatchApprove, "10"),
-    ae: common_vendor.p({
-      type: "primary",
-      loading: $data.batchApproveLoading
+    ac: common_vendor.o(($event) => $data.batchApproveDialog.show = false, "be"),
+    ad: common_vendor.p({
+      shape: "circle"
     }),
-    af: common_vendor.o(($event) => $data.batchApproveDialog.show = $event, "9a"),
-    ag: common_vendor.p({
+    ae: common_vendor.o($options.handleBatchApprove, "6b"),
+    af: common_vendor.p({
+      type: "primary",
+      loading: $data.batchApproveLoading,
+      shape: "circle"
+    }),
+    ag: common_vendor.o(($event) => $data.batchApproveDialog.show = $event, "10"),
+    ah: common_vendor.p({
       mode: $data.popupStyle.mode,
       closeable: true,
       ["border-radius"]: $data.popupStyle.border_radius,
       height: $data.popupStyle.height,
+      bgColor: "#F8F6F1",
       modelValue: $data.batchApproveDialog.show
     }),
-    ah: common_vendor.t($data.returnDialog.title),
-    ai: common_vendor.o($options.previewFile, "23"),
-    aj: common_vendor.o($options.downloadFile, "59"),
-    ak: common_vendor.o($options.editApplicationContent, "e0"),
-    al: common_vendor.o($options.handleReturnSubmit, "54"),
-    am: common_vendor.p({
+    ai: common_vendor.t($data.returnDialog.title),
+    aj: common_vendor.o($options.previewFile, "c8"),
+    ak: common_vendor.o($options.downloadFile, "19"),
+    al: common_vendor.o($options.editApplicationContent, "ba"),
+    am: common_vendor.o($options.handleReturnSubmit, "cd"),
+    an: common_vendor.p({
       task: $data.returnDialog.task,
       application: $data.returnDialog.application,
       ["form-schema"]: $options.getFormTypeSchema($data.returnDialog.application ? $data.returnDialog.application.form_type_code : ""),
@@ -1223,56 +1218,63 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       ["form-type-configs"]: $data.formTypeConfigs,
       loading: $data.returnLoading
     }),
-    an: common_vendor.o(($event) => $data.returnDialog.show = $event, "95"),
-    ao: common_vendor.p({
+    ao: common_vendor.o(($event) => $data.returnDialog.show = $event, "77"),
+    ap: common_vendor.p({
       mode: $data.popupStyle.mode,
       closeable: true,
       ["border-radius"]: $data.popupStyle.border_radius,
       height: $data.popupStyle.height,
+      bgColor: "#F8F6F1",
       modelValue: $data.returnDialog.show
     }),
-    ap: common_vendor.p({
+    aq: common_vendor.p({
       type: "warning",
       title: "撤回申请后，将无法恢复，请谨慎操作！",
       closable: false
     }),
-    aq: common_vendor.o(($event) => $data.withdrawForm.reason = $event, "0a"),
-    ar: common_vendor.p({
+    ar: common_vendor.o(($event) => $data.withdrawForm.reason = $event, "78"),
+    as: common_vendor.p({
       type: "textarea",
       placeholder: "请说明撤回申请的原因",
       maxlength: 500,
       modelValue: $data.withdrawForm.reason
     }),
-    as: common_vendor.p({
+    at: common_vendor.p({
       label: "撤回原因",
       prop: "reason",
       required: true
     }),
-    at: common_vendor.sr("withdrawFormRef", "a8e85c39-33,a8e85c39-31"),
-    av: common_vendor.p({
+    av: common_vendor.sr("withdrawFormRef", "a8e85c39-32,a8e85c39-30"),
+    aw: common_vendor.p({
       model: $data.withdrawForm,
       ["label-position"]: "top"
     }),
-    aw: common_vendor.o(($event) => $data.withdrawDialog.show = false, "e9"),
-    ax: common_vendor.o($options.handleWithdrawConfirm, "3d"),
+    ax: common_vendor.o(($event) => $data.withdrawDialog.show = false, "46"),
     ay: common_vendor.p({
-      type: "danger",
-      loading: $data.withdrawLoading
+      shape: "circle"
     }),
-    az: common_vendor.o(($event) => $data.withdrawDialog.show = $event, "b1"),
+    az: common_vendor.o($options.handleWithdrawConfirm, "53"),
     aA: common_vendor.p({
+      type: "danger",
+      loading: $data.withdrawLoading,
+      shape: "circle"
+    }),
+    aB: common_vendor.o(($event) => $data.withdrawDialog.show = $event, "79"),
+    aC: common_vendor.p({
       mode: $data.popupStyle.mode,
       closeable: true,
       ["border-radius"]: $data.popupStyle.border_radius,
       height: $data.popupStyle.height,
+      bgColor: "#F8F6F1",
       modelValue: $data.withdrawDialog.show
     }),
-    aB: common_vendor.o($options.handleDynamicFormSave, "e2"),
-    aC: common_vendor.o($options.handleDynamicFormCancel, "7b"),
-    aD: common_vendor.o($options.previewFile, "d3"),
-    aE: common_vendor.o($options.downloadFile, "6c"),
-    aF: common_vendor.o(($event) => $data.dynamicFormDialog.show = $event, "5b"),
-    aG: common_vendor.p({
+    aD: common_vendor.t($data.dynamicFormDialog.title),
+    aE: common_vendor.o($options.handleDynamicFormSave, "6c"),
+    aF: common_vendor.o($options.handleDynamicFormCancel, "2c"),
+    aG: common_vendor.o($options.previewFile, "bb"),
+    aH: common_vendor.o($options.downloadFile, "e9"),
+    aI: common_vendor.o(($event) => $data.dynamicFormDialog.show = $event, "4c"),
+    aJ: common_vendor.p({
       title: $data.dynamicFormDialog.title,
       butVisible: false,
       ["form-schema"]: $data.dynamicFormDialog.formSchema,
@@ -1281,17 +1283,18 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       ["initial-data"]: $data.dynamicFormDialog.data,
       modelValue: $data.dynamicFormDialog.show
     }),
-    aH: common_vendor.o(($event) => $data.dynamicFormDialog.show = $event, "9e"),
-    aI: common_vendor.p({
+    aK: common_vendor.o(($event) => $data.dynamicFormDialog.show = $event, "7b"),
+    aL: common_vendor.p({
       mode: $data.popupStyle.mode,
       closeable: true,
       ["border-radius"]: $data.popupStyle.border_radius,
       height: $data.popupStyle.height,
+      bgColor: "#F8F6F1",
       modelValue: $data.dynamicFormDialog.show
     }),
-    aJ: common_vendor.o($options.filePreviewClose, "38"),
-    aK: common_vendor.o($options.downloadFile, "a2"),
-    aL: common_vendor.p({
+    aM: common_vendor.o($options.filePreviewClose, "b3"),
+    aN: common_vendor.o($options.downloadFile, "53"),
+    aO: common_vendor.p({
       value: $data.filePreview.show,
       ["file-data"]: $data.filePreview.data
     })

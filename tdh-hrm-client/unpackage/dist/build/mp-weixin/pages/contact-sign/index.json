@@ -1,6 +1,7 @@
 {
   "navigationBarTitleText": "合约列表",
   "usingComponents": {
-    "u-empty": "../../uni_modules/vk-uview-ui/components/u-empty/u-empty"
+    "u-empty": "../../uni_modules/vk-uview-ui/components/u-empty/u-empty",
+    "u-icon": "../../uni_modules/vk-uview-ui/components/u-icon/u-icon"
   }
 }

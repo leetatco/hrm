@@ -4,7 +4,7 @@
 		<view class="filter-section">
 			<view class="filter-row">
 				<view class="filter-item">
-					<u-dropdown ref="typeFilter" active-color="#2979ff">
+					<u-dropdown ref="typeFilter" active-color="#2D503E">
 						<u-dropdown-item :title="getFormTypeTitle()" @change="handleFormTypeChange"
 							v-model="queryForm.formData.form_type_code" :options="formTypeOptions"></u-dropdown-item>
 					</u-dropdown>
@@ -21,10 +21,6 @@
 
 		<!-- 统计卡片 -->
 		<view class="stats-cards" v-if="!loading">
-			<!-- <view class="stat-card total" @click="filterByStatus('')">
-				<text class="stat-number">{{ stats.total }}</text>
-				<text class="stat-label">我的申请</text>
-			</view> -->
 			<view class="stat-card pending" @click="filterByStatus('pending')">
 				<text class="stat-number">{{ stats.pending }}</text>
 				<text class="stat-label">待处理</text>
@@ -56,16 +52,15 @@
 					<view class="list-item" v-for="(item, index) in tableData" :key="index">
 						<view class="item-header">
 							<view class="header-left">
-								<!-- <u-checkbox v-model="item._checked" @change="(e) => onItemCheck(e, item)"></u-checkbox> -->
 								<view class="title-wrapper">
-									<u-icon name="file-text-fill" size="32" color="#2979ff"></u-icon>
+									<u-icon name="file-text-fill" size="32" color="#2D503E"></u-icon>
 									<text class="item-title">{{ item.task_name || '未命名任务' }}</text>
 								</view>
 							</view>
-							<u-tag :type="getTaskTypeTag(item.node_type)" size="mini" :border="false"
-								class="status-tag">
+							<!-- 使用自定义原生标签替换 u-tag，方便统一控制颜色 -->
+							<view class="status-tag" :class="'type-' + item.node_type">
 								{{ getTaskTypeText(item.node_type) }}
-							</u-tag>
+							</view>
 						</view>
 
 						<view class="item-content">
@@ -89,7 +84,7 @@
 							</view>
 							<view class="item-footer">
 								<view class="time-info">
-									<u-icon name="clock" size="24" color="#c0c4cc"></u-icon>
+									<u-icon name="clock" size="24" color="#949494"></u-icon>
 									<text>{{ formatDate(item._add_time) }}</text>
 								</view>
 								<view class="due-info" v-if="item.due_date">
@@ -106,27 +101,22 @@
 								@click.stop="showDetail(item)">
 								详情
 							</u-button>
-							<u-button v-if="canHandleTask(item) && item.node_type !== 'return' && item.status ==
-									'pending'" type="primary" size="medium" :plain="true" :custom-style="buttonStyle.plain"
+							<u-button v-if="canHandleTask(item) && item.node_type !== 'return' && item.status == 'pending'"
+								type="primary" size="medium" :plain="true" :custom-style="buttonStyle.plain"
 								@click.stop="showApproveDialog(item)">
 								处理
 							</u-button>
-							<u-button v-if="item.node_type === 'return' && canHandleReturnTask(item) && item.status ==
-									'pending'" type="warning" size="medium" :plain="true" :custom-style="buttonStyle.warningPlain"
+							<u-button v-if="item.node_type === 'return' && canHandleReturnTask(item) && item.status == 'pending'"
+								type="warning" size="medium" :plain="true" :custom-style="buttonStyle.warningPlain"
 								@click.stop="handleReturnTask(item)">
 								处理退回
 							</u-button>
-							<!-- <u-button v-if="canTransferTask(item) && item.node_type !== 'return'" type="warning"
-								size="medium" :plain="true" :custom-style="buttonStyle.warningPlain"
-								@click.stop="handleTransfer(item)">
-								转办
-							</u-button> -->
 						</view>
 					</view>
 
 					<!-- 空状态 -->
 					<view class="empty-wrapper" v-if="!loading && tableData.length === 0">
-						<u-empty mode="data" icon="/static/empty.png" text="暂无待办任务">
+						<u-empty mode="data" icon="/static/empty.png" text="暂无待办任务" color="#949494">
 							<u-button type="primary" shape="circle" :custom-style="buttonStyle.primary"
 								@click="refresh">
 								立即刷新
@@ -136,15 +126,15 @@
 
 					<!-- 加载更多 -->
 					<view class="load-more" v-if="hasMore && tableData.length > 0">
-						<u-loadmore :status="loadMoreStatus" :load-text="loadText" />
+						<u-loadmore :status="loadMoreStatus" :load-text="loadText" color="#949494" />
 					</view>
 				</view>
 			</scroll-view>
 		</view>
 
-		<!-- 审批处理弹窗（修正：移除外层按钮） -->
+		<!-- 审批处理弹窗 -->
 		<u-popup v-model="approveDialog.show" :mode="popupStyle.mode" :closeable="true"
-			:border-radius="popupStyle.border_radius" :height="popupStyle.height">
+			:border-radius="popupStyle.border_radius" :height="popupStyle.height" bgColor="#F8F6F1">
 			<view class="approve-dialog">
 				<view class="dialog-header">
 					<text class="dialog-title">{{ approveDialog.title }}</text>
@@ -158,13 +148,12 @@
 						:show-add-sign-option="showAddSignOption" :loading="approveLoading" @preview-file="previewFile"
 						@download-file="downloadFile" @action-change="onActionChange" @submit="handleApproveSubmit" />
 				</view>
-				<!-- 移除外层按钮，避免重复 -->
 			</view>
 		</u-popup>
 
 		<!-- 详情弹窗 -->
 		<u-popup v-model="detailDialog.show" :mode="popupStyle.mode" :closeable="true" :height="popupStyle.height"
-			:border-radius="popupStyle.border_radius">
+			:border-radius="popupStyle.border_radius" bgColor="#F8F6F1">
 			<view class="detail-dialog">
 				<view class="detail-header">
 					<text class="detail-title">{{ detailDialog.title }}</text>
@@ -183,7 +172,7 @@
 
 		<!-- 批量审批弹窗 -->
 		<u-popup v-model="batchApproveDialog.show" :mode="popupStyle.mode" :closeable="true"
-			:border-radius="popupStyle.border_radius" :height="popupStyle.height">
+			:border-radius="popupStyle.border_radius" :height="popupStyle.height" bgColor="#F8F6F1">
 			<view class="batch-dialog">
 				<view class="dialog-header">
 					<text class="dialog-title">批量审批</text>
@@ -205,15 +194,15 @@
 					</u-form>
 				</view>
 				<view class="dialog-footer">
-					<u-button @click="batchApproveDialog.show = false">取消</u-button>
-					<u-button type="primary" @click="handleBatchApprove" :loading="batchApproveLoading">确定</u-button>
+					<u-button @click="batchApproveDialog.show = false" shape="circle">取消</u-button>
+					<u-button type="primary" @click="handleBatchApprove" :loading="batchApproveLoading" shape="circle">确定</u-button>
 				</view>
 			</view>
 		</u-popup>
 
 		<!-- 退回处理弹窗 -->
 		<u-popup v-model="returnDialog.show" :mode="popupStyle.mode" :closeable="true"
-			:border-radius="popupStyle.border_radius" :height="popupStyle.height">
+			:border-radius="popupStyle.border_radius" :height="popupStyle.height" bgColor="#F8F6F1">
 			<view class="detail-dialog">
 				<view class="dialog-header">
 					<text class="dialog-title">{{ returnDialog.title }}</text>
@@ -231,7 +220,7 @@
 
 		<!-- 撤回确认弹窗 -->
 		<u-popup v-model="withdrawDialog.show" :mode="popupStyle.mode" :closeable="true"
-			:border-radius="popupStyle.border_radius" :height="popupStyle.height">
+			:border-radius="popupStyle.border_radius" :height="popupStyle.height" bgColor="#F8F6F1">
 			<view class="withdraw-dialog">
 				<view class="dialog-header">
 					<text class="dialog-title">撤回申请确认</text>
@@ -246,21 +235,26 @@
 					</u-form>
 				</view>
 				<view class="dialog-footer">
-					<u-button @click="withdrawDialog.show = false">取消</u-button>
-					<u-button type="danger" @click="handleWithdrawConfirm" :loading="withdrawLoading">确认撤回</u-button>
+					<u-button @click="withdrawDialog.show = false" shape="circle">取消</u-button>
+					<u-button type="danger" @click="handleWithdrawConfirm" :loading="withdrawLoading" shape="circle">确认撤回</u-button>
 				</view>
 			</view>
 		</u-popup>
 
 		<!-- 动态表单弹窗 -->
 		<u-popup v-model="dynamicFormDialog.show" :mode="popupStyle.mode" :closeable="true"
-			:border-radius="popupStyle.border_radius" :height="popupStyle.height">
-			<view>
-				<dynamic-form-dialog v-model="dynamicFormDialog.show" :title="dynamicFormDialog.title"
-					:butVisible="false" :form-schema="dynamicFormDialog.formSchema"
-					:form-type-code="dynamicFormDialog.formTypeCode" :saveLoading="saveFormLoading"
-					:initial-data="dynamicFormDialog.data" @save="handleDynamicFormSave"
-					@cancel="handleDynamicFormCancel" @preview-file="previewFile" @download-file="downloadFile" />
+			:border-radius="popupStyle.border_radius" :height="popupStyle.height" bgColor="#F8F6F1">
+			<view class="dynamic-dialog-wrapper">
+				<view class="dialog-header">
+					<text class="dialog-title">{{ dynamicFormDialog.title }}</text>
+				</view>
+				<view class="dialog-content dynamic-scroll">
+					<dynamic-form-dialog v-model="dynamicFormDialog.show" :title="dynamicFormDialog.title"
+						:butVisible="false" :form-schema="dynamicFormDialog.formSchema"
+						:form-type-code="dynamicFormDialog.formTypeCode" :saveLoading="saveFormLoading"
+						:initial-data="dynamicFormDialog.data" @save="handleDynamicFormSave"
+						@cancel="handleDynamicFormCancel" @preview-file="previewFile" @download-file="downloadFile" />
+				</view>
 			</view>
 		</u-popup>
 
@@ -307,30 +301,32 @@
 				buttonStyle: {
 					primary: {
 						height: '64rpx',
-						padding: '0 24rpx'
+						padding: '0 24rpx',
+						background: '#2D503E',
+						border: 'none'
 					},
 					plain: {
 						padding: '0 24rpx',
-						border: '1rpx solid #2979ff',
-						color: '#2979ff',
+						border: '1rpx solid #2D503E',
+						color: '#2D503E',
 						background: 'transparent'
 					},
 					dangerPlain: {
 						padding: '0 24rpx',
-						border: '1rpx solid #f56c6c',
-						color: '#f56c6c',
+						border: '1rpx solid #E74C3C',
+						color: '#E74C3C',
 						background: 'transparent'
 					},
 					infoPlain: {
 						padding: '0 24rpx',
-						border: '1rpx solid #909399',
-						color: '#606266',
+						border: '1rpx solid #E4E1D9',
+						color: '#555555',
 						background: 'transparent'
 					},
 					warningPlain: {
 						padding: '0 24rpx',
-						border: '1rpx solid #e6a23c',
-						color: '#e6a23c',
+						border: '1rpx solid #e67e22',
+						color: '#e67e22',
 						background: 'transparent'
 					}
 				},
@@ -642,7 +638,6 @@
 			canHandleCurrentTask(application) {
 				const userInfo = vk.getVuex('$user.userInfo');
 				const currentTask = this.detailDialog.currentTasks[0];
-				// console.log("currentTask:", currentTask);
 				if (!application || !this.detailDialog.currentTasks || this.detailDialog.currentTasks.length === 0 ||
 					currentTask.node_type == 'return') return false;
 				return currentTask.assignee === userInfo.username ||
@@ -985,9 +980,6 @@
 					formTypeCode: formTypeCode,
 					data: formData
 				};
-
-				console.log(this.dynamicFormDialog)
-
 			},
 
 			async handleDynamicFormSave(formData) {
@@ -1151,21 +1143,12 @@
 			},
 
 			getDueDateColor(dueDate) {
-				if (!dueDate) return '#909399';
+				if (!dueDate) return '#949494';
 				const now = Date.now();
 				const dueTime = new Date(dueDate).getTime();
-				if (dueTime < now) return '#f56c6c';
-				if (dueTime - now < 24 * 60 * 60 * 1000) return '#e6a23c';
-				return '#909399';
-			},
-
-			getTaskTypeTag(nodeType) {
-				const map = {
-					userTask: 'info',
-					approval: 'warning',
-					return: 'error'
-				};
-				return map[nodeType] || 'default';
+				if (dueTime < now) return '#E74C3C';
+				if (dueTime - now < 24 * 60 * 60 * 1000) return '#e67e22';
+				return '#949494';
 			},
 
 			getTaskTypeText(nodeType) {
@@ -1263,18 +1246,46 @@
 </script>
 
 <style lang="scss" scoped>
+	/* ============================================================
+	   高端餐饮 · Fine Dining 主题变量
+	============================================================ */
+	:root {
+	  --color-primary: #2D503E;           /* 主色：深墨绿 */
+	  --color-primary-light: #E8F0EC;     /* 浅墨绿底色 */
+	  --color-gold: #B89D6A;              /* 哑金 */
+	  --color-gold-light: #F6F1E8;        /* 米金底色 */
+	  --color-bg: #F8F6F1;                /* 象牙米背景 */
+	  --color-card: #FFFFFF;
+	  --color-title: #222222;
+	  --color-body: #555555;
+	  --color-placeholder: #949494;
+	  --color-line: #E4E1D9;              /* 浅茶灰分割线 */
+	  --shadow-card: 0 8rpx 24rpx rgba(45, 80, 62, 0.06);
+	  --shadow-hover: 0 14rpx 36rpx rgba(45, 80, 62, 0.10);
+	  --radius-lg: 20rpx;
+	  --radius-md: 16rpx;
+	  --radius-sm: 12rpx;
+	  --gap-xs: 8rpx;
+	  --gap-sm: 12rpx;
+	  --gap-md: 16rpx;
+	  --gap-lg: 24rpx;
+	  --gap-xl: 32rpx;
+	}
+
 	.page-body {
 		min-height: 100vh;
-		background: #f5f7fa;
+		background-color: var(--color-bg);
+		background-image:
+			radial-gradient(circle at 12% 10%, rgba(45, 80, 62, 0.04) 0, transparent 30%),
+			radial-gradient(circle at 86% 20%, rgba(184, 157, 106, 0.05) 0, transparent 26%);
 		padding-bottom: 30rpx;
 	}
 
 	/* 筛选区域 */
 	.filter-section {
-		background: #ffffff;
-		padding: 24rpx 30rpx;
-		margin-bottom: 16rpx;
-		box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.02);
+		background: transparent;
+		padding: var(--gap-lg) var(--gap-lg) var(--gap-sm);
+		margin-bottom: 0;
 
 		.filter-row {
 			display: flex;
@@ -1283,23 +1294,23 @@
 
 			.filter-item {
 				flex: 1;
-				margin-right: 20rpx;
+				margin-right: var(--gap-md);
 
 				::v-deep .u-dropdown__menu {
 					height: 72rpx;
-					background: #f8f9fc;
+					background: var(--color-card) !important;
 					border-radius: 36rpx;
-					border: 1rpx solid #e9ecef;
+					border: 1rpx solid var(--color-gold);
 					padding: 0 24rpx;
 
 					.u-dropdown__menu__item {
 						font-size: 28rpx;
-						color: #303133;
+						color: var(--color-primary) !important;
 						font-weight: 500;
 					}
 
 					.u-icon {
-						color: #2979ff !important;
+						color: var(--color-primary) !important;
 					}
 				}
 			}
@@ -1310,6 +1321,8 @@
 					padding: 0 32rpx;
 					display: flex;
 					align-items: center;
+					background: var(--color-primary) !important;
+					border: none !important;
 
 					.btn-text {
 						margin-left: 8rpx;
@@ -1325,24 +1338,25 @@
 	/* 统计卡片 */
 	.stats-cards {
 		display: flex;
-		padding: 0 30rpx 20rpx;
-		gap: 20rpx;
+		padding: 0 var(--gap-lg) var(--gap-lg);
+		gap: var(--gap-md);
 
 		.stat-card {
 			flex: 1;
-			background: #ffffff;
-			border-radius: 24rpx;
+			background: var(--color-card);
+			border-radius: var(--radius-md);
 			padding: 24rpx 16rpx;
-			box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.02);
+			box-shadow: var(--shadow-card);
 			display: flex;
 			flex-direction: column;
 			align-items: center;
-			border: 1rpx solid #f0f2f5;
-			transition: all 0.2s ease;
+			border: 1rpx solid var(--color-line);
+			transition: all 0.22s ease;
 
 			&:active {
-				background: #f8f9fc;
-				transform: scale(0.98);
+				background: #FFFEFB;
+				transform: translateY(2rpx);
+				box-shadow: var(--shadow-hover);
 			}
 
 			.stat-number {
@@ -1354,59 +1368,60 @@
 
 			.stat-label {
 				font-size: 24rpx;
-				color: #606266;
+				color: var(--color-body);
 			}
 
 			&.pending .stat-number {
-				color: #f39c12;
+				color: #e67e22;
 			}
 
 			&.completed .stat-number {
-				color: #2979ff;
+				color: var(--color-primary);
 			}
 		}
 	}
 
 	/* 骨架屏 */
 	.skeleton-section {
-		padding: 0 30rpx;
+		padding: 0 var(--gap-lg);
 
 		.skeleton-item {
-			background: #ffffff;
-			border-radius: 24rpx;
-			padding: 30rpx;
-			margin-bottom: 20rpx;
-			box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.02);
+			background: var(--color-card);
+			border-radius: var(--radius-md);
+			padding: var(--gap-lg);
+			margin-bottom: var(--gap-md);
+			box-shadow: var(--shadow-card);
+			border: 1rpx solid var(--color-line);
 
 			.skeleton-header {
 				display: flex;
 				justify-content: space-between;
-				margin-bottom: 24rpx;
+				margin-bottom: var(--gap-lg);
 
 				.skeleton-title {
 					width: 60%;
 					height: 32rpx;
-					background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+					background: linear-gradient(90deg, #E6E2D8 25%, #F4F0E7 50%, #E6E2D8 75%);
 					background-size: 200% 100%;
-					animation: skeleton-loading 1.5s infinite;
+					animation: skeleton-loading 1.4s infinite;
 					border-radius: 8rpx;
 				}
 
 				.skeleton-tag {
 					width: 80rpx;
 					height: 32rpx;
-					background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+					background: linear-gradient(90deg, #E6E2D8 25%, #F4F0E7 50%, #E6E2D8 75%);
 					background-size: 200% 100%;
-					animation: skeleton-loading 1.5s infinite;
+					animation: skeleton-loading 1.4s infinite;
 					border-radius: 16rpx;
 				}
 			}
 
 			.skeleton-line {
 				height: 24rpx;
-				background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+				background: linear-gradient(90deg, #E6E2D8 25%, #F4F0E7 50%, #E6E2D8 75%);
 				background-size: 200% 100%;
-				animation: skeleton-loading 1.5s infinite;
+				animation: skeleton-loading 1.4s infinite;
 				border-radius: 6rpx;
 				margin-bottom: 16rpx;
 
@@ -1434,35 +1449,45 @@
 		}
 
 		.list-container {
-			padding: 0 30rpx;
+			padding: 0 var(--gap-lg);
 
 			.list-item {
-				background: #ffffff;
-				margin-bottom: 24rpx;
-				padding: 30rpx 24rpx;
-				border-radius: 24rpx;
-				box-shadow: 0 6rpx 20rpx rgba(0, 0, 0, 0.02);
-				border: 1rpx solid #f5f7fa;
-				transition: all 0.2s;
+				background: var(--color-card);
+				margin-bottom: var(--gap-lg);
+				padding: var(--gap-lg);
+				border-radius: var(--radius-md);
+				box-shadow: var(--shadow-card);
+				border: 1rpx solid var(--color-line);
+				transition: all 0.22s ease;
+				position: relative;
+				overflow: hidden;
+
+				&::before {
+					content: '';
+					position: absolute;
+					left: 0;
+					top: 0;
+					bottom: 0;
+					width: 5rpx;
+					background: var(--color-primary);
+				}
 
 				&:active {
-					background: #fafbfc;
+					background: #FFFEFB;
+					transform: translateY(2rpx);
+					box-shadow: var(--shadow-hover);
 				}
 
 				.item-header {
 					display: flex;
 					justify-content: space-between;
 					align-items: center;
-					margin-bottom: 20rpx;
+					margin-bottom: var(--gap-md);
 
 					.header-left {
 						display: flex;
 						align-items: center;
 						flex: 1;
-
-						.u-checkbox {
-							margin-right: 16rpx;
-						}
 
 						.title-wrapper {
 							display: flex;
@@ -1472,7 +1497,7 @@
 							.item-title {
 								font-size: 32rpx;
 								font-weight: 600;
-								color: #1a1e25;
+								color: var(--color-title);
 								margin-left: 12rpx;
 								overflow: hidden;
 								text-overflow: ellipsis;
@@ -1486,33 +1511,51 @@
 						padding: 6rpx 18rpx;
 						border-radius: 30rpx;
 						font-weight: 500;
+						border: 1rpx solid;
+						flex-shrink: 0;
+						
+						&.type-userTask {
+							background: var(--color-primary-light);
+							color: var(--color-primary);
+							border-color: var(--color-primary);
+						}
+						&.type-approval {
+							background: var(--color-gold-light);
+							color: var(--color-gold);
+							border-color: var(--color-gold);
+						}
+						&.type-return {
+							background: #FFF1F1;
+							color: #E74C3C;
+							border-color: #E74C3C;
+						}
 					}
 				}
 
 				.item-content {
 					.info-grid {
 						display: flex;
-						flex-direction: column; // 改为纵向排列
+						flex-direction: column;
 						margin-bottom: 16rpx;
-						gap: 16rpx; // 行间距
+						gap: var(--gap-md);
 
 						.info-item {
 							display: flex;
 							align-items: baseline;
-							width: 100%; // 占满整行
+							width: 100%;
 
 							.info-label {
 								font-size: 26rpx;
-								color: #8e98a3;
-								width: 140rpx; // 固定标签宽度，保证对齐
+								color: var(--color-placeholder);
+								width: 140rpx;
 								flex-shrink: 0;
 							}
 
 							.info-value {
 								font-size: 28rpx;
-								color: #1a1e25;
+								color: var(--color-title);
 								font-weight: 500;
-								flex: 1; // 占据剩余空间
+								flex: 1;
 								word-break: break-word;
 							}
 						}
@@ -1529,7 +1572,7 @@
 						display: flex;
 						align-items: center;
 						font-size: 24rpx;
-						color: #a8b1bd;
+						color: var(--color-placeholder);
 
 						text {
 							margin-left: 6rpx;
@@ -1540,10 +1583,10 @@
 				.item-actions {
 					display: flex;
 					justify-content: flex-end;
-					margin-top: 24rpx;
-					padding-top: 20rpx;
-					border-top: 1rpx solid #f0f2f5;
-					gap: 16rpx;
+					margin-top: var(--gap-lg);
+					padding-top: var(--gap-md);
+					border-top: 1rpx solid var(--color-line);
+					gap: var(--gap-md);
 
 					::v-deep .u-button {
 						min-width: 120rpx;
@@ -1563,43 +1606,65 @@
 					height: 80rpx;
 					font-size: 28rpx;
 					font-weight: 500;
+					background: var(--color-primary) !important;
 				}
 			}
 		}
 	}
 
-	/* 弹窗样式优化 */
+	/* ============================================================
+	   弹窗样式（统一样式与高度修复）
+	============================================================ */
 	.approve-dialog,
-	.detail-dialog {
-		background: #ffffff;
-		border-radius: 24rpx 24rpx 0 0;
+	.detail-dialog,
+	.batch-dialog,
+	.withdraw-dialog,
+	.dynamic-dialog-wrapper {
+		background-color: var(--color-bg); /* 全局底色 */
+		border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+		height: 100%;
+		display: flex;
+		flex-direction: column;
 
 		.dialog-header,
 		.detail-header {
-			padding: 36rpx 30rpx 20rpx;
+			padding: var(--gap-xl) var(--gap-lg) var(--gap-md);
 			text-align: center;
-			border-bottom: 1rpx solid #f0f2f5;
+			border-bottom: 1rpx solid var(--color-line);
+			flex-shrink: 0;
 
 			.dialog-title,
 			.detail-title {
 				font-size: 36rpx;
-				font-weight: 700;
-				color: #1a1e25;
+				font-weight: 600;
+				color: var(--color-title);
+				letter-spacing: 1rpx;
 			}
 		}
 
 		.dialog-content,
 		.detail-content {
-		  // 移除 max-height 和 overflow-y，让 u-popup 处理滚动
-		  padding: 24rpx;
+			flex: 1;
+			height: 0;
+			background-color: var(--color-bg);
+			overflow-y: auto;
+			padding: var(--gap-lg);
+			
+			/* 动态表单滚动区背景 */
+			&.dynamic-scroll {
+				background-color: var(--color-bg);
+				padding: 0; /* 动态表单自带边距 */
+			}
 		}
 
-		.detail-actions {
-			padding: 30rpx;
-			border-top: 1rpx solid #f0f2f5;
+		.dialog-footer {
+			padding: var(--gap-md) var(--gap-lg) var(--gap-xl);
+			border-top: 1rpx solid var(--color-line);
+			background-color: var(--color-bg);
 			display: flex;
 			justify-content: flex-end;
-			gap: 20rpx;
+			gap: var(--gap-md);
+			flex-shrink: 0;
 		}
 	}
 

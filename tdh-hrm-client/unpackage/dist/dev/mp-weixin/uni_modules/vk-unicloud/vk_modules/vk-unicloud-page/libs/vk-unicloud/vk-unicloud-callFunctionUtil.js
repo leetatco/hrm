@@ -368,7 +368,7 @@ class CallFunctionUtil {
                 }
                 if (envItem.endpoint)
                   initConifg.endpoint = envItem.endpoint;
-                uniCloudEnvs[envKey] = common_vendor.Qs.init(initConifg);
+                uniCloudEnvs[envKey] = common_vendor.Vs.init(initConifg);
               }
             }
           }
@@ -649,7 +649,7 @@ class CallFunctionUtil {
     let promiseAction = new Promise(function(resolve, reject) {
       if (config.debug)
         Logger.startTime = Date.now();
-      let runCloud = myCloud || uniCloudEnvs[env] || common_vendor.Qs;
+      let runCloud = myCloud || uniCloudEnvs[env] || common_vendor.Vs;
       let decryptFn;
       if (encrypt) {
         let encryptRes = vk.crypto.encryptCallFunction(data);

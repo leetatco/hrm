@@ -30,11 +30,22 @@
 		</vk-data-table>
 
 		<!-- 添加/编辑弹窗 -->
-		<vk-data-dialog v-model="form1.props.show" :title="form1.props.title" width="950px" mode="form"
+		<vk-data-dialog v-model="form1.props.show" :title="form1.props.title" width="1000px" mode="form"
 			:close-on-click-modal="false">
 			<vk-data-form ref="form1" v-model="form1.data" :rules="form1.props.rules" :action="form1.props.action"
-				:form-type="form1.props.formType" :columns='form1.props.columns' label-width="140px" :inline="true"
-				:columnsNumber="2" @success="form1.props.show = false;refresh();" :border="true"></vk-data-form>
+				:form-type="form1.props.formType" :columns='form1.props.columns' label-width="130px" :inline="true"
+				:columnsNumber="2" @success="form1.props.show = false;refresh();" :border="true">
+				<!-- ★ 每日标准工时：小时 + 分钟联动 -->
+				<template v-slot:standard_work_minutes="{ form }">
+					<el-input-number v-model="form.standard_work_hours" :min="0" :max="24" :step="0.5" :precision="1"
+						controls-position="right" style="width: 120px;" @change="onWorkHoursChange" />
+					<span style="margin: 0 8px;">小时</span>
+
+					<el-input-number v-model="form.standard_work_minutes" :min="0" :max="1440" :step="30" :precision="0"
+						controls-position="right" style="width: 140px;" @change="onWorkMinutesChange" />
+					<span style="margin-left: 8px;">分钟</span>
+				</template>
+			</vk-data-form>
 		</vk-data-dialog>
 	</view>
 </template>
@@ -265,6 +276,7 @@
 						calendar_year: null,
 						employee_ids: [],
 						standard_work_minutes: 480, // ★ 新增默认值 480 分钟
+						standard_work_hours: 8,
 						status: true,
 						remark: ''
 					},
@@ -296,7 +308,7 @@
 									pageSize: 1000,
 									status: true
 								}
-							},							
+							},
 							{
 								key: "overtime_rule_id",
 								title: "加班规则",
@@ -461,7 +473,7 @@
 										department_ids: this.form1.data.department_ids
 									};
 								},
-							},
+							},							
 							{
 								key: "punch_location_id",
 								title: "允许打卡地点",
@@ -540,17 +552,14 @@
 										flatten: true
 									};
 								}
-							},
-							// ★ 新增：表单字段
+							},				
 							{
 								key: "standard_work_minutes",
-								title: "每日标准工时(分)",
+								title: "每日标准工时(分)",								
 								type: "number",
-								width: colWidth,
-								required: true,
-								defaultValue: 480,
+								width: colWidth,										
 								tips: "如 480 代表 8 小时，该组员工按此标准核算应出勤"
-							},
+							},				
 							{
 								key: "status",
 								title: "启用状态",
@@ -627,6 +636,16 @@
 				this.$set(this.form1, "department_id", "");
 				vk.pubfn.resetForm(originalForms, this);
 			},
+			// 小时变化 → 分钟
+			onWorkHoursChange(val) {
+				const hours = Number(val) || 0;
+				this.$set(this.form1.data, 'standard_work_minutes', Math.round(hours * 60));
+			},
+			// 分钟变化 → 小时
+			onWorkMinutesChange(val) {
+				const minutes = Number(val) || 0;
+				this.$set(this.form1.data, 'standard_work_hours', Number((minutes / 60).toFixed(2)));
+			},
 			async beforeConfigChange() {
 				const res = await vk.callFunction({
 					url: 'admin/hrm/attendance/pub/checkSealStatus',
@@ -685,6 +704,10 @@
 				this.form1.props.title = '编辑考勤组';
 				this.form1.props.show = true;
 				this.form1.data = item;
+				const minutes = Number(item.standard_work_minutes) || 480;
+				  this.$set(this.form1.data, 'standard_work_hours', Number((minutes / 60).toFixed(1)));
+				
+				
 			},
 			async deleteBtn({
 				item,

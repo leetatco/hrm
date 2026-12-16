@@ -152,13 +152,13 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     b: common_vendor.p({
       name: "error-circle",
       size: "32",
-      color: "#ff9f43"
+      color: "#B89D6A"
     })
   } : {}, {
     c: common_vendor.p({
       name: "wifi",
       size: "32",
-      color: "#2d8cff"
+      color: "#2D503E"
     }),
     d: $data.formData.address,
     e: common_vendor.o(($event) => $data.formData.address = $event.detail.value, "f0"),
@@ -171,12 +171,12 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     l: common_vendor.p({
       name: "pushpin",
       size: "32",
-      color: "#2d8cff"
+      color: "#B89D6A"
     }),
     m: common_vendor.p({
       name: "scan",
       size: "28",
-      color: "#ffffff"
+      color: "#2D503E"
     }),
     n: common_vendor.o((...args) => $options.getConnectedWifi && $options.getConnectedWifi(...args), "32"),
     o: common_vendor.p({

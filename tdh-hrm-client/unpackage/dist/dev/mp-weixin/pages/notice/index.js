@@ -3,6 +3,8 @@ const common_vendor = require("../../common/vendor.js");
 const _sfc_main = {
   data() {
     return {
+      statusBarHeight: 20,
+      // 状态栏高度
       pageTitle: "系统通知",
       pageLoading: false,
       loading: false,
@@ -67,6 +69,8 @@ const _sfc_main = {
     };
   },
   onLoad(options) {
+    const sysInfo = common_vendor.index.getSystemInfoSync();
+    this.statusBarHeight = sysInfo.statusBarHeight || 20;
     if (options.filter) {
       this.activeFilter = options.filter;
     }
@@ -84,40 +88,18 @@ const _sfc_main = {
     this.onRefresh();
   },
   methods: {
-    // 初始化页面
     async initPage() {
       this.pageLoading = true;
       await this.loadUnreadCount();
       await this.loadNotices(true);
       this.pageLoading = false;
     },
-    // 返回上一页
     goBack() {
       common_vendor.index.navigateBack();
     },
-    // 切换tab前的拦截
     beforeTabSwitch(index) {
       return true;
     },
-    // 显示更多操作
-    showMoreAction() {
-      this.showActionSheet = true;
-    },
-    // 跳转到设置
-    goToSetting() {
-      common_vendor.index.navigateTo({
-        url: "/pages/setting/index"
-      });
-    },
-    // 显示关于信息
-    showAbout() {
-      common_vendor.index.showModal({
-        title: "关于",
-        content: "通知中心 v1.0.0\n接收和管理系统通知消息",
-        showCancel: false
-      });
-    },
-    // 搜索
     handleSearch(value) {
       if (!value) {
         common_vendor.index.showToast({
@@ -129,12 +111,10 @@ const _sfc_main = {
       this.searchKeyword = value;
       this.refreshData();
     },
-    // 清除搜索
     handleClearSearch() {
       this.searchKeyword = "";
       this.refreshData();
     },
-    // 切换筛选
     changeFilter(filter) {
       if (this.activeFilter === filter)
         return;
@@ -142,7 +122,6 @@ const _sfc_main = {
       this.pageTitle = this.getPageTitleByFilter(filter);
       this.refreshData();
     },
-    // 根据筛选状态获取页面标题
     getPageTitleByFilter(filter) {
       const map = {
         "unread": "未读通知",
@@ -151,19 +130,14 @@ const _sfc_main = {
       };
       return map[filter] || "系统通知";
     },
-    // 获取类型文本
     getTypeText(type) {
       const map = {
-        // 系统类
         "system": "",
-        // 系统通知不显示标签（简洁）
         "announce": "公告",
         "remind": "提醒",
-        // 流程任务类
         "task_assigned": "新任务",
         "task_resubmitted": "新重新提交任务",
         "process_end": "流程结束",
-        // 操作类（与审批记录保持一致）
         "approve": "同意",
         "reject": "驳回",
         "return": "退回",
@@ -178,7 +152,6 @@ const _sfc_main = {
       };
       return map[type] !== void 0 ? map[type] : type;
     },
-    // 获取短内容
     getShortContent(content) {
       if (!content)
         return "无内容";
@@ -187,7 +160,6 @@ const _sfc_main = {
       }
       return content;
     },
-    // 格式化时间
     formatTime(timestamp) {
       if (!timestamp)
         return "未知时间";
@@ -209,7 +181,6 @@ const _sfc_main = {
         return "时间错误";
       }
     },
-    // 构建请求参数
     buildRequestParams(isRefresh = false) {
       const params = {
         pageIndex: isRefresh ? 1 : this.pagination.pageIndex,
@@ -225,7 +196,6 @@ const _sfc_main = {
       }
       return params;
     },
-    // 加载通知列表
     async loadNotices(isRefresh = false) {
       if (this.loading && !isRefresh)
         return;
@@ -259,7 +229,7 @@ const _sfc_main = {
           });
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/notice/index.vue:436", "加载通知失败:", error);
+        common_vendor.index.__f__("error", "at pages/notice/index.vue:391", "加载通知失败:", error);
         common_vendor.index.showToast({
           title: "加载失败，请重试",
           icon: "none"
@@ -270,7 +240,6 @@ const _sfc_main = {
         common_vendor.index.stopPullDownRefresh();
       }
     },
-    // 加载未读数量
     async loadUnreadCount() {
       try {
         const res = await this.vk.callFunction({
@@ -284,10 +253,9 @@ const _sfc_main = {
           this.tabbar[1].count = res.data.count || 0;
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/notice/index.vue:463", "加载未读数量失败:", error);
+        common_vendor.index.__f__("error", "at pages/notice/index.vue:417", "加载未读数量失败:", error);
       }
     },
-    // 查看通知详情
     viewNoticeDetail(item) {
       if (item.status === "unread") {
         this.markAsRead(item);
@@ -303,7 +271,6 @@ const _sfc_main = {
         confirmText: "知道了"
       });
     },
-    // 标记为已读
     async markAsRead(item) {
       if (item.status === "read")
         return;
@@ -330,14 +297,13 @@ const _sfc_main = {
           });
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/notice/index.vue:519", "标记为已读失败:", error);
+        common_vendor.index.__f__("error", "at pages/notice/index.vue:467", "标记为已读失败:", error);
         common_vendor.index.showToast({
           title: "操作失败",
           icon: "none"
         });
       }
     },
-    // 全部标记为已读
     async markAllAsRead() {
       if (this.unreadCount === 0) {
         common_vendor.index.showToast({
@@ -377,7 +343,7 @@ const _sfc_main = {
                 });
               }
             } catch (error) {
-              common_vendor.index.__f__("error", "at pages/notice/index.vue:571", "全部标记为已读失败:", error);
+              common_vendor.index.__f__("error", "at pages/notice/index.vue:517", "全部标记为已读失败:", error);
               common_vendor.index.showToast({
                 title: "操作失败",
                 icon: "none"
@@ -387,22 +353,18 @@ const _sfc_main = {
         }
       });
     },
-    // 处理申请
     handleApplication(applicationId) {
       common_vendor.index.navigateTo({
         url: `/pages/workflow/application-form/list`
       });
     },
-    // 刷新数据
     refreshData() {
       this.refreshing = true;
       this.loadNotices(true);
     },
-    // 下拉刷新
     onRefresh() {
       this.refreshData();
     },
-    // 加载更多
     loadMore() {
       if (this.loading || !this.hasMore)
         return;
@@ -437,62 +399,63 @@ if (!Math) {
 }
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return common_vendor.e({
-    a: common_vendor.o($options.handleSearch, "e5"),
-    b: common_vendor.o($options.handleClearSearch, "1c"),
-    c: common_vendor.o(($event) => $data.searchKeyword = $event, "eb"),
-    d: common_vendor.p({
-      placeholder: "搜索内容",
+    a: $data.statusBarHeight + "px",
+    b: common_vendor.o($options.handleSearch, "9e"),
+    c: common_vendor.o($options.handleClearSearch, "b3"),
+    d: common_vendor.o(($event) => $data.searchKeyword = $event, "3d"),
+    e: common_vendor.p({
+      placeholder: "搜索通知内容",
       shape: "round",
       showAction: false,
-      height: "70",
-      bgColor: "#f5f5f5",
+      height: "76",
       modelValue: $data.searchKeyword
     }),
-    e: common_vendor.f($data.filterTags, (tag, k0, i0) => {
+    f: common_vendor.f($data.filterTags, (tag, k0, i0) => {
       return {
         a: tag.value,
         b: common_vendor.o(($event) => $options.changeFilter(tag.value), tag.value),
-        c: "a41149ed-1-" + i0,
-        d: common_vendor.p({
+        c: common_vendor.n($data.activeFilter === tag.value ? "tag-active" : "tag-inactive"),
+        d: "a41149ed-1-" + i0,
+        e: common_vendor.p({
           text: tag.label,
-          type: $data.activeFilter === tag.value ? "primary" : "info",
           size: "default",
           plain: $data.activeFilter !== tag.value
         })
       };
     }),
-    f: common_vendor.p({
+    g: $data.unreadCount > 0
+  }, $data.unreadCount > 0 ? {
+    h: common_vendor.p({
       name: "checkmark-circle",
       size: "16",
       color: "#ffffff"
-    }),
-    g: common_vendor.o($options.markAllAsRead, "3b"),
-    h: common_vendor.p({
-      type: "primary",
+    })
+  } : {}, {
+    i: common_vendor.o($options.markAllAsRead, "55"),
+    j: common_vendor.p({
       size: "mini",
       shape: "circle",
       disabled: $data.unreadCount === 0
     }),
-    i: common_vendor.o($options.onRefresh, "22"),
-    j: common_vendor.p({
+    k: common_vendor.o($options.onRefresh, "ca"),
+    l: common_vendor.p({
       ["refresher-triggered"]: $data.refreshing
     }),
-    k: $data.loading && $data.notices.length === 0
+    m: $data.loading && $data.notices.length === 0
   }, $data.loading && $data.notices.length === 0 ? {
-    l: common_vendor.p({
+    n: common_vendor.p({
       size: "36",
-      text: "加载中..."
+      text: "加载中...",
+      color: "#B89D6A"
     })
-  } : !$data.loading && $data.notices.length === 0 ? common_vendor.e({
-    n: $data.activeFilter === "unread"
-  }, $data.activeFilter === "unread" ? {} : {}, {
-    o: common_vendor.p({
+  } : !$data.loading && $data.notices.length === 0 ? {
+    p: common_vendor.p({
       mode: "data",
       icon: "http://cdn.uviewui.com/uview/empty/data.png",
       text: "暂无通知"
     })
-  }) : {
-    p: common_vendor.f($data.notices, (item, index, i0) => {
+  } : {
+    q: common_vendor.f($data.notices, (item, index, i0) => {
       return common_vendor.e({
         a: item.status === "unread"
       }, item.status === "unread" ? {} : {
@@ -500,16 +463,15 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         c: common_vendor.p({
           name: "checkmark-circle-fill",
           size: "20",
-          color: "#19be6b"
+          color: "#2D503E"
         })
       }, {
         d: common_vendor.t(item.title || "无标题"),
-        e: item.type
-      }, item.type ? {
+        e: item.type && $options.getTypeText(item.type)
+      }, item.type && $options.getTypeText(item.type) ? {
         f: "a41149ed-8-" + i0,
         g: common_vendor.p({
           text: $options.getTypeText(item.type),
-          type: "info",
           size: "mini",
           shape: "circle",
           plain: true
@@ -529,7 +491,6 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         o: common_vendor.o(($event) => $options.markAsRead(item), item._id || index),
         p: "a41149ed-10-" + i0,
         q: common_vendor.p({
-          type: "primary",
           size: "mini",
           shape: "circle",
           plain: true
@@ -539,7 +500,6 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         s: common_vendor.o(($event) => $options.handleApplication(item.data.application_id), item._id || index),
         t: "a41149ed-11-" + i0,
         v: common_vendor.p({
-          type: "success",
           size: "mini",
           shape: "circle",
           plain: true
@@ -550,32 +510,37 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         y: common_vendor.o(($event) => $options.viewNoticeDetail(item), item._id || index)
       });
     }),
-    q: common_vendor.p({
+    r: common_vendor.p({
       name: "clock",
       size: "12",
-      color: "#999"
+      color: "#949494"
     })
   }, {
-    m: !$data.loading && $data.notices.length === 0,
-    r: $data.hasMore
+    o: !$data.loading && $data.notices.length === 0,
+    s: $data.hasMore
   }, $data.hasMore ? {
-    s: common_vendor.p({
-      status: $data.loadmoreStatus
+    t: common_vendor.p({
+      status: $data.loadmoreStatus,
+      color: "#949494"
     })
   } : $data.notices.length > 0 ? {} : {}, {
-    t: $data.notices.length > 0,
-    v: $data.refreshing,
-    w: common_vendor.o((...args) => $options.onRefresh && $options.onRefresh(...args), "aa"),
-    x: common_vendor.o((...args) => $options.loadMore && $options.loadMore(...args), "77"),
-    y: common_vendor.p({
+    v: $data.notices.length > 0,
+    w: $data.refreshing,
+    x: common_vendor.o((...args) => $options.onRefresh && $options.onRefresh(...args), "1b"),
+    y: common_vendor.o((...args) => $options.loadMore && $options.loadMore(...args), "b6"),
+    z: common_vendor.p({
       list: $data.tabbar,
       ["before-switch"]: $options.beforeTabSwitch,
-      ["icon-size"]: "50",
-      ["border-top"]: true
+      ["icon-size"]: "48",
+      ["font-size"]: "20",
+      ["border-top"]: true,
+      ["active-color"]: "#B89D6A",
+      ["inactive-color"]: "#999",
+      ["bg-color"]: "#F8F6F1"
     }),
-    z: common_vendor.p({
+    A: common_vendor.p({
       loading: $data.pageLoading,
-      bgColor: "#f5f5f5"
+      bgColor: "#F8F6F1"
     })
   });
 }

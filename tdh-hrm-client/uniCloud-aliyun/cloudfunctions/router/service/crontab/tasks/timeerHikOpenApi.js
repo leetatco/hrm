@@ -252,8 +252,9 @@ async function getOriginRecords(beginDate, endDate, personNos = []) {
 		allRecords.map(e => vk.myfn.formatJobNumber(e.jobNumber)).filter(Boolean)
 	)];
 
-	// 2. 批量查询 hrm-employees，拿到 employee_id → company_id 映射
-	const employeeCompanyMap = {};
+	// 2. 批量查询 hrm-employees，拿到 employee_id → company_id,employee_id → department_id 映射
+	let employeeCompanyMap = {};
+	let employeeDeptMap = {};
 	if (employeeIds.length > 0) {
 		const batchSize = 500;
 		for (let i = 0; i < employeeIds.length; i += batchSize) {
@@ -265,12 +266,14 @@ async function getOriginRecords(beginDate, endDate, personNos = []) {
 				},
 				fieldJson: {
 					employee_id: 1,
-					company_id: 1
+					company_id: 1,
+					department_id: 1
 				},
 				pageSize: batchSize
 			});
 			(empRes.rows || []).forEach(emp => {
 				employeeCompanyMap[emp.employee_id] = emp.company_id || '';
+				employeeDeptMap[emp.employee_id] = emp.department_id || '';
 			});
 		}
 	}
@@ -281,7 +284,8 @@ async function getOriginRecords(beginDate, endDate, personNos = []) {
 		return {
 			// ========== 主表字段 ==========
 			employee_id: employeeId,
-			company_id: employeeCompanyMap[employeeId] || '',
+			company_id: employeeCompanyMap[employeeId],
+			department_id: employeeDeptMap[employeeId],
 			position: e.deviceName || '',
 			type: '公司卡',
 			remark: e.remark || '',
@@ -391,7 +395,8 @@ module.exports = async function(event) {
 		console.log('抓取日期（前一天）：', dateStr);
 
 		// 1. 只传前一天的开始和结束日期（同一天），不传 personNos 则拉取所有人员
-		const personNos = ['CY048645147'];
+		// const personNos = ['CY048645147'];
+		const personNos = [];
 		const records = await getOriginRecords(dateStr, dateStr, personNos);
 		console.log(`拉取到 ${records.length} 条打卡记录`);
 

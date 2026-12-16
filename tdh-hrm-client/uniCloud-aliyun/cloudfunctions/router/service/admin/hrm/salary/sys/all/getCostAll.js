@@ -48,9 +48,9 @@ module.exports = {
 			return res;
 		}
 
-		try {
+		try {			
 			// ========== 1. 查询水电费 ==========
-			// 水电费表里 cards 是数组（一条记录可关联多个员工），需要按员工分摊
+			// 水电费表里一条记录对应一个宿舍，employees[] 里是每个员工的住宿天数与分摊额
 			const weRes = await vk.baseDao.getTableData({
 				dbName: "hrm-salary-we",
 				data: {
@@ -58,38 +58,43 @@ module.exports = {
 					pageSize: -1
 				},
 				whereJson: {
-					// cards 数组字段包含其中任意一个员工
 					cards: _.in(cardList),
 					attendance_ym: _.in(attendanceYmList)
 				}
 			});
-
+			
 			if (weRes.code === 0 && weRes.rows && weRes.rows.length > 0) {
-				// 按员工 + 月份分组，累加分摊金额
+				// 按员工 + 月份分组，累加该员工自己的分摊额
 				const groupedWe = {};
-
+			
 				weRes.rows.forEach(record => {
-					const recordCards = record.cards || [];
 					const ym = record.attendance_ym;
-					const shareCostPerPerson = record.share_cost || 0;
-
-					// 该记录涉及的所有员工
-					recordCards.forEach(c => {
-						// 只处理请求参数里的员工
-						if (!cardList.includes(c)) return;
-
-						const key = `${c}_${ym}`;
-						if (!groupedWe[key]) {
-							groupedWe[key] = {
-								card: c,
-								attendance_ym: ym,
-								share_cost: 0
-							};
-						}
-						groupedWe[key].share_cost += shareCostPerPerson;
-					});
+					const employees = record.employees || [];
+					const recordCards = record.cards || [];
+			
+					// 优先用 employees 明细（按天加权后每人分摊额不同）
+					if (employees.length) {
+						employees.forEach(emp => {
+							const c = emp.card;
+							if (!c || !cardList.includes(c)) return;
+							const key = `${c}_${ym}`;
+							if (!groupedWe[key]) {
+								groupedWe[key] = {
+									card: c,
+									attendance_ym: ym,
+									share_cost: 0
+								};
+							}
+							groupedWe[key].share_cost += Number(emp.share_cost) || 0;
+						});
+					} 
 				});
-
+			
+				// 保留两位小数，避免浮点累加误差
+				Object.values(groupedWe).forEach(item => {
+					item.share_cost = Math.round(item.share_cost * 100) / 100;
+				});
+			
 				res.data.we = Object.values(groupedWe);
 			}
 

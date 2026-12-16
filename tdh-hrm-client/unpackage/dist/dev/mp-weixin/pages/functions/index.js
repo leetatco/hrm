@@ -18,8 +18,8 @@ const _sfc_main = {
       // 是否加载中
       loadStatus: "loadmore",
       // loadmore状态
-      // 颜色池（用于占位图标）
-      colorPool: ["#2979ff", "#19be6b", "#ff9900", "#e74c3c", "#9b59b6", "#1abc9c", "#e67e22", "#3498db"]
+      // 颜色池（用于占位图标，已替换为高端餐饮主题色系）
+      colorPool: ["#2D503E", "#B89D6A", "#4A6B58", "#8B6C37", "#6B7F72", "#A68B5B", "#3D5A4C", "#C4A878"]
     };
   },
   computed: {
@@ -93,7 +93,7 @@ const _sfc_main = {
           this.loadStatus = "loadmore";
         }
       } catch (e) {
-        common_vendor.index.__f__("error", "at pages/functions/index.vue:147", "获取功能列表失败", e);
+        common_vendor.index.__f__("error", "at pages/functions/index.vue:149", "获取功能列表失败", e);
         common_vendor.index.showToast({
           title: "网络错误，请稍后重试",
           icon: "none"
@@ -165,13 +165,12 @@ if (!Math) {
 }
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return common_vendor.e({
-    a: common_vendor.o($options.handleSearch, "8e"),
-    b: common_vendor.o($options.handleClear, "6c"),
-    c: common_vendor.o(($event) => $data.keyword = $event, "93"),
+    a: common_vendor.o($options.handleSearch, "9e"),
+    b: common_vendor.o($options.handleClear, "41"),
+    c: common_vendor.o(($event) => $data.keyword = $event, "96"),
     d: common_vendor.p({
       placeholder: "搜索功能名称",
       shape: "round",
-      ["bg-color"]: "#f5f5f5",
       height: "70",
       showAction: false,
       modelValue: $data.keyword
@@ -213,15 +212,17 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   }, !$data.loading && $data.functionList.length === 0 ? {
     i: common_vendor.p({
       text: "暂无功能",
-      mode: "list"
+      mode: "list",
+      color: "#949494"
     })
   } : {}, {
     j: $data.functionList.length > 0
   }, $data.functionList.length > 0 ? {
-    k: common_vendor.o($options.loadMore, "e4"),
+    k: common_vendor.o($options.loadMore, "07"),
     l: common_vendor.p({
       status: $data.loadStatus,
-      ["icon-type"]: $options.loadIconType
+      ["icon-type"]: $options.loadIconType,
+      color: "#949494"
     })
   } : {});
 }

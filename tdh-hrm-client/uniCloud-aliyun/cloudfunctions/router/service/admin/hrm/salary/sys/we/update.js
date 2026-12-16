@@ -2,10 +2,6 @@ module.exports = {
 	/**
 	 * 修改数据
 	 * @url admin/hrm/salary/sys/we/update 前端调用的url参数地址
-	 * data 请求参数 说明
-	 * res 返回参数说明
-	 * @params {Number} code 错误码，0表示成功
-	 * @params {String} msg 详细信息
 	 */
 	main: async (event) => {
 		let {
@@ -27,13 +23,14 @@ module.exports = {
 			code: 0,
 			msg: 'ok'
 		};
-		let dbName = "hrm-salary-we"; // 表名
+		let dbName = "hrm-salary-we";
 		// 业务逻辑开始-----------------------------------------------------------
-		// 获取前端传过来的参数
 		let {
 			_id,
 			attendance_ym,
 			cards,
+			empids,
+			employees,
 			dorm_id,
 			last_month_water,
 			current_month_water,
@@ -43,43 +40,47 @@ module.exports = {
 			current_month_electricity,
 			unit_price_electricity,
 			electricity_cost,
-			share_cost,
 			total_cost,
-			comment,
-			update_date,
-			update_id
-		} = data;		
-		// 参数验证开始
+			total_stay_days,
+			share_cost,
+			comment
+		} = data;
+
 		if (vk.pubfn.isNull(_id)) return {
 			code: -1,
 			msg: 'id不能为空'
 		};
+
+		// 房号重复校验：同一考勤月、同一房号只能一条
 		let checkRes = await vk.baseDao.findByWhereJson({
 			dbName,
-			whereJson:  _.and([{
-					attendance_ym
-				},
-				_.or([{
-					dorm_id
-				}])
-			])
+			whereJson: _.and([{
+				attendance_ym
+			}, {
+				dorm_id
+			}])
 		});
-		if (checkRes) {
-			if (_id !== checkRes._id)
-				return {
-					code: -1,
-					msg: "房号重复",
-					rows: checkRes
-				}
+		if (checkRes && _id !== checkRes._id) {
+			return {
+				code: -1,
+				msg: "房号重复",
+				rows: checkRes
+			};
 		}
-		// 参数验证结束		
-		// 执行 数据库 updateById 命令
+
+		// cards / empids 由 employees 派生（无 employees 时保留前端传入值）
+		const employeeList = Array.isArray(employees) ? employees : [];
+		const finalCards = employeeList.length ? employeeList.map(e => e.card).filter(Boolean) : (cards || []);
+		const finalEmpids = employeeList.length ? employeeList.map(e => e.employee_id).filter(Boolean) : (empids || []);
+
 		await vk.baseDao.updateById({
 			dbName,
 			id: _id,
 			dataJson: {
 				attendance_ym,
-				cards,
+				cards: finalCards,
+				empids: finalEmpids,
+				employees: employeeList,
 				dorm_id,
 				last_month_water,
 				current_month_water,
@@ -89,8 +90,9 @@ module.exports = {
 				current_month_electricity,
 				unit_price_electricity,
 				electricity_cost,
-				share_cost,
 				total_cost,
+				total_stay_days,
+				share_cost,
 				comment,
 				update_id: uid,
 				update_date: new Date().getTime()
@@ -99,5 +101,4 @@ module.exports = {
 		// 业务逻辑结束-----------------------------------------------------------
 		return res;
 	}
-
-}
+};

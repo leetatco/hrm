@@ -1,7 +1,7 @@
 <template>
 	<view class="page">
-		<!-- 状态栏 -->
-		<u-status-bar bgColor="transparent"></u-status-bar>
+		<!-- 状态栏占位（抛弃自带白底组件） -->
+		<view class="status-bar" :style="{ height: statusBarHeight + 'px' }"></view>
 
 		<!-- 用户信息卡片 -->
 		<view class="user-card" :class="{ 'not-login': !hasLogin }">
@@ -23,7 +23,7 @@
 				</view>
 				<!-- 登录箭头提示 -->
 				<view v-if="!hasLogin" class="login-arrow">
-					<u-icon name="arrow-right" color="rgba(255,255,255,0.8)" size="36"></u-icon>
+					<u-icon name="arrow-right" color="#B89D6A" size="36"></u-icon>
 				</view>
 			</view>
 
@@ -31,7 +31,7 @@
 			<view class="user-status" v-if="hasLogin">
 				<view class="status-item" @click="handleFunction({action:'attendance'})">
 					<text class="status-value">{{ userInfo.attendance || 0 }}</text>
-					<text class="status-label">{{ new Date().getMonth()+1 }}月考勤天数</text>
+					<text class="status-label">{{ new Date().getMonth()+1 }}月考勤</text>
 				</view>
 				<view class="status-divider"></view>
 				<view class="status-item" @click="handleFunction({action:'approval'})">
@@ -58,7 +58,7 @@
 					<view class="item-icon" :style="{ background: item.bgColor }">
 						<u-icon :name="item.icon" size="45" color="#ffffff"></u-icon>
 					</view>
-					<text class="item-text">{{ item.text }}</text>					
+					<text class="item-text">{{ item.text }}</text>
 				</view>
 			</view>
 		</view>
@@ -73,20 +73,20 @@
 				<!-- 个人资料 -->
 				<view class="account-item" @click="goto('setting')">
 					<view class="item-left">
-						<view class="item-icon-wrapper" style="background: linear-gradient(135deg, #2979ff, #4dabff);">
+						<view class="item-icon-wrapper" style="background: linear-gradient(135deg, #2D503E, #4A6B58);">
 							<u-icon name="account" size="40" color="#ffffff"></u-icon>
 						</view>
 						<text class="item-title">个人资料</text>
 					</view>
 					<view class="item-right">
 						<text class="item-desc" v-if="profileUncompleted">待完善</text>
-						<u-icon name="arrow-right" color="#c0c4cc" size="20"></u-icon>
+						<u-icon name="arrow-right" color="#B89D6A" size="20"></u-icon>
 					</view>
 				</view>
 				<!-- 消息通知 -->
 				<view class="account-item" @click="goto('notification')">
 					<view class="item-left">
-						<view class="item-icon-wrapper" style="background: linear-gradient(135deg, #ff9900, #ffad33);">
+						<view class="item-icon-wrapper" style="background: linear-gradient(135deg, #B89D6A, #D4B982);">
 							<u-icon name="bell" size="40" color="#ffffff"></u-icon>
 						</view>
 						<text class="item-title">消息通知</text>
@@ -94,7 +94,7 @@
 					<view class="item-right">
 						<u-badge v-if="unreadNotifications > 0" :value="unreadNotifications" type="error"
 							size="mini"></u-badge>
-						<u-icon name="arrow-right" color="#c0c4cc" size="20"></u-icon>
+						<u-icon name="arrow-right" color="#B89D6A" size="20"></u-icon>
 					</view>
 				</view>
 
@@ -103,42 +103,42 @@
 					<button class="feedback-btn" open-type="contact" @click.stop="tofeedback">
 						<view class="item-left">
 							<view class="item-icon-wrapper"
-								style="background: linear-gradient(135deg, #ff6b6b, #ff8e8e);">
+								style="background: linear-gradient(135deg, #8B9A91, #A9B6AE);">
 								<u-icon name="chat" size="40" color="#ffffff"></u-icon>
 							</view>
 							<text class="item-title">我的客服</text>
 						</view>
-						<u-icon name="arrow-right" color="#c0c4cc" size="20"></u-icon>
+						<u-icon name="arrow-right" color="#B89D6A" size="20"></u-icon>
 					</button>
 				</view>
 
 				<!-- 解除微信绑定 -->
 				<view class="account-item" @click="goto('unbindWeixin')" v-if="$hasRole('admin')">
 					<view class="item-left">
-						<view class="item-icon-wrapper" style="background: linear-gradient(135deg, #4cd964, #6ddb7a);">
+						<view class="item-icon-wrapper" style="background: linear-gradient(135deg, #2D503E, #B89D6A);">
 							<u-icon name="lock-open" size="40" color="#ffffff"></u-icon>
 						</view>
 						<text class="item-title">解除绑定</text>
 					</view>
-					<u-icon name="arrow-right" color="#c0c4cc" size="20"></u-icon>
+					<u-icon name="arrow-right" color="#B89D6A" size="20"></u-icon>
 				</view>
 
 				<!-- 关于我们 -->
 				<view class="account-item" @click="goto('about')">
 					<view class="item-left">
-						<view class="item-icon-wrapper" style="background: linear-gradient(135deg, #909399, #b0b3b8);">
+						<view class="item-icon-wrapper" style="background: linear-gradient(135deg, #949494, #B0B0B0);">
 							<u-icon name="info-circle" size="40" color="#ffffff"></u-icon>
 						</view>
 						<text class="item-title">关于我们</text>
 					</view>
-					<u-icon name="arrow-right" color="#c0c4cc" size="20"></u-icon>
+					<u-icon name="arrow-right" color="#B89D6A" size="20"></u-icon>
 				</view>
 			</view>
 		</view>
 
 		<!-- ========== 公告详情弹窗 ========== -->
 		<u-popup v-model="showDetailPopup" :mode="popupStyle.mode" :closeable="true" :mask-close-able="true"
-			:height="popupStyle.height" :border-radius="popupStyle.border_radius">
+			:height="popupStyle.height" :border-radius="popupStyle.border_radius" bgColor="#F8F6F1">
 			<view class="detail-popup">
 				<scroll-view scroll-y class="detail-scroll">
 					<view class="detail-title">{{ currentNotice.title }}</view>
@@ -154,8 +154,8 @@
 		</u-popup>
 
 		<!-- 底部导航栏 -->
-		<u-tabbar :list="tabbar" :before-switch="beforeTabSwitch" icon-size="48" font-size="20" border-top hide-tab-bar
-			active-color="#2979ff" inactive-color="#999"></u-tabbar>
+		<u-tabbar :list="tabbar" :before-switch="beforeTabSwitch" icon-size="48" font-size="20" border-top
+			active-color="#B89D6A" inactive-color="#999" bg-color="#F8F6F1" hide-tab-bar></u-tabbar>
 	</view>
 </template>
 
@@ -163,6 +163,7 @@
 	export default {
 		data() {
 			return {
+				statusBarHeight: 20, // 状态栏高度
 				popupStyle: {
 					mode: "bottom",
 					border_radius: 16,
@@ -171,26 +172,26 @@
 				functionList: [{
 						icon: 'order',
 						text: '我的任务',
-						bgColor: 'linear-gradient(135deg, #2979ff, #4dabff)',
+						bgColor: 'linear-gradient(135deg, #2D503E, #4A6B58)',
 						action: 'approval',
 						badge: 3
 					},
 					{
 						icon: 'calendar',
 						text: '考勤记录',
-						bgColor: 'linear-gradient(135deg, #19be6b, #36cf89)',
+						bgColor: 'linear-gradient(135deg, #B89D6A, #D4B982)',
 						action: 'attendance'
 					},
 					{
 						icon: 'file-text',
 						text: '公文管理',
-						bgColor: 'linear-gradient(135deg, #ff9900, #ffad33)',
+						bgColor: 'linear-gradient(135deg, #4A6B58, #2D503E)',
 						action: 'document'
 					},
 					{
 						icon: 'setting',
 						text: '系统设置',
-						bgColor: 'linear-gradient(135deg, #909399, #a6a9ad)',
+						bgColor: 'linear-gradient(135deg, #949494, #B0B0B0)',
 						action: 'setting'
 					}
 				],
@@ -236,6 +237,8 @@
 			}
 		},
 		onLoad() {
+			const sysInfo = uni.getSystemInfoSync();
+			this.statusBarHeight = sysInfo.statusBarHeight || 20;
 			this.getAppVersion();
 		},
 		onShow() {
@@ -384,7 +387,7 @@
 				const actionMap = {
 					'approval': '/pages/workflow/application-form/list',
 					'document': '/pages/opendb-notice/index',
-					'attendance':'/pages/clockin/index',
+					'attendance': '/pages/clockin/index',
 					'notice': '/pages/notice/index',
 					'setting': '/pages/setting/index'
 				};
@@ -423,55 +426,79 @@
 
 <style lang="scss" scoped>
 	/* ============================================================
-	   全局样式 – 与设置页面完全一致
-	   ============================================================ */
+	   高端餐饮 · Fine Dining 主题变量
+	============================================================ */
+	:root {
+		--color-primary: #2D503E;
+		/* 主色：深墨绿 */
+		--color-primary-light: #E8F0EC;
+		/* 浅墨绿底色 */
+		--color-gold: #B89D6A;
+		/* 哑金 */
+		--color-gold-light: #F6F1E8;
+		/* 米金底色 */
+		--color-bg: #F8F6F1;
+		/* 象牙米背景 */
+		--color-card: #FFFFFF;
+		--color-title: #222222;
+		--color-body: #555555;
+		--color-placeholder: #949494;
+		--color-line: #E4E1D9;
+		/* 浅茶灰分割线 */
+		--shadow-card: 0 8rpx 24rpx rgba(45, 80, 62, 0.06);
+		--shadow-hover: 0 14rpx 36rpx rgba(45, 80, 62, 0.10);
+		--radius-lg: 20rpx;
+		--radius-md: 16rpx;
+		--radius-sm: 12rpx;
+		--gap-xs: 8rpx;
+		--gap-sm: 12rpx;
+		--gap-md: 16rpx;
+		--gap-lg: 24rpx;
+		--gap-xl: 32rpx;
+	}
+
 	.page {
 		min-height: 100vh;
-		background: linear-gradient(180deg, #f5f7fa 0%, #ffffff 100%);
+		background-color: var(--color-bg);
+		background-image:
+			radial-gradient(circle at 12% 10%, rgba(45, 80, 62, 0.04) 0, transparent 30%),
+			radial-gradient(circle at 86% 20%, rgba(184, 157, 106, 0.05) 0, transparent 26%);
 		padding-bottom: 120rpx;
-		padding: 1rpx 0;
+
+		/* 新增：在这里加上顶部内边距，给胶囊留出空间 */
+		padding-top: 88rpx;
+
 		box-sizing: border-box;
 	}
 
+	/* 如果你保留下方的 .status-bar 占位，把它高度变小或者直接删掉 */
+	.status-bar {
+		width: 100%;
+		background: transparent;
+	}
+
 	/* ============================================================
-	   用户卡片（保留渐变，但间距与设置统一）
-	   ============================================================ */
+	   用户卡片：质感哑光，去除多彩渐变，改为高级墨绿
+	============================================================ */
 	.user-card {
-		background: linear-gradient(145deg, #4a7aff 0%, #6c8cff 60%, #8aa4ff 100%);
-		border-radius: 24rpx;
-		margin: 24rpx 24rpx; /* 上下左右统一 24rpx */
+		background: linear-gradient(145deg, #FFFEFB 0%, #FDFAF4 100%);
+		border: 1rpx solid var(--color-gold);
+		border-radius: var(--radius-lg);
+		margin: var(--gap-lg) var(--gap-lg);
 		padding: 40rpx 32rpx 32rpx;
 		position: relative;
 		overflow: hidden;
-		box-shadow: 0 16rpx 48rpx rgba(41, 121, 255, 0.25);
+		box-shadow: var(--shadow-card);
 
+		/* 未登录时用极浅的米色 */
 		&.not-login {
-			background: linear-gradient(145deg, #ff6b6b 0%, #ff8e8e 60%, #ffb0b0 100%);
-			box-shadow: 0 16rpx 48rpx rgba(255, 107, 107, 0.25);
+			background: linear-gradient(145deg, #F8F6F1 0%, #F2EFE9 100%);
 		}
 
-		/* 装饰光晕 */
-		&::before {
-			content: '';
-			position: absolute;
-			top: -120rpx;
-			right: -80rpx;
-			width: 320rpx;
-			height: 320rpx;
-			border-radius: 50%;
-			background: radial-gradient(circle, rgba(255, 255, 255, 0.15) 0%, transparent 70%);
-			pointer-events: none;
-		}
+		/* 删除了原来的光晕，改用细腻的哑金边框线 */
+		&::before,
 		&::after {
-			content: '';
-			position: absolute;
-			bottom: -80rpx;
-			left: -60rpx;
-			width: 240rpx;
-			height: 240rpx;
-			border-radius: 50%;
-			background: radial-gradient(circle, rgba(255, 255, 255, 0.10) 0%, transparent 70%);
-			pointer-events: none;
+			display: none;
 		}
 
 		.card-content {
@@ -486,8 +513,8 @@
 			margin-right: 24rpx;
 
 			::v-deep .u-avatar {
-				border: 4rpx solid rgba(255, 255, 255, 0.3);
-				box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.15);
+				border: 4rpx solid var(--color-gold-light);
+				box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.05);
 			}
 		}
 
@@ -499,20 +526,20 @@
 			.user-name {
 				font-size: 34rpx;
 				font-weight: 600;
-				color: #ffffff;
+				color: var(--color-title);
 				margin-bottom: 4rpx;
 				line-height: 1.3;
 			}
 
 			.user-account {
 				font-size: 26rpx;
-				color: rgba(255, 255, 255, 0.85);
+				color: var(--color-body);
 				margin-bottom: 2rpx;
 			}
 
 			.user-position {
 				font-size: 24rpx;
-				color: rgba(255, 255, 255, 0.7);
+				color: var(--color-gold);
 			}
 		}
 
@@ -523,8 +550,17 @@
 		}
 
 		@keyframes arrowPulse {
-			0%, 100% { transform: translateX(0); opacity: 0.7; }
-			50% { transform: translateX(8rpx); opacity: 1; }
+
+			0%,
+			100% {
+				transform: translateX(0);
+				opacity: 0.7;
+			}
+
+			50% {
+				transform: translateX(8rpx);
+				opacity: 1;
+			}
 		}
 
 		.user-status {
@@ -533,7 +569,7 @@
 			justify-content: space-around;
 			margin-top: 32rpx;
 			padding-top: 28rpx;
-			border-top: 1rpx solid rgba(255, 255, 255, 0.2);
+			border-top: 1rpx solid var(--color-line);
 			position: relative;
 			z-index: 1;
 
@@ -543,69 +579,77 @@
 				align-items: center;
 				flex: 1;
 				padding: 6rpx 0;
-				border-radius: 12rpx;
+				border-radius: var(--radius-sm);
 				transition: background 0.2s;
 
 				&:active {
-					background: rgba(255, 255, 255, 0.10);
+					background: rgba(45, 80, 62, 0.04);
 				}
 
 				.status-value {
 					font-size: 32rpx;
 					font-weight: 700;
-					color: #ffffff;
+					color: var(--color-primary);
 					margin-bottom: 4rpx;
-					text-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.10);
 				}
 
 				.status-label {
 					font-size: 22rpx;
-					color: rgba(255, 255, 255, 0.85);
+					color: var(--color-body);
 				}
 			}
 
 			.status-divider {
 				width: 1rpx;
 				height: 44rpx;
-				background: rgba(255, 255, 255, 0.2);
+				background: var(--color-line);
 				flex-shrink: 0;
 			}
 		}
 	}
 
 	/* ============================================================
-	   功能区块 & 账户设置 – 白色卡片，与设置完全一致
-	   ============================================================ */
+	   功能区块 & 账户设置：统一为干净的米色卡片
+	============================================================ */
 	.function-section,
 	.account-section {
-		background: #ffffff;
-		border-radius: 24rpx;
-		margin: 0 24rpx 24rpx; /* 左右24，底部24（顶部由上一元素间距撑开） */
-		box-shadow: 0 8rpx 30rpx rgba(0, 0, 0, 0.05);
+		background: var(--color-card);
+		border-radius: var(--radius-lg);
+		margin: 0 var(--gap-lg) var(--gap-lg);
+		border: 1rpx solid var(--color-line);
+		box-shadow: var(--shadow-card);
 		overflow: hidden;
-		padding: 0 32rpx; /* 左右内边距与设置一致 */
+		padding: 0 32rpx;
 	}
 
-	/* 区块标题 – 仿设置页面的 .list-title */
+	/* 区块标题 */
 	.section-header {
 		.section-title {
-			display: block;
+			display: flex;
+			align-items: center;
 			font-size: 28rpx;
-			color: #999999;
+			font-weight: 600;
+			color: var(--color-title);
 			padding: 32rpx 0 24rpx;
-			border-bottom: 1rpx solid #f0f0f0;
-			// 去除之前伪元素
+			border-bottom: 1rpx solid var(--color-line);
+
 			&::before {
-				display: none;
+				content: '';
+				display: inline-block;
+				width: 6rpx;
+				height: 24rpx;
+				background: var(--color-gold);
+				border-radius: 3rpx;
+				margin-right: 12rpx;
 			}
 		}
 	}
 
 	/* ============================================================
-	   我的功能 – 网格布局（图标统一 44rpx，文字 28rpx）
+	   我的功能
 	   ============================================================ */
 	.function-section {
-		padding: 0 32rpx 16rpx; /* 底部留白 */
+		padding: 0 32rpx 16rpx;
 
 		.function-grid {
 			display: flex;
@@ -623,19 +667,20 @@
 				min-width: 100rpx;
 
 				&:active {
-					background: rgba(0, 0, 0, 0.03);
+					background: rgba(45, 80, 62, 0.04);
 					transform: scale(0.96);
 				}
 
 				.item-icon {
-					width: 80rpx;  /* 适应44rpx图标 */
+					width: 80rpx;
 					height: 80rpx;
 					border-radius: 20rpx;
 					display: flex;
 					align-items: center;
 					justify-content: center;
 					margin-bottom: 16rpx;
-					box-shadow: 0 6rpx 16rpx rgba(0, 0, 0, 0.08);
+					box-shadow: 0 6rpx 16rpx rgba(45, 80, 62, 0.10);
+					border: 1rpx solid var(--color-gold);
 					transition: transform 0.2s;
 				}
 
@@ -644,8 +689,8 @@
 				}
 
 				.item-text {
-					font-size: 28rpx;  /* 与设置标签一致 */
-					color: #666666;
+					font-size: 28rpx;
+					color: var(--color-body);
 					font-weight: 500;
 					text-align: center;
 				}
@@ -654,24 +699,26 @@
 	}
 
 	/* ============================================================
-	   账户设置 – 列表项与设置完全一致
+	   账户设置
 	   ============================================================ */
 	.account-section {
-		padding: 0 32rpx 4rpx; /* 底部留白 */
+		padding: 0 32rpx 4rpx;
 
 		.account-list {
 			.account-item {
 				display: flex;
 				align-items: center;
 				justify-content: space-between;
-				height: 100rpx; /* 固定高度，与设置一致 */
-				border-bottom: 1rpx solid #f0f0f0;
+				height: 100rpx;
+				border-bottom: 1rpx solid var(--color-line);
 				transition: all 0.2s;
+
 				&:last-child {
 					border-bottom: none;
 				}
+
 				&:active {
-					background: rgba(0, 0, 0, 0.02);
+					background: rgba(45, 80, 62, 0.04);
 				}
 
 				.item-left {
@@ -686,14 +733,14 @@
 						display: flex;
 						align-items: center;
 						justify-content: center;
-						margin-right: 24rpx; /* 与设置间距一致 */
-						box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.06);
+						margin-right: 24rpx;
+						box-shadow: 0 4rpx 12rpx rgba(45, 80, 62, 0.15);
 						flex-shrink: 0;
 					}
 
 					.item-title {
-						font-size: 32rpx; /* 与设置标签一致 */
-						color: #333333;
+						font-size: 32rpx;
+						color: var(--color-title);
 						font-weight: 400;
 					}
 				}
@@ -705,7 +752,7 @@
 
 					.item-desc {
 						font-size: 24rpx;
-						color: #ff9900;
+						color: var(--color-gold);
 						margin-right: 10rpx;
 					}
 				}
@@ -734,66 +781,75 @@
 	}
 
 	/* ============================================================
-	   公告详情弹窗（保持不变）
+	   公告详情弹窗
 	   ============================================================ */
 	.detail-popup {
 		height: 100%;
 		display: flex;
 		flex-direction: column;
+		background-color: var(--color-bg);
+		/* 米色底 */
 
 		.detail-scroll {
 			flex: 1;
-			padding: 30rpx 32rpx 40rpx;
+			padding: 40rpx 32rpx;
 		}
 
 		.detail-title {
-			font-size: 36rpx;
+			font-size: 38rpx;
 			font-weight: 600;
-			color: #1a1a2e;
-			margin-bottom: 20rpx;
+			color: var(--color-title);
+			margin-bottom: var(--gap-md);
 			line-height: 1.4;
 		}
 
 		.detail-meta {
-			font-size: 24rpx;
-			color: #b0b7c3;
-			margin-bottom: 30rpx;
+			font-size: 26rpx;
+			color: var(--color-placeholder);
+			margin-bottom: var(--gap-lg);
 			display: flex;
-			gap: 24rpx;
-			flex-wrap: wrap;
+			gap: var(--gap-lg);
+			padding-bottom: var(--gap-md);
+			border-bottom: 1rpx solid var(--color-line);
 		}
 
 		.detail-content {
-			font-size: 28rpx;
-			color: #666666;
+			font-size: 30rpx;
+			color: var(--color-body);
 			line-height: 1.8;
 		}
 	}
 
 	/* ============================================================
-	   响应式适配 – 与设置页面保持一致
+	   响应式适配
 	   ============================================================ */
 	@media (max-width: 750px) {
+
 		.user-card,
 		.function-section,
 		.account-section {
 			margin-left: 20rpx;
 			margin-right: 20rpx;
 		}
+
 		.user-card {
 			padding: 32rpx 24rpx 24rpx;
 		}
+
 		.function-section,
 		.account-section {
 			padding-left: 24rpx;
 			padding-right: 24rpx;
 		}
+
 		.function-section .function-grid .grid-item .item-text {
 			font-size: 26rpx;
 		}
+
 		.account-section .account-list .account-item .item-left .item-title {
 			font-size: 28rpx;
 		}
+
 		.section-header .section-title {
 			font-size: 26rpx;
 			padding: 28rpx 0 20rpx;
@@ -804,16 +860,20 @@
 		.user-card {
 			padding: 24rpx 18rpx 18rpx;
 		}
+
 		.function-section .function-grid .grid-item {
 			min-width: 60rpx;
+
 			.item-icon {
 				width: 64rpx;
 				height: 64rpx;
 			}
+
 			.item-text {
 				font-size: 24rpx;
 			}
 		}
+
 		.account-section .account-list .account-item {
 			height: 88rpx;
 		}

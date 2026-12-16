@@ -1,11 +1,11 @@
 <template>
 	<view class="sign-page">
-		<!-- ================= 工资明细区域（不含按钮，滚动内容） ================= -->
+		<!-- ================= 工资明细区域 ================= -->
 		<view class="detail-container" v-if="!showSignBoard">
 			<!-- 可滚动区域 -->
 			<scroll-view class="detail-scroll" scroll-y :refresher-enabled="true" :refresher-triggered="refreshing"
 				@refresherrefresh="onRefresh">
-				<u-refresh slot="refresher" :refresher-triggered="refreshing" @refresh="onRefresh"></u-refresh>
+				<u-refresh slot="refresher" :refresher-triggered="refreshing" @refresh="onRefresh" color="#B89D6A"></u-refresh>
 
 				<!-- 薪资卡片 -->
 				<view class="detail-card" v-if="salaryData">
@@ -16,7 +16,6 @@
 
 					<!-- 第一块：应发工资 -->
 					<view class="group">
-						<!-- <view class="group-title">应发工资</view> -->
 						<view class="detail-body" v-for="key in group1" :key="key">
 							<!-- 加粗应发工资行 -->
 							<view class="row" v-if="salaryData[key]" :class="{ 'gross-row': key === 'gross_salary' }">
@@ -37,37 +36,40 @@
 						</view>
 					</view>
 
-					<!-- 第三块：实发工资（加粗加大） -->
+					<!-- 第三块：实发工资 -->
 					<view class="row real-salary-row" v-if="salaryData.real_salary">
 						<text class="real-salary-label">实发工资</text>
 						<text class="real-salary-value">{{ salaryData.real_salary }}</text>
 					</view>
-
-					<!-- 第四块：其他 
-				  <view class="group">
-				    <view class="group-title" >其他</view>
-				    <view class="detail-body" v-for="key in group4" :key="key">
-				      <view class="row" v-if="salaryData[key]">
-				        <text class="label">{{ fieldLabels[key] }}</text>
-				        <text class="value">{{ salaryData[key] }}</text>
-				      </view>
-				    </view>
-				  </view>-->
 				</view>
-				<view v-else class="loading-detail">加载明细中...</view>
+				
+				<view v-else class="loading-detail">
+					<u-loading-icon mode="circle" text="加载明细中..." color="#B89D6A"></u-loading-icon>
+				</view>
+				
 				<!-- 温馨提醒 -->
 				<view class="reminder" v-if="salaryData">
+					<text class="reminder-icon">💡</text>
 					<text>温馨提醒：请尊重薪酬隐私，不打听不泄露；核对工资后签名，有疑问请当日内联系人事部，逾期未签名将视同无异议。</text>
 				</view>
 			</scroll-view>
 
 			<!-- ====== 签名按钮（固定在底部） ====== -->
 			<view class="btn-sign-wrapper">
-				<button class="btn-sign" @click="openSignBoard">签 名</button>
+				<u-button shape="circle" @click="openSignBoard" :customStyle="{
+				              height: '90rpx',
+				              fontSize: '32rpx',
+				              marginTop: '70rpx',
+				              background: '#E8F0EC',
+				              color: '#2D503E',
+				              border: 'none'
+				            }">
+					签 名
+				</u-button>				
 			</view>
 		</view>
 
-		<!-- ================= 原始签名板区域（不变） ================= -->
+		<!-- ================= 原始签名板区域（支持横屏） ================= -->
 		<view class="sign-board-full" v-else>
 			<view class="wrapper">
 				<view class="handBtn">
@@ -106,7 +108,7 @@
 </template>
 
 <script>
-	import pickerColor from "./pickerColor.vue"
+	import pickerColor from "@/components/picker-color/picker-color.vue";
 	import customToast from "@/components/custom-toast/custom-toast.vue";
 
 	export default {
@@ -502,7 +504,7 @@
 				}
 			},
 
-			// ================= 触摸事件（优化后，支持 rAF 节流） =================
+			// ================= 触摸事件 =================
 			uploadScaleStart(e) {
 				this.isDrawing = true;
 				this.currentStrokePoints = [];
@@ -587,7 +589,6 @@
 				this.canAddHistory = true;
 			},
 
-			// ================= 原有点计算与绘制逻辑（已移除内部 draw） =================
 			initPoint(x, y) {
 				var point = {
 					x: x,
@@ -890,24 +891,54 @@
 		}
 	};
 </script>
-<style>
+
+<style lang="scss" scoped>
+	/* ============================================================
+	   高端餐饮 · Fine Dining 主题变量
+	============================================================ */
+	:root {
+	  --color-primary: #2D503E;           /* 主色：深墨绿 */
+	  --color-primary-light: #E8F0EC;     /* 浅墨绿底色 */
+	  --color-gold: #B89D6A;              /* 哑金 */
+	  --color-gold-light: #F6F1E8;        /* 米金底色 */
+	  --color-bg: #F8F6F1;                /* 象牙米背景 */
+	  --color-card: #FFFFFF;
+	  --color-title: #222222;
+	  --color-body: #555555;
+	  --color-placeholder: #949494;
+	  --color-line: #E4E1D9;              /* 浅茶灰分割线 */
+	  --shadow-card: 0 8rpx 24rpx rgba(45, 80, 62, 0.06);
+	  --shadow-hover: 0 14rpx 36rpx rgba(45, 80, 62, 0.10);
+	  --radius-lg: 20rpx;
+	  --radius-md: 16rpx;
+	  --radius-sm: 12rpx;
+	  --gap-xs: 8rpx;
+	  --gap-sm: 12rpx;
+	  --gap-md: 16rpx;
+	  --gap-lg: 24rpx;
+	  --gap-xl: 32rpx;
+	}
+
 	/* 全局基础 */
 	page {
 		height: 100%;
 		overflow: hidden;
-		background: #fbfbfb;
+		background-color: var(--color-bg);
 	}
 
 	.sign-page {
 		height: 100vh;
-		background: #fbfbfb;
+		background-color: var(--color-bg);
+		background-image:
+			radial-gradient(circle at 12% 10%, rgba(45, 80, 62, 0.04) 0, transparent 30%),
+			radial-gradient(circle at 86% 20%, rgba(184, 157, 106, 0.05) 0, transparent 26%);
 		display: flex;
 		flex-direction: column;
 	}
 
-	/* 分组容器，添加分割线 */
+	/* 分组容器 */
 	.group {
-		border-bottom: 1rpx solid #f0f0f0;
+		border-bottom: 1rpx solid var(--color-line);
 		padding: 10rpx 0;
 	}
 
@@ -918,149 +949,154 @@
 	/* 分组标题 */
 	.group-title {
 		font-size: 30rpx;
-		font-weight: bold;
-		color: #333;
+		font-weight: 600;
+		color: var(--color-title);
 		padding: 10rpx 0 6rpx 0;
 	}
 
 	/* 应发工资行加粗 */
 	.gross-row .label,
 	.gross-row .value {
-		font-weight: bold;
+		font-weight: 600;
 		font-size: 30rpx;
-		/* 稍大于普通行（28rpx） */
 	}
 
 	.real-salary-row {
 		display: flex;
 		justify-content: space-between;
 		font-size: 30rpx;
-		/* 与 detail-header 一致 */
-		font-weight: bold;
-		/* 加粗 */
+		font-weight: 600;
 		padding: 20rpx 0;
-		border-bottom: 1rpx solid #eee;
-		/* 与 detail-header 下边框一致 */
+		border-bottom: 1rpx solid var(--color-line);
+		border-top: 1rpx solid var(--color-gold);
+		margin-top: 10rpx;
 	}
 
 	.real-salary-label,
 	.real-salary-value {
-		color: #333;
-		/* 与 detail-header 文字颜色一致 */
+		color: var(--color-primary);
 	}
 
 	.reminder {
-		padding: 20rpx 24rpx;
-		margin-top: 20rpx;
-		background: #f9f9f9;
-		border-radius: 12rpx;
-		font-size: 24rpx;
-		color: #999;
-		line-height: 1.8;
-		text-align: justify;
-		border-left: 6rpx solid #f56c6c;
-	}
-
-	/* 原有 .row 样式保持不变，但可微调 */
-	.detail-body .row {
 		display: flex;
-		justify-content: space-between;
-		padding: 14rpx 0;
-		font-size: 28rpx;
-		border-bottom: 1rpx solid #f6f6f6;
+		padding: var(--gap-lg);
+		margin-top: var(--gap-md);
+		background: var(--color-gold-light);
+		border: 1rpx solid var(--color-gold);
+		border-radius: var(--radius-sm);
+		font-size: 24rpx;
+		color: #8B6C37;
+		line-height: 1.6;
+		text-align: justify;
 	}
 
-	.detail-body .row:last-child {
-		border-bottom: none;
+	.reminder-icon {
+		margin-right: 12rpx;
+		font-size: 32rpx;
 	}
 
-	/* ================= 明细容器（Flex 列，填满剩余空间） ================= */
+	/* 明细容器 */
 	.detail-container {
 		flex: 1;
 		display: flex;
 		flex-direction: column;
 		min-height: 0;
-		/* 防止内容撑大，允许 flex 收缩 */
 		overflow: hidden;
-		background: #fbfbfb;
+		background: transparent;
 	}
 
-	/* 滚动区域：flex:1 + height:0 撑满剩余高度，启用内部滚动 */
 	.detail-scroll {
 		flex: 1;
 		height: 0;
-		/* 配合 flex:1 正确计算高度 */
 		min-height: 0;
 		overflow: hidden;
-		/* 避免外部溢出 */
-		padding: 20rpx 20rpx 0 20rpx;
+		padding: var(--gap-lg) var(--gap-lg) 0;
 		box-sizing: border-box;
 	}
 
-	/* 薪资卡片样式（保持不变） */
+	/* 薪资卡片样式 */
 	.detail-card {
-		background: #fff;
-		padding: 20rpx;
-		border-radius: 16rpx;
-		margin-bottom: 20rpx;
+		background: var(--color-card);
+		padding: var(--gap-lg);
+		border-radius: var(--radius-lg);
+		margin-bottom: var(--gap-lg);
+		border: 1rpx solid var(--color-line);
+		box-shadow: var(--shadow-card);
 	}
 
 	.detail-header {
 		display: flex;
 		justify-content: space-between;
 		font-size: 32rpx;
-		font-weight: bold;
+		font-weight: 600;
 		padding-bottom: 20rpx;
-		border-bottom: 1rpx solid #eee;
+		border-bottom: 1rpx solid var(--color-line);
+		color: var(--color-title);
 	}
 
 	.detail-body .row {
 		display: flex;
 		justify-content: space-between;
 		padding: 14rpx 0;
-		border-bottom: 1rpx solid #f6f6f6;
+		border-bottom: 1rpx solid var(--color-line);
 		font-size: 28rpx;
 	}
 
-	.detail-body .row:last-child {
-		border-bottom: 1rpx solid #f6f6f6;
+	.detail-body .row .label {
+		color: var(--color-body);
+	}
+
+	.detail-body .row .value {
+		color: var(--color-title);
+		font-weight: 500;
 	}
 
 	.loading-detail {
-		text-align: center;
+		display: flex;
+		justify-content: center;
 		padding: 80rpx 0;
-		color: #999;
+		color: var(--color-placeholder);
+		font-size: 28rpx;
 	}
 
-	/* 签名按钮包装器：固定底部，不压缩 */
+	/* 签名按钮包装器 */
 	.btn-sign-wrapper {
 		flex-shrink: 0;
-		padding: 20rpx 20rpx 30rpx;
-		background: #fbfbfb;
+		padding: var(--gap-lg) 32rpx 40rpx;
+		background: transparent;
 		display: flex;
 		justify-content: center;
 	}
 
 	.btn-sign {
-		width: 80%;
-		background: #008ef6;
-		color: #fff;
-		border-radius: 50rpx;
-		height: 80rpx;
-		line-height: 80rpx;
-		font-size: 36rpx;
+		width: 100%;
+		background: var(--color-primary);
+		color: #ffffff;
+		border-radius: 48rpx;
+		height: 88rpx;
+		line-height: 88rpx;
+		font-size: 34rpx;
+		font-weight: 500;
 		border: none;
 		outline: none;
+		box-shadow: 0 8rpx 16rpx rgba(45, 80, 62, 0.2);
+		transition: all 0.2s;
 	}
 
-	/* ================= 签名板样式（未改动） ================= */
+	.btn-sign:active {
+		background: #203a2d;
+		transform: translateY(2rpx);
+		box-shadow: 0 4rpx 8rpx rgba(45, 80, 62, 0.2);
+	}
+
+	/* ================= 签名板样式 ================= */
 	.sign-board-full {
 		position: fixed;
 		top: 0;
 		left: 0;
 		width: 100%;
 		height: 100%;
-		background: #fbfbfb;
+		background: var(--color-bg);
 		z-index: 999;
 	}
 
@@ -1077,7 +1113,7 @@
 	}
 
 	.handWriting {
-		background: #fff;
+		background: #FFFFFF;
 		width: 100%;
 		height: 95vh;
 	}
@@ -1088,7 +1124,7 @@
 	}
 
 	.handCenter {
-		border: 4rpx dashed #e9e9e9;
+		border: 1rpx dashed var(--color-line);
 		flex: 5;
 		overflow: hidden;
 		box-sizing: border-box;
@@ -1097,7 +1133,8 @@
 	.handTitle {
 		transform: rotate(90deg);
 		flex: 1;
-		color: #666;
+		color: var(--color-body);
+		font-weight: 500;
 	}
 
 	.handBtn button {
@@ -1118,7 +1155,7 @@
 		top: 250rpx;
 		left: 0rpx;
 		transform: rotate(90deg);
-		color: #666;
+		color: var(--color-body);
 	}
 
 	.delBtn image {
@@ -1133,11 +1170,16 @@
 		left: -3rpx;
 		display: inline-flex;
 		transform: rotate(90deg);
-		background: #008ef6;
-		color: #fff;
+		background: var(--color-primary);
+		color: #ffffff;
 		margin-bottom: 30rpx;
 		text-align: center;
 		justify-content: center;
+		box-shadow: 0 4rpx 12rpx rgba(45, 80, 62, 0.2);
+	}
+
+	.subBtn:active {
+		background: #203a2d;
 	}
 
 	.previewBtn {
@@ -1145,7 +1187,7 @@
 		top: 375rpx;
 		left: 0rpx;
 		transform: rotate(90deg);
-		color: #666;
+		color: var(--color-body);
 	}
 
 	.undoBtn {
@@ -1153,7 +1195,7 @@
 		top: 500rpx;
 		left: 0rpx;
 		transform: rotate(90deg);
-		color: #666;
+		color: var(--color-body);
 	}
 
 	.closeBtn {
@@ -1161,7 +1203,7 @@
 		top: 625rpx;
 		left: 0rpx;
 		transform: rotate(90deg);
-		color: #666;
+		color: var(--color-body);
 	}
 
 	.black-select {
@@ -1187,6 +1229,6 @@
 		position: absolute;
 		top: 60rpx;
 		left: 18rpx;
-		border: 1px solid #ddd;
+		border: 1rpx solid var(--color-line);
 	}
 </style>

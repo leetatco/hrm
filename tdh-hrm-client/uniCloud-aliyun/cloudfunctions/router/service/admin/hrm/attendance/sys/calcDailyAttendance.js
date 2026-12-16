@@ -386,7 +386,7 @@ function calcOneDay(employeeId, dateStr, util, params, exemptionMap, empInfoMap,
 			};
 		}
 
-		// 既没打卡，也没假勤 -> 记旷工
+		// 既没打卡，也没假勤 -> 记旷工(因分点上班灵活多变，记旷工时间为0，便于在月考勤时可以用加班时间来补)		
 		const standardMinutes = shouldAttendMinutes || groupStandardMinutes || 480;
 		const record = buildRecord({
 			employeeId,
@@ -402,7 +402,7 @@ function calcOneDay(employeeId, dateStr, util, params, exemptionMap, empInfoMap,
 			actualAttendMinutes: 0,
 			lateMinutes: 0,
 			earlyMinutes: 0,
-			absentMinutes: standardMinutes,
+			absentMinutes: 0,
 			restMinutes: 0,
 			overtimeMinutes: 0,
 			overtimeCompensatoryMinutes: 0,
@@ -542,6 +542,8 @@ function calcOneDay(employeeId, dateStr, util, params, exemptionMap, empInfoMap,
 			outAfter, params);
 	}
 
+	console.log("matchResult:", matchResult)
+
 	// =========================================================
 	// ★ 统一收尾：状态判定
 	// =========================================================
@@ -612,6 +614,7 @@ function calcOneDay(employeeId, dateStr, util, params, exemptionMap, empInfoMap,
 			if (actualWorkMinutes < standardMinutes) {
 				absentMinutes = standardMinutes - actualWorkMinutes;
 				attendanceStatus = 0; // 工时不够算异常
+				console.log(888888888, actualWorkMinutes, standardMinutes)
 			} else if (actualWorkMinutes > standardMinutes) {
 				// 工时超出了，超出的部分算加班
 				otMinutes = actualWorkMinutes - standardMinutes;
@@ -639,7 +642,8 @@ function calcOneDay(employeeId, dateStr, util, params, exemptionMap, empInfoMap,
 		}
 	}
 
-	// 最终计算	
+	
+	// 最终计算(常规班次计算工时)	
 	let punchWorkMinutes = actualWorkMinutes;
 	if (shift?.shift_type !== 3) {
 		punchWorkMinutes = 0;
@@ -647,6 +651,8 @@ function calcOneDay(employeeId, dateStr, util, params, exemptionMap, empInfoMap,
 			if (seg.clock_in && seg.clock_out) punchWorkMinutes += toMinutes(seg.clock_out) - toMinutes(seg.clock_in);
 		}
 	}
+	
+	console.log("punchWorkMinutes:", punchWorkMinutes);
 
 	// ★ 新增修改：如果是休息日加班，迟到早退全部清零
 	if (isRestDayOvertime) {
@@ -673,13 +679,23 @@ function calcOneDay(employeeId, dateStr, util, params, exemptionMap, empInfoMap,
 		} else {
 			// 常规班次休息日加班：应出勤 = 申请时长（如果没申请单，应出勤为0，全算加班）
 			finalShouldAttend = applyTotalMinutes > 0 ? applyTotalMinutes : 0;
-			finalPunchWork = applyTotalMinutes > 0 ? overtimeMinutesFromRecord : actualWorkMinutes;
+			finalPunchWork = applyTotalMinutes > 0 ? overtimeMinutesFromRecord : punchWorkMinutes;
 		}
 	} else {
 		// 【场景：工作日】
-		finalShouldAttend = standardMinutes;
-		finalPunchWork = standardMinutes + Math.max(0, otMinutes); // 如果有超出标准工时的，算作加班
+		if (shift?.shift_type === 3) {
+			// 异常工时算0，因为实际打卡时间已有计算
+			finalShouldAttend = standardMinutes;
+			finalPunchWork = actualWorkMinutes;
+			absentMinutes = 0;
+		} else {
+			finalShouldAttend = standardMinutes;
+			finalPunchWork = punchWorkMinutes;
+		}
+
 	}
+
+
 
 	const actualAttendMinutes = calcActualAttendMinutes({
 		shouldAttendMinutes: finalShouldAttend,
@@ -690,6 +706,8 @@ function calcOneDay(employeeId, dateStr, util, params, exemptionMap, empInfoMap,
 		leaveMinutes,
 		absentMinutes
 	});
+
+	console.log(888888888, actualWorkMinutes, standardMinutes, finalShouldAttend, finalPunchWork, actualAttendMinutes)
 
 	const usedRemedyRecords = remedyList.filter(r => r.used).map(r => ({
 		miss_type: r.miss_type,

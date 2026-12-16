@@ -1,7 +1,5 @@
 <template>
 	<view class="page">
-		<!-- 使用uView的状态栏组件 -->
-		<u-status-bar bgColor="transparent"></u-status-bar>
 		<view class="account-management">
 			<!-- 用户头像设置 -->
 			<view class="list-section">
@@ -12,7 +10,7 @@
 						<u-avatar
 							:src="vk.getVuex('$user.userInfo').avatar?vk.getVuex('$user.userInfo').avatar:defaultAvatar"
 							size="80" mode="aspectFill" shape="circle"></u-avatar>
-						<u-icon name="arrow-right" color="#999" size="24"></u-icon>
+						<u-icon name="arrow-right" color="#B89D6A" size="24"></u-icon>
 					</view>
 				</view>
 			</view>
@@ -23,10 +21,12 @@
 
 				<view class="list-item" @click="goto">
 					<view class="item-left">
-						<u-icon name="lock" size="44" color="#2979ff"></u-icon>
+						<view class="icon-wrapper" style="background: var(--color-primary-light); border: 1rpx solid var(--color-gold);">
+							<u-icon name="lock" size="36" color="#2D503E"></u-icon>
+						</view>
 						<text class="item-label">修改密码</text>
 					</view>
-					<u-icon name="arrow-right" color="#999" size="24"></u-icon>
+					<u-icon name="arrow-right" color="#B89D6A" size="24"></u-icon>
 				</view>
 			</view>
 
@@ -36,10 +36,12 @@
 
 				<view class="list-item" @click="bindLogout">
 					<view class="item-left">
-						<u-icon name="swap" size="44" color="#ff4444"></u-icon>
+						<view class="icon-wrapper" style="background: var(--color-primary-light); border: 1rpx solid var(--color-gold);">
+							<u-icon name="account" size="36" color="#2D503E"></u-icon>
+						</view>
 						<text class="item-label">切换账号</text>
 					</view>
-					<u-icon name="arrow-right" color="#999" size="24"></u-icon>
+					<u-icon name="arrow-right" color="#B89D6A" size="24"></u-icon>
 				</view>
 			</view>
 
@@ -71,7 +73,8 @@
 
 		<!-- 头像裁剪组件 -->
 		<u-modal v-if="showCropModal" v-model="showCropModal" :show-cancel-button="true" :show-confirm-button="true"
-			confirm-text="确认上传" cancel-text="取消" @confirm="confirmCrop" @cancel="cancelCrop" title="裁剪头像">
+			confirm-text="确认上传" cancel-text="取消" @confirm="confirmCrop" @cancel="cancelCrop" title="裁剪头像"
+			bgColor="#F8F6F1" confirmColor="#2D503E" cancelColor="#949494">
 			<view class="crop-container">
 				<image :src="tempAvatarPath" mode="aspectFit" style="width: 100%; height: 400rpx;"></image>
 				<view class="crop-tips">
@@ -81,7 +84,7 @@
 		</u-modal>
 
 		<!-- 加载中 -->
-		<u-loading-page :loading="isUploading" loading-text="头像上传中..."></u-loading-page>
+		<u-loading-page :loading="isUploading" loading-text="头像上传中..." color="#B89D6A" bgColor="#F8F6F1"></u-loading-page>
 	</view>
 </template>
 
@@ -302,115 +305,165 @@
 </script>
 
 <style lang="scss" scoped>
-	.page {
-		min-height: 100vh;
-		background: linear-gradient(180deg, #f5f7fa 0%, #ffffff 100%);
+	/* ============================================================
+	   高端餐饮 · Fine Dining 主题变量
+	============================================================ */
+	:root {
+	  --color-primary: #2D503E;           /* 主色：深墨绿 */
+	  --color-primary-light: #E8F0EC;     /* 浅墨绿底色 */
+	  --color-gold: #B89D6A;              /* 哑金 */
+	  --color-gold-light: #F6F1E8;        /* 米金底色 */
+	  --color-bg: #F8F6F1;                /* 象牙米背景 */
+	  --color-card: #FFFFFF;
+	  --color-title: #222222;
+	  --color-body: #555555;
+	  --color-placeholder: #949494;
+	  --color-line: #E4E1D9;              /* 浅茶灰分割线 */
+	  --shadow-card: 0 8rpx 24rpx rgba(45, 80, 62, 0.06);
+	  --shadow-hover: 0 14rpx 36rpx rgba(45, 80, 62, 0.10);
+	  --radius-lg: 20rpx;
+	  --radius-md: 16rpx;
+	  --radius-sm: 12rpx;
+	  --gap-xs: 8rpx;
+	  --gap-sm: 12rpx;
+	  --gap-md: 16rpx;
+	  --gap-lg: 24rpx;
+	  --gap-xl: 32rpx;
 	}
 
-	.custom-nav-bar {
-		height: 88rpx;
+	.page {
+		min-height: 100vh;
+		background-color: var(--color-bg);
+		background-image:
+			radial-gradient(circle at 12% 10%, rgba(45, 80, 62, 0.04) 0, transparent 30%),
+			radial-gradient(circle at 86% 20%, rgba(184, 157, 106, 0.05) 0, transparent 26%);
+		padding-bottom: 120rpx;
+		box-sizing: border-box;
+	}
+
+	.account-management {
+		padding: var(--gap-lg);
+	}
+
+	/* ============================================================
+	   统一卡片样式
+	============================================================ */
+	.list-section,
+	.user-info-section {
+		background: var(--color-card);
+		border-radius: var(--radius-lg);
+		margin-bottom: var(--gap-lg);
+		padding: 0 32rpx;
+		border: 1rpx solid var(--color-line);
+		box-shadow: var(--shadow-card);
+		overflow: hidden;
+	}
+
+	.list-title {
+		font-size: 28rpx;
+		font-weight: 600;
+		color: var(--color-title);
+		padding: 32rpx 0 24rpx;
+		border-bottom: 1rpx solid var(--color-line);
 		display: flex;
 		align-items: center;
-		background: #ffffff;
-		box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
 
-		.nav-bar-content {
-			width: 100%;
-			padding: 0 32rpx;
+		&::before {
+			content: '';
+			display: inline-block;
+			width: 6rpx;
+			height: 24rpx;
+			background: var(--color-gold);
+			border-radius: 3rpx;
+			margin-right: 12rpx;
+		}
+	}
+
+	/* ============================================================
+	   列表项样式
+	============================================================ */
+	.avatar-item,
+	.list-item {
+		height: 120rpx;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		border-bottom: 1rpx solid var(--color-line);
+
+		&:last-child {
+			border-bottom: none;
+		}
+
+		.item-label {
+			font-size: 32rpx;
+			color: var(--color-title);
+		}
+
+		.item-right {
 			display: flex;
 			align-items: center;
-			justify-content: space-between;
 
-			.nav-title {
-				font-size: 36rpx;
-				font-weight: bold;
-				color: #333333;
+			::v-deep .u-avatar {
+				margin-right: 24rpx;
+				border: 2rpx solid var(--color-gold-light);
 			}
 		}
 	}
 
-	.account-management {
-		padding: 32rpx;
-	}
+	.list-item {
+		height: 100rpx;
+		transition: background 0.2s;
 
-	.list-section {
-		background: #ffffff;
-		border-radius: 24rpx;
-		margin-bottom: 22rpx;
-		padding: 0 32rpx;
-		box-shadow: 0 4rpx 24rpx rgba(0, 0, 0, 0.04);
-
-		.list-title {
-			font-size: 28rpx;
-			color: #999999;
-			padding: 32rpx 0 24rpx;
-			border-bottom: 1rpx solid #f0f0f0;
+		&:active {
+			background: rgba(45, 80, 62, 0.04);
 		}
 
-		.avatar-item {
-			height: 120rpx;
+		.item-left {
 			display: flex;
 			align-items: center;
-			justify-content: space-between;
-			border-bottom: 1rpx solid #f0f0f0;
 
-			&:last-child {
-				border-bottom: none;
+			.icon-wrapper {
+				width: 56rpx;
+				height: 56rpx;
+				border-radius: 12rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				margin-right: 20rpx;
 			}
 
 			.item-label {
 				font-size: 32rpx;
-				color: #333333;
-			}
-
-			.item-right {
-				display: flex;
-				align-items: center;
-
-				::v-deep .u-avatar {
-					margin-right: 24rpx;
-					border: 2rpx solid #f0f0f0;
-				}
-			}
-		}
-
-		.list-item {
-			height: 100rpx;
-			display: flex;
-			align-items: center;
-			justify-content: space-between;
-			border-bottom: 1rpx solid #f0f0f0;
-
-			&:last-child {
-				border-bottom: none;
-			}
-
-			.item-left {
-				display: flex;
-				align-items: center;
-
-				.item-label {
-					font-size: 32rpx;
-					color: #333333;
-					margin-left: 24rpx;
-				}
+				color: var(--color-title);
 			}
 		}
 	}
 
+	/* ============================================================
+	   用户信息展示
+	============================================================ */
 	.user-info-section {
-		background: #ffffff;
-		border-radius: 24rpx;
 		padding: 32rpx;
-		box-shadow: 0 4rpx 24rpx rgba(0, 0, 0, 0.04);
 
 		.info-title {
-			font-size: 32rpx;
-			font-weight: bold;
-			color: #333333;
-			margin-bottom: 32rpx;
+			font-size: 30rpx;
+			font-weight: 600;
+			color: var(--color-title);
+			margin-bottom: 24rpx;
 			padding-bottom: 24rpx;
-			border-bottom: 1rpx solid #f0f0f0;
+			border-bottom: 1rpx solid var(--color-line);
+			display: flex;
+			align-items: center;
+
+			&::before {
+				content: '';
+				display: inline-block;
+				width: 6rpx;
+				height: 24rpx;
+				background: var(--color-gold);
+				border-radius: 3rpx;
+				margin-right: 12rpx;
+			}
 		}
 
 		.info-item {
@@ -418,7 +471,7 @@
 			justify-content: space-between;
 			align-items: center;
 			padding: 24rpx 0;
-			border-bottom: 1rpx solid #f0f0f0;
+			border-bottom: 1rpx solid var(--color-line);
 
 			&:last-child {
 				border-bottom: none;
@@ -426,24 +479,27 @@
 
 			.info-label {
 				font-size: 28rpx;
-				color: #666666;
+				color: var(--color-body);
 			}
 
 			.info-value {
 				font-size: 28rpx;
-				color: #333333;
+				color: var(--color-title);
 				max-width: 60%;
 				text-align: right;
 
 				&.uid {
 					font-size: 24rpx;
-					color: #999999;
+					color: var(--color-placeholder);
 					word-break: break-all;
 				}
 			}
 		}
 	}
 
+	/* ============================================================
+	   裁剪弹窗
+	============================================================ */
 	.crop-container {
 		width: 100%;
 		padding: 32rpx;
@@ -452,46 +508,41 @@
 			margin-top: 32rpx;
 			text-align: center;
 			font-size: 24rpx;
-			color: #999999;
+			color: var(--color-placeholder);
 		}
 	}
 
-	/* 响应式调整 */
+	/* ============================================================
+	   响应式适配
+	============================================================ */
 	@media (max-width: 768px) {
 		.account-management {
-			padding: 24rpx;
+			padding: 20rpx;
 		}
 
-		.list-section {
+		.list-section,
+		.user-info-section {
 			padding: 0 24rpx;
-
-			.avatar-item {
-				.item-label {
-					font-size: 28rpx;
-				}
-			}
-
-			.list-item {
-				.item-left {
-					.item-label {
-						font-size: 28rpx;
-						margin-left: 20rpx;
-					}
-				}
-			}
+			margin-bottom: 20rpx;
 		}
 
+		.avatar-item,
+		.list-item {
+			height: 100rpx;
+
+			.item-label {
+				font-size: 28rpx;
+			}
+		}
+		
 		.user-info-section {
 			padding: 24rpx;
+		}
 
-			.info-item {
-				.info-label {
-					font-size: 26rpx;
-				}
-
-				.info-value {
-					font-size: 26rpx;
-				}
+		.info-item {
+			.info-label,
+			.info-value {
+				font-size: 26rpx;
 			}
 		}
 	}

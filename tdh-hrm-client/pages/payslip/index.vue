@@ -2,17 +2,28 @@
 	<scroll-view class="unsign-list" scroll-y :refresher-enabled="true" :refresher-triggered="refreshing"
 		@refresherrefresh="onRefresh">
 		<!-- uView 自定义下拉刷新组件 -->
-		<u-refresh slot="refresher" :refresher-triggered="refreshing" @refresh="onRefresh"></u-refresh>
+		<u-refresh slot="refresher" :refresher-triggered="refreshing" @refresh="onRefresh" color="#B89D6A"></u-refresh>
+		
 		<!-- 加载状态 -->
-		<view v-if="loading" class="status-text">加载中...</view>
+		<view v-if="loading" class="status-text">
+			<u-loading-icon mode="circle" text="加载中..." color="#B89D6A"></u-loading-icon>
+		</view>
+		
 		<!-- 空状态 -->
-		<view v-else-if="list.length === 0"><u-empty text="暂无待签薪资" mode="list"></u-empty></view>
+		<view v-else-if="list.length === 0" class="empty-state">
+			<u-empty text="暂无待签薪资" mode="list" color="#949494"></u-empty>
+		</view>
+		
 		<!-- 列表 -->
 		<view v-else class="list">
 			<view v-for="item in list" :key="item._id" class="item" @click="goSign(item)">
-				<text class="ym">{{ formatDate(item.attendance_ym) }}</text>
-				<text class="name">{{ item.employee_name }}</text>
-				<text class="sign-badge">待签名</text>
+				<view class="item-left">
+					<text class="ym">{{ formatDate(item.attendance_ym) }}</text>
+					<text class="name">{{ item.employee_name }}</text>
+				</view>
+				<view class="sign-badge">
+					<text>待签名</text>
+				</view>
 			</view>
 		</view>
 	</scroll-view>
@@ -95,48 +106,110 @@
 	};
 </script>
 
-<style scoped>
-	.unsign-list {
-		height: 100vh;
-		background: #f5f5f5;
-		box-sizing: border-box;
-		padding: 30rpx;
+<style lang="scss" scoped>
+	/* ============================================================
+	   高端餐饮 · Fine Dining 主题变量
+	============================================================ */
+	:root {
+	  --color-primary: #2D503E;           /* 主色：深墨绿 */
+	  --color-primary-light: #E8F0EC;     /* 浅墨绿底色 */
+	  --color-gold: #B89D6A;              /* 哑金 */
+	  --color-gold-light: #F6F1E8;        /* 米金底色 */
+	  --color-bg: #F8F6F1;                /* 象牙米背景 */
+	  --color-card: #FFFFFF;
+	  --color-title: #222222;
+	  --color-body: #555555;
+	  --color-placeholder: #949494;
+	  --color-line: #E4E1D9;              /* 浅茶灰分割线 */
+	  --shadow-card: 0 8rpx 24rpx rgba(45, 80, 62, 0.06);
+	  --shadow-hover: 0 14rpx 36rpx rgba(45, 80, 62, 0.10);
+	  --radius-lg: 20rpx;
+	  --radius-md: 16rpx;
+	  --radius-sm: 12rpx;
+	  --gap-xs: 8rpx;
+	  --gap-sm: 12rpx;
+	  --gap-md: 16rpx;
+	  --gap-lg: 24rpx;
+	  --gap-xl: 32rpx;
 	}
 
+	/* 页面容器 */
+	.unsign-list {
+		height: 100vh;
+		background-color: var(--color-bg);
+		background-image:
+			radial-gradient(circle at 12% 10%, rgba(45, 80, 62, 0.04) 0, transparent 30%),
+			radial-gradient(circle at 86% 20%, rgba(184, 157, 106, 0.05) 0, transparent 26%);
+		box-sizing: border-box;
+		padding: var(--gap-lg);
+	}
+
+	/* 加载中文字 */
 	.status-text {
-		text-align: center;
+		display: flex;
+		justify-content: center;
 		padding-top: 200rpx;
-		color: #999;
+		color: var(--color-placeholder);
 		font-size: 32rpx;
 	}
 
-	.list .item {
-		background: #fff;
-		padding: 30rpx 40rpx;
-		margin-bottom: 20rpx;
-		border-radius: 16rpx;
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.04);
+	/* 空状态 */
+	.empty-state {
+		padding-top: 100rpx;
 	}
 
-	.ym {
-		font-size: 34rpx;
-		font-weight: 600;
-		color: #333;
-	}
+	/* ============================================================
+	   列表区域
+	============================================================ */
+	.list {
+		.item {
+			background: var(--color-card);
+			padding: 32rpx 40rpx;
+			margin-bottom: var(--gap-md);
+			border-radius: var(--radius-md);
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			box-shadow: var(--shadow-card);
+			border: 1rpx solid var(--color-line);
+			transition: all 0.22s ease;
 
-	.name {
-		color: #666;
-		font-size: 28rpx;
-	}
+			&:active {
+				background: #FFFEFB;
+				transform: translateY(2rpx);
+				box-shadow: var(--shadow-hover);
+			}
 
-	.sign-badge {
-		background: #f56c6c;
-		color: #fff;
-		padding: 6rpx 24rpx;
-		border-radius: 30rpx;
-		font-size: 24rpx;
+			.item-left {
+				display: flex;
+				flex-direction: column;
+				gap: var(--gap-xs);
+
+				.ym {
+					font-size: 34rpx;
+					font-weight: 600;
+					color: var(--color-title);
+					letter-spacing: 0.5rpx;
+				}
+
+				.name {
+					color: var(--color-body);
+					font-size: 26rpx;
+				}
+			}
+
+			.sign-badge {
+				background: var(--color-primary-light);
+				color: var(--color-primary);
+				border: 1rpx solid var(--color-gold);
+				padding: 8rpx 24rpx;
+				border-radius: 30rpx;
+				font-size: 24rpx;
+				font-weight: 500;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+			}
+		}
 	}
 </style>

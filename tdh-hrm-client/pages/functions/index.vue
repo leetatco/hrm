@@ -3,16 +3,17 @@
 	<view class="functions-container">
 		<!-- 搜索栏 -->
 		<view class="search-bar">
-			<u-search 
-				v-model="keyword" 
-				placeholder="搜索功能名称" 
-				@search="handleSearch" 
-				@clear="handleClear" 
-				shape="round" 
-				bg-color="#f5f5f5" 
-				height="70" 
-				:showAction="false"
-			></u-search>
+			<view class="search-box">
+				<u-search 
+					v-model="keyword" 
+					placeholder="搜索功能名称" 
+					@search="handleSearch" 
+					@clear="handleClear" 
+					shape="round" 
+					height="70" 
+					:showAction="false"
+				></u-search>
+			</view>
 		</view>
 
 		<!-- 功能网格 -->
@@ -42,7 +43,7 @@
 		</view>
 
 		<!-- 空状态 -->
-		<u-empty v-if="!loading && functionList.length === 0" text="暂无功能" mode="list"></u-empty>
+		<u-empty v-if="!loading && functionList.length === 0" text="暂无功能" mode="list" color="#949494"></u-empty>
 
 		<!-- 加载更多 -->
 		<u-loadmore 
@@ -50,6 +51,7 @@
 			:status="loadStatus" 
 			:icon-type="loadIconType" 
 			@loadmore="loadMore" 
+			color="#949494"
 		/>
 	</view>
 </template>
@@ -66,8 +68,8 @@
 				total: 0,             // 总条数
 				loading: false,       // 是否加载中
 				loadStatus: 'loadmore', // loadmore状态
-				// 颜色池（用于占位图标）
-				colorPool: ['#2979ff', '#19be6b', '#ff9900', '#e74c3c', '#9b59b6', '#1abc9c', '#e67e22', '#3498db']
+				// 颜色池（用于占位图标，已替换为高端餐饮主题色系）
+				colorPool: ['#2D503E', '#B89D6A', '#4A6B58', '#8B6C37', '#6B7F72', '#A68B5B', '#3D5A4C', '#C4A878']
 			}
 		},
 		computed: {
@@ -204,38 +206,98 @@
 </script>
 
 <style lang="scss" scoped>
+	/* ============================================================
+	   高端餐饮 · Fine Dining 主题变量
+	============================================================ */
+	:root {
+	  --color-primary: #2D503E;           /* 主色：深墨绿 */
+	  --color-primary-light: #E8F0EC;     /* 浅墨绿底色 */
+	  --color-gold: #B89D6A;              /* 哑金 */
+	  --color-gold-light: #F6F1E8;        /* 米金底色 */
+	  --color-bg: #F8F6F1;                /* 象牙米背景 */
+	  --color-card: #FFFFFF;
+	  --color-title: #222222;
+	  --color-body: #555555;
+	  --color-placeholder: #949494;
+	  --color-line: #E4E1D9;              /* 浅茶灰分割线 */
+	  --shadow-card: 0 8rpx 24rpx rgba(45, 80, 62, 0.06);
+	  --shadow-hover: 0 14rpx 36rpx rgba(45, 80, 62, 0.10);
+	  --radius-lg: 20rpx;
+	  --radius-md: 16rpx;
+	  --radius-sm: 12rpx;
+	  --gap-xs: 8rpx;
+	  --gap-sm: 12rpx;
+	  --gap-md: 16rpx;
+	  --gap-lg: 24rpx;
+	  --gap-xl: 32rpx;
+	}
+
 	.functions-container {
 		min-height: 100vh;
-		background-color: #f5f5f5;
+		background-color: var(--color-bg);
+		background-image:
+			radial-gradient(circle at 12% 10%, rgba(45, 80, 62, 0.04) 0, transparent 30%),
+			radial-gradient(circle at 86% 20%, rgba(184, 157, 106, 0.05) 0, transparent 26%);
 		padding-bottom: 30rpx;
 
+		/* 搜索栏：去掉白底，利用外层包裹法 */
 		.search-bar {
-			padding: 20rpx 20rpx;
-			background-color: #ffffff;
-			margin-bottom: 20rpx;
+			padding: var(--gap-lg) var(--gap-lg) var(--gap-md);
+			background-color: transparent;
+
+			.search-box {
+				border-radius: 38rpx !important;
+				border: 1rpx solid var(--color-gold) !important;
+				background: transparent;
+				overflow: hidden;
+				
+				::v-deep .u-search {
+					background: transparent !important;
+					padding: 0 !important;
+					margin: 0 !important;
+				}
+				::v-deep .u-search__content {
+					background: transparent !important;
+					border: none !important;
+				}
+				::v-deep .u-search__content__input {
+					background: transparent !important;
+					font-size: 26rpx !important;
+					color: var(--color-title) !important;
+				}
+				::v-deep .u-search__content__icon {
+					color: var(--color-placeholder) !important;
+				}
+			}
 		}
 
+		/* 功能网格卡片 */
 		.function-grid {
-			background-color: #ffffff;
-			margin: 0 20rpx;
-			border-radius: 20rpx;
-			padding: 20rpx 0 10rpx;
-			box-shadow: 0 2rpx 16rpx rgba(0, 0, 0, 0.04);
+			background: var(--color-card);
+			margin: 0 var(--gap-lg);
+			border-radius: var(--radius-lg);
+			padding: var(--gap-lg) 0 var(--gap-md);
+			box-shadow: var(--shadow-card);
+			border: 1rpx solid var(--color-line);
+			overflow: hidden;
 
 			.grid-item {
 				display: flex;
 				flex-direction: column;
 				align-items: center;
-				padding: 10rpx 0;
+				padding: var(--gap-sm) 0;
 				position: relative;
 
 				.icon-wrapper {
 					width: 90rpx;
 					height: 90rpx;
-					border-radius: 18rpx;
+					border-radius: var(--radius-md);
 					overflow: hidden;
-					margin-bottom: 12rpx;
+					margin-bottom: var(--gap-sm);
 					flex-shrink: 0;
+					background: var(--color-primary-light);
+					border: 1rpx solid var(--color-gold);
+					box-shadow: 0 4rpx 12rpx rgba(45, 80, 62, 0.06);
 
 					.func-icon {
 						width: 100%;
@@ -249,7 +311,7 @@
 						display: flex;
 						align-items: center;
 						justify-content: center;
-						border-radius: 18rpx;
+						border-radius: var(--radius-md);
 
 						.placeholder-text {
 							font-size: 36rpx;
@@ -261,10 +323,10 @@
 
 				.func-name {
 					font-size: 24rpx;
-					color: #333;
+					color: var(--color-body);
 					text-align: center;
-					line-height: 1.2;
-					max-width: 100rpx;
+					line-height: 1.3;
+					max-width: 110rpx;
 					word-break: break-all;
 				}
 

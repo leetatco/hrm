@@ -163,13 +163,14 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     a: common_vendor.p({
       type: "info-filled",
       size: "32",
-      color: "#ff9f43"
+      color: "#B89D6A"
     }),
     b: $data.empty
   }, $data.empty ? {
     c: common_vendor.p({
       text: "暂无打卡点，点击下方按钮添加",
-      mode: "list"
+      mode: "list",
+      color: "#949494"
     })
   } : {}, {
     d: common_vendor.f($data.setDatas, (item, index, i0) => {
@@ -196,12 +197,12 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     e: common_vendor.p({
       name: "edit-pen",
       size: "36",
-      color: "#2d8cff"
+      color: "#2D503E"
     }),
     f: common_vendor.p({
       name: "trash",
       size: "36",
-      color: "#f44336"
+      color: "#E74C3C"
     }),
     g: common_vendor.p({
       type: $data.loadmoreType
@@ -215,7 +216,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     j: common_vendor.o(($event) => $options.toSetting({
       id: "",
       type: "add"
-    }), "07")
+    }), "d5")
   });
 }
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-1e2e1e82"]]);

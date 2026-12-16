@@ -1,271 +1,315 @@
+/* 文字尺寸 */
+/*文字颜色*/
+/* 边框颜色 */
+/* 图片加载中颜色 */
+/* ============================================================
+   高端餐饮 · Fine Dining 主题变量
+============================================================ */
+.data-v-6b50e336:root {
+  --color-primary: #2D503E;
+  /* 主色：深墨绿 */
+  --color-primary-light: #E8F0EC;
+  /* 浅墨绿底色 */
+  --color-gold: #B89D6A;
+  /* 哑金 */
+  --color-gold-light: #F6F1E8;
+  /* 米金底色 */
+  --color-bg: #F8F6F1;
+  /* 象牙米背景 */
+  --color-card: #FFFFFF;
+  --color-title: #222222;
+  --color-body: #555555;
+  --color-placeholder: #949494;
+  --color-line: #E4E1D9;
+  /* 浅茶灰分割线 */
+  --shadow-card: 0 8rpx 24rpx rgba(45, 80, 62, 0.06);
+  --shadow-hover: 0 14rpx 36rpx rgba(45, 80, 62, 0.10);
+  --radius-lg: 20rpx;
+  --radius-md: 16rpx;
+  --radius-sm: 12rpx;
+  --gap-xs: 8rpx;
+  --gap-sm: 12rpx;
+  --gap-md: 16rpx;
+  --gap-lg: 24rpx;
+  --gap-xl: 32rpx;
+}
+
 /* 全局基础 */
-page {
-		height: 100%;
-		overflow: hidden;
-		background: #fbfbfb;
+page.data-v-6b50e336 {
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--color-bg);
 }
-.sign-page {
-		height: 100vh;
-		background: #fbfbfb;
-		display: flex;
-		flex-direction: column;
-}
-
-	/* 分组容器，添加分割线 */
-.group {
-		border-bottom: 1rpx solid #f0f0f0;
-		padding: 10rpx 0;
-}
-.group:last-child {
-		border-bottom: none;
+.sign-page.data-v-6b50e336 {
+  height: 100vh;
+  background-color: var(--color-bg);
+  background-image: radial-gradient(circle at 12% 10%, rgba(45, 80, 62, 0.04) 0, transparent 30%), radial-gradient(circle at 86% 20%, rgba(184, 157, 106, 0.05) 0, transparent 26%);
+  display: flex;
+  flex-direction: column;
 }
 
-	/* 分组标题 */
-.group-title {
-		font-size: 30rpx;
-		font-weight: bold;
-		color: #333;
-		padding: 10rpx 0 6rpx 0;
+/* 分组容器 */
+.group.data-v-6b50e336 {
+  border-bottom: 1rpx solid var(--color-line);
+  padding: 10rpx 0;
+}
+.group.data-v-6b50e336:last-child {
+  border-bottom: none;
 }
 
-	/* 应发工资行加粗 */
-.gross-row .label,
-	.gross-row .value {
-		font-weight: bold;
-		font-size: 30rpx;
-		/* 稍大于普通行（28rpx） */
-}
-.real-salary-row {
-		display: flex;
-		justify-content: space-between;
-		font-size: 30rpx;
-		/* 与 detail-header 一致 */
-		font-weight: bold;
-		/* 加粗 */
-		padding: 20rpx 0;
-		border-bottom: 1rpx solid #eee;
-		/* 与 detail-header 下边框一致 */
-}
-.real-salary-label,
-	.real-salary-value {
-		color: #333;
-		/* 与 detail-header 文字颜色一致 */
-}
-.reminder {
-		padding: 20rpx 24rpx;
-		margin-top: 20rpx;
-		background: #f9f9f9;
-		border-radius: 12rpx;
-		font-size: 24rpx;
-		color: #999;
-		line-height: 1.8;
-		text-align: justify;
-		border-left: 6rpx solid #f56c6c;
+/* 分组标题 */
+.group-title.data-v-6b50e336 {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--color-title);
+  padding: 10rpx 0 6rpx 0;
 }
 
-	/* 原有 .row 样式保持不变，但可微调 */
-.detail-body .row {
-		display: flex;
-		justify-content: space-between;
-		padding: 14rpx 0;
-		font-size: 28rpx;
-		border-bottom: 1rpx solid #f6f6f6;
+/* 应发工资行加粗 */
+.gross-row .label.data-v-6b50e336,
+.gross-row .value.data-v-6b50e336 {
+  font-weight: 600;
+  font-size: 30rpx;
 }
-.detail-body .row:last-child {
-		border-bottom: none;
+.real-salary-row.data-v-6b50e336 {
+  display: flex;
+  justify-content: space-between;
+  font-size: 30rpx;
+  font-weight: 600;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid var(--color-line);
+  border-top: 1rpx solid var(--color-gold);
+  margin-top: 10rpx;
 }
-
-	/* ================= 明细容器（Flex 列，填满剩余空间） ================= */
-.detail-container {
-		flex: 1;
-		display: flex;
-		flex-direction: column;
-		min-height: 0;
-		/* 防止内容撑大，允许 flex 收缩 */
-		overflow: hidden;
-		background: #fbfbfb;
+.real-salary-label.data-v-6b50e336,
+.real-salary-value.data-v-6b50e336 {
+  color: var(--color-primary);
 }
-
-	/* 滚动区域：flex:1 + height:0 撑满剩余高度，启用内部滚动 */
-.detail-scroll {
-		flex: 1;
-		height: 0;
-		/* 配合 flex:1 正确计算高度 */
-		min-height: 0;
-		overflow: hidden;
-		/* 避免外部溢出 */
-		padding: 20rpx 20rpx 0 20rpx;
-		box-sizing: border-box;
+.reminder.data-v-6b50e336 {
+  display: flex;
+  padding: var(--gap-lg);
+  margin-top: var(--gap-md);
+  background: var(--color-gold-light);
+  border: 1rpx solid var(--color-gold);
+  border-radius: var(--radius-sm);
+  font-size: 24rpx;
+  color: #8B6C37;
+  line-height: 1.6;
+  text-align: justify;
 }
-
-	/* 薪资卡片样式（保持不变） */
-.detail-card {
-		background: #fff;
-		padding: 20rpx;
-		border-radius: 16rpx;
-		margin-bottom: 20rpx;
-}
-.detail-header {
-		display: flex;
-		justify-content: space-between;
-		font-size: 32rpx;
-		font-weight: bold;
-		padding-bottom: 20rpx;
-		border-bottom: 1rpx solid #eee;
-}
-.detail-body .row {
-		display: flex;
-		justify-content: space-between;
-		padding: 14rpx 0;
-		border-bottom: 1rpx solid #f6f6f6;
-		font-size: 28rpx;
-}
-.detail-body .row:last-child {
-		border-bottom: 1rpx solid #f6f6f6;
-}
-.loading-detail {
-		text-align: center;
-		padding: 80rpx 0;
-		color: #999;
+.reminder-icon.data-v-6b50e336 {
+  margin-right: 12rpx;
+  font-size: 32rpx;
 }
 
-	/* 签名按钮包装器：固定底部，不压缩 */
-.btn-sign-wrapper {
-		flex-shrink: 0;
-		padding: 20rpx 20rpx 30rpx;
-		background: #fbfbfb;
-		display: flex;
-		justify-content: center;
+/* 明细容器 */
+.detail-container.data-v-6b50e336 {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: transparent;
 }
-.btn-sign {
-		width: 80%;
-		background: #008ef6;
-		color: #fff;
-		border-radius: 50rpx;
-		height: 80rpx;
-		line-height: 80rpx;
-		font-size: 36rpx;
-		border: none;
-		outline: none;
+.detail-scroll.data-v-6b50e336 {
+  flex: 1;
+  height: 0;
+  min-height: 0;
+  overflow: hidden;
+  padding: var(--gap-lg) var(--gap-lg) 0;
+  box-sizing: border-box;
 }
 
-	/* ================= 签名板样式（未改动） ================= */
-.sign-board-full {
-		position: fixed;
-		top: 0;
-		left: 0;
-		width: 100%;
-		height: 100%;
-		background: #fbfbfb;
-		z-index: 999;
+/* 薪资卡片样式 */
+.detail-card.data-v-6b50e336 {
+  background: var(--color-card);
+  padding: var(--gap-lg);
+  border-radius: var(--radius-lg);
+  margin-bottom: var(--gap-lg);
+  border: 1rpx solid var(--color-line);
+  box-shadow: var(--shadow-card);
 }
-.wrapper {
-		width: 100%;
-		height: 95vh;
-		margin: 40rpx 0;
-		overflow: hidden;
-		display: flex;
-		align-content: center;
-		flex-direction: row;
-		justify-content: center;
-		font-size: 28rpx;
+.detail-header.data-v-6b50e336 {
+  display: flex;
+  justify-content: space-between;
+  font-size: 32rpx;
+  font-weight: 600;
+  padding-bottom: 20rpx;
+  border-bottom: 1rpx solid var(--color-line);
+  color: var(--color-title);
 }
-.handWriting {
-		background: #fff;
-		width: 100%;
-		height: 95vh;
+.detail-body .row.data-v-6b50e336 {
+  display: flex;
+  justify-content: space-between;
+  padding: 14rpx 0;
+  border-bottom: 1rpx solid var(--color-line);
+  font-size: 28rpx;
 }
-.handRight {
-		display: inline-flex;
-		align-items: center;
+.detail-body .row .label.data-v-6b50e336 {
+  color: var(--color-body);
 }
-.handCenter {
-		border: 4rpx dashed #e9e9e9;
-		flex: 5;
-		overflow: hidden;
-		box-sizing: border-box;
+.detail-body .row .value.data-v-6b50e336 {
+  color: var(--color-title);
+  font-weight: 500;
 }
-.handTitle {
-		transform: rotate(90deg);
-		flex: 1;
-		color: #666;
+.loading-detail.data-v-6b50e336 {
+  display: flex;
+  justify-content: center;
+  padding: 80rpx 0;
+  color: var(--color-placeholder);
+  font-size: 28rpx;
 }
-.handBtn button {
-		font-size: 28rpx;
+
+/* 签名按钮包装器 */
+.btn-sign-wrapper.data-v-6b50e336 {
+  flex-shrink: 0;
+  padding: var(--gap-lg) 32rpx 40rpx;
+  background: transparent;
+  display: flex;
+  justify-content: center;
 }
-.handBtn {
-		height: 95vh;
-		display: inline-flex;
-		flex-direction: column;
-		justify-content: space-between;
-		align-content: space-between;
-		flex: 1;
+.btn-sign.data-v-6b50e336 {
+  width: 100%;
+  background: var(--color-primary);
+  color: #ffffff;
+  border-radius: 48rpx;
+  height: 88rpx;
+  line-height: 88rpx;
+  font-size: 34rpx;
+  font-weight: 500;
+  border: none;
+  outline: none;
+  box-shadow: 0 8rpx 16rpx rgba(45, 80, 62, 0.2);
+  transition: all 0.2s;
 }
-.delBtn {
-		position: absolute;
-		top: 250rpx;
-		left: 0rpx;
-		transform: rotate(90deg);
-		color: #666;
+.btn-sign.data-v-6b50e336:active {
+  background: #203a2d;
+  transform: translateY(2rpx);
+  box-shadow: 0 4rpx 8rpx rgba(45, 80, 62, 0.2);
 }
-.delBtn image {
-		position: absolute;
-		top: 13rpx;
-		left: 25rpx;
+
+/* ================= 签名板样式 ================= */
+.sign-board-full.data-v-6b50e336 {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--color-bg);
+  z-index: 999;
 }
-.subBtn {
-		position: absolute;
-		bottom: 52rpx;
-		left: -3rpx;
-		display: inline-flex;
-		transform: rotate(90deg);
-		background: #008ef6;
-		color: #fff;
-		margin-bottom: 30rpx;
-		text-align: center;
-		justify-content: center;
+.wrapper.data-v-6b50e336 {
+  width: 100%;
+  height: 95vh;
+  margin: 40rpx 0;
+  overflow: hidden;
+  display: flex;
+  align-content: center;
+  flex-direction: row;
+  justify-content: center;
+  font-size: 28rpx;
 }
-.previewBtn {
-		position: absolute;
-		top: 375rpx;
-		left: 0rpx;
-		transform: rotate(90deg);
-		color: #666;
+.handWriting.data-v-6b50e336 {
+  background: #FFFFFF;
+  width: 100%;
+  height: 95vh;
 }
-.undoBtn {
-		position: absolute;
-		top: 500rpx;
-		left: 0rpx;
-		transform: rotate(90deg);
-		color: #666;
+.handRight.data-v-6b50e336 {
+  display: inline-flex;
+  align-items: center;
 }
-.closeBtn {
-		position: absolute;
-		top: 625rpx;
-		left: 0rpx;
-		transform: rotate(90deg);
-		color: #666;
+.handCenter.data-v-6b50e336 {
+  border: 1rpx dashed var(--color-line);
+  flex: 5;
+  overflow: hidden;
+  box-sizing: border-box;
 }
-.black-select {
-		width: 60rpx;
-		height: 60rpx;
-		position: absolute;
-		top: 30rpx;
-		left: 25rpx;
+.handTitle.data-v-6b50e336 {
+  transform: rotate(90deg);
+  flex: 1;
+  color: var(--color-body);
+  font-weight: 500;
 }
-.red-select {
-		width: 60rpx;
-		height: 60rpx;
-		position: absolute;
-		top: 140rpx;
-		left: 25rpx;
+.handBtn button.data-v-6b50e336 {
+  font-size: 28rpx;
 }
-.color_pic {
-		width: 70rpx;
-		height: 70rpx;
-		border-radius: 25px;
-		position: absolute;
-		top: 60rpx;
-		left: 18rpx;
-		border: 1px solid #ddd;
+.handBtn.data-v-6b50e336 {
+  height: 95vh;
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-content: space-between;
+  flex: 1;
+}
+.delBtn.data-v-6b50e336 {
+  position: absolute;
+  top: 250rpx;
+  left: 0rpx;
+  transform: rotate(90deg);
+  color: var(--color-body);
+}
+.delBtn image.data-v-6b50e336 {
+  position: absolute;
+  top: 13rpx;
+  left: 25rpx;
+}
+.subBtn.data-v-6b50e336 {
+  position: absolute;
+  bottom: 52rpx;
+  left: -3rpx;
+  display: inline-flex;
+  transform: rotate(90deg);
+  background: var(--color-primary);
+  color: #ffffff;
+  margin-bottom: 30rpx;
+  text-align: center;
+  justify-content: center;
+  box-shadow: 0 4rpx 12rpx rgba(45, 80, 62, 0.2);
+}
+.subBtn.data-v-6b50e336:active {
+  background: #203a2d;
+}
+.previewBtn.data-v-6b50e336 {
+  position: absolute;
+  top: 375rpx;
+  left: 0rpx;
+  transform: rotate(90deg);
+  color: var(--color-body);
+}
+.undoBtn.data-v-6b50e336 {
+  position: absolute;
+  top: 500rpx;
+  left: 0rpx;
+  transform: rotate(90deg);
+  color: var(--color-body);
+}
+.closeBtn.data-v-6b50e336 {
+  position: absolute;
+  top: 625rpx;
+  left: 0rpx;
+  transform: rotate(90deg);
+  color: var(--color-body);
+}
+.black-select.data-v-6b50e336 {
+  width: 60rpx;
+  height: 60rpx;
+  position: absolute;
+  top: 30rpx;
+  left: 25rpx;
+}
+.red-select.data-v-6b50e336 {
+  width: 60rpx;
+  height: 60rpx;
+  position: absolute;
+  top: 140rpx;
+  left: 25rpx;
+}
+.color_pic.data-v-6b50e336 {
+  width: 70rpx;
+  height: 70rpx;
+  border-radius: 25px;
+  position: absolute;
+  top: 60rpx;
+  left: 18rpx;
+  border: 1rpx solid var(--color-line);
 }

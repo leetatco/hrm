@@ -4,7 +4,8 @@
 		<view class="detail-container" v-if="!showSignBoard">
 			<scroll-view class="detail-scroll" scroll-y :refresher-enabled="true" :refresher-triggered="refreshing"
 				@refresherrefresh="onRefresh">
-				<u-refresh slot="refresher" :refresher-triggered="refreshing" @refresh="onRefresh"></u-refresh>
+				<u-refresh slot="refresher" :refresher-triggered="refreshing" @refresh="onRefresh"
+					color="#B89D6A"></u-refresh>
 
 				<view class="contract-card" v-if="contractData">
 					<!-- 头部标题 -->
@@ -39,7 +40,9 @@
 					</view>
 				</view>
 
-				<view v-else class="loading-detail">加载合约中...</view>
+				<view v-else class="loading-detail">
+					<u-loading-icon mode="circle" text="加载合约中..." color="#B89D6A"></u-loading-icon>
+				</view>
 
 				<!-- 底部提醒 -->
 				<view class="reminder" v-if="contractData">
@@ -49,15 +52,34 @@
 			</scroll-view>
 
 			<!-- 签名按钮 -->
-			<view class="btn-sign-wrapper" v-if="contractData && contractData.status !== 1 && contractData.contract_sign_file">
-				<button class="btn-sign" @click="openSignBoard">立即签署</button>
+			<view class="btn-sign-wrapper"
+				v-if="contractData && contractData.status !== 1 && contractData.contract_sign_file">
+				<u-button shape="circle" @click="openSignBoard" :customStyle="{
+				              height: '90rpx',
+				              fontSize: '32rpx',
+				              marginTop: '70rpx',
+				              background: '#E8F0EC',
+				              color: '#2D503E',
+				              border: 'none'
+				            }">
+					立即签署
+				</u-button>
 			</view>
 			<view class="btn-sign-wrapper" v-else-if="contractData && contractData.status === 1">
-				<button class="btn-sign disabled" disabled>合约已签署</button>
+				<u-button shape="circle" :customStyle="{
+				              height: '90rpx',
+				              fontSize: '32rpx',
+				              marginTop: '70rpx',
+				              background: '#E8F0EC',
+				              color: '#2D503E',
+				              border: 'none'
+				            }" disabled>
+					合约已签署
+				</u-button>
 			</view>
 		</view>
 
-		<!-- ============ 签名板区域（保持原有样式和功能） ============ -->
+		<!-- ============ 签名板区域 ============ -->
 		<view class="sign-board-full" v-else>
 			<view class="wrapper">
 				<view class="handBtn">
@@ -65,7 +87,7 @@
 					<image @click="selectColorEvent('black','#1A1A1A')"
 						:src="selectColor === 'black' ? '/static/other/color_black_selected.png' : '/static/other/color_black.png'"
 						class="black-select"></image>
-					<image
+					<image @click="selectColorEvent('red','#E74C3C')"
 						:src="selectColor === 'red' ? '/static/other/color_red_selected.png' : '/static/other/color_red.png'"
 						class="red-select"></image>
 					<!-- #endif -->
@@ -90,7 +112,7 @@
 			</view>
 			<!-- 隐藏的用于旋转导出的 Canvas -->
 			<canvas type="2d" id="rotateCanvas" style="position: absolute; left: -9999px; top: -9999px;"></canvas>
-			<!-- 自定义颜色选择器 (原有依赖) -->
+			<!-- 自定义颜色选择器 -->
 			<pickerColor v-if="showPickerColor" :isShow="showPickerColor" :bottom="0" @callback="getPickerColor" />
 		</view>
 
@@ -100,7 +122,7 @@
 </template>
 
 <script>
-	import pickerColor from "./pickerColor.vue"
+	import pickerColor from "@/components/picker-color/picker-color.vue";
 	import customToast from "@/components/custom-toast/custom-toast.vue";
 
 	export default {
@@ -132,8 +154,8 @@
 				isDrawing: false,
 				isReplaying: false,
 				canAddHistory: true,
-				requestAnimationFrame: null, // 兼容函数
-				cancelAnimationFrame: null, // 兼容函数
+				requestAnimationFrame: null,
+				cancelAnimationFrame: null,
 				toDataURL: void 0,
 
 				// 签名板配置参数
@@ -753,17 +775,52 @@
 	};
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
+	/* ============================================================
+	   高端餐饮 · Fine Dining 主题变量
+	============================================================ */
+	:root {
+		--color-primary: #2D503E;
+		/* 主色：深墨绿 */
+		--color-primary-light: #E8F0EC;
+		/* 浅墨绿底色 */
+		--color-gold: #B89D6A;
+		/* 哑金 */
+		--color-gold-light: #F6F1E8;
+		/* 米金底色 */
+		--color-bg: #F8F6F1;
+		/* 象牙米背景 */
+		--color-card: #FFFFFF;
+		--color-title: #222222;
+		--color-body: #555555;
+		--color-placeholder: #949494;
+		--color-line: #E4E1D9;
+		/* 浅茶灰分割线 */
+		--shadow-card: 0 8rpx 24rpx rgba(45, 80, 62, 0.06);
+		--shadow-hover: 0 14rpx 36rpx rgba(45, 80, 62, 0.10);
+		--radius-lg: 20rpx;
+		--radius-md: 16rpx;
+		--radius-sm: 12rpx;
+		--gap-xs: 8rpx;
+		--gap-sm: 12rpx;
+		--gap-md: 16rpx;
+		--gap-lg: 24rpx;
+		--gap-xl: 32rpx;
+	}
+
 	/* 全局基础 */
 	page {
 		height: 100%;
 		overflow: hidden;
-		background: #f5f6f8;
+		background-color: var(--color-bg);
 	}
 
 	.sign-page {
 		height: 100vh;
-		background: #f5f6f8;
+		background-color: var(--color-bg);
+		background-image:
+			radial-gradient(circle at 12% 10%, rgba(45, 80, 62, 0.04) 0, transparent 30%),
+			radial-gradient(circle at 86% 20%, rgba(184, 157, 106, 0.05) 0, transparent 26%);
 		display: flex;
 		flex-direction: column;
 	}
@@ -779,47 +836,64 @@
 	.detail-scroll {
 		flex: 1;
 		height: 0;
-		padding: 24rpx;
+		padding: var(--gap-lg);
 		box-sizing: border-box;
 	}
 
 	.contract-card {
-		background: #ffffff;
-		border-radius: 20rpx;
-		padding: 30rpx;
-		box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.03);
-		margin-bottom: 24rpx;
+		background: var(--color-card);
+		border-radius: var(--radius-lg);
+		padding: var(--gap-lg);
+		box-shadow: var(--shadow-card);
+		border: 1rpx solid var(--color-line);
+		margin-bottom: var(--gap-lg);
 	}
 
 	.card-header {
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
-		margin-bottom: 30rpx;
-		padding-bottom: 20rpx;
-		border-bottom: 1rpx solid #eee;
+		margin-bottom: var(--gap-lg);
+		padding-bottom: var(--gap-md);
+		border-bottom: 1rpx solid var(--color-line);
 	}
 
 	.card-header .title {
 		font-size: 34rpx;
-		font-weight: bold;
-		color: #333;
+		font-weight: 600;
+		color: var(--color-title);
+		letter-spacing: 1rpx;
+		display: flex;
+		align-items: center;
+	}
+
+	.card-header .title::before {
+		content: '';
+		display: inline-block;
+		width: 6rpx;
+		height: 24rpx;
+		background: var(--color-gold);
+		border-radius: 3rpx;
+		margin-right: 12rpx;
 	}
 
 	.status-tag {
 		font-size: 24rpx;
 		padding: 6rpx 16rpx;
-		border-radius: 8rpx;
+		border-radius: var(--radius-sm);
+		font-weight: 500;
 	}
 
 	.status-tag.unsigned {
-		background: #fff1f0;
-		color: #f56c6c;
+		background: var(--color-primary-light);
+		color: var(--color-primary);
+		border: 1rpx solid var(--color-gold);
 	}
 
 	.status-tag.signed {
-		background: #f0f9eb;
-		color: #67c23a;
+		background: var(--color-gold-light);
+		color: var(--color-gold);
+		border: 1rpx solid var(--color-line);
 	}
 
 	.info-row {
@@ -831,11 +905,11 @@
 	}
 
 	.info-row .label {
-		color: #888;
+		color: var(--color-placeholder);
 	}
 
 	.info-row .value {
-		color: #333;
+		color: var(--color-title);
 		font-weight: 500;
 	}
 
@@ -843,10 +917,11 @@
 	.file-box {
 		display: flex;
 		align-items: center;
-		background: #f8f9fb;
-		border-radius: 12rpx;
+		background: #FFFEFB;
+		border: 1rpx solid var(--color-gold);
+		border-radius: var(--radius-sm);
 		padding: 20rpx;
-		margin-top: 24rpx;
+		margin-top: var(--gap-lg);
 	}
 
 	.file-icon {
@@ -862,35 +937,42 @@
 
 	.file-title {
 		font-size: 28rpx;
-		color: #333;
+		color: var(--color-title);
 		font-weight: 500;
 	}
 
 	.file-tip {
 		font-size: 22rpx;
-		color: #999;
+		color: var(--color-placeholder);
 		margin-top: 4rpx;
 	}
 
 	.preview-btn {
-		background: #008ef6;
-		color: #fff;
+		background: var(--color-primary-light);
+		color: var(--color-primary);
+		border: 1rpx solid var(--color-gold);
 		border-radius: 30rpx;
 		font-size: 24rpx;
 		padding: 0 24rpx;
 		height: 56rpx;
 		line-height: 56rpx;
 		margin: 0;
+		transition: all 0.2s;
+	}
+
+	.preview-btn:active {
+		background: #dce8e1;
 	}
 
 	/* 提醒样式 */
 	.reminder {
 		display: flex;
-		padding: 24rpx;
-		background: #fff8e1;
-		border-radius: 16rpx;
+		padding: var(--gap-lg);
+		background: var(--color-gold-light);
+		border: 1rpx solid var(--color-gold);
+		border-radius: var(--radius-md);
 		font-size: 24rpx;
-		color: #b88230;
+		color: #8B6C37;
 		line-height: 1.6;
 	}
 
@@ -901,43 +983,59 @@
 
 	/* 底部按钮 */
 	.btn-sign-wrapper {
-		padding: 20rpx 32rpx 40rpx;
-		background: #f5f6f8;
+		padding: var(--gap-lg) 32rpx 40rpx;
+		background: transparent;
 	}
 
 	.btn-sign {
 		width: 100%;
-		background: linear-gradient(90deg, #008ef6, #00b4ff);
-		color: #fff;
+		background: #E8F0EC;
+		/* 浅墨绿底（原 --color-primary 深绿） */
+		color: #2D503E;
+		/* 深绿字（原 #ffffff 白字） */
 		border-radius: 48rpx;
 		height: 88rpx;
 		line-height: 88rpx;
 		font-size: 32rpx;
 		font-weight: 500;
 		border: none;
-		box-shadow: 0 8rpx 16rpx rgba(0, 142, 246, 0.2);
+		box-shadow: 0 4rpx 12rpx rgba(45, 80, 62, 0.08);
+		/* 阴影压淡 */
+		transition: all 0.2s;
+	}
+
+	.btn-sign:active {
+		background: #DCE7E1;
+		/* 按压：浅绿加深一点，不压深色 */
+		transform: translateY(2rpx);
+		box-shadow: 0 2rpx 8rpx rgba(45, 80, 62, 0.08);
 	}
 
 	.btn-sign.disabled {
-		background: #ccc;
+		background: #EEF1EF;
+		/* 禁用：浅灰底（原 #C8D0CB 实底） */
+		color: #9AA5A0;
+		/* 灰字（原白字） */
 		box-shadow: none;
+		opacity: 0.8;
 	}
 
 	.loading-detail {
-		text-align: center;
+		display: flex;
+		justify-content: center;
 		padding: 100rpx 0;
-		color: #999;
+		color: var(--color-placeholder);
 		font-size: 28rpx;
 	}
 
-	/* ================= 签名板原有样式（完全恢复） ================= */
+	/* ================= 签名板原有样式（细节微调） ================= */
 	.sign-board-full {
 		position: fixed;
 		top: 0;
 		left: 0;
 		width: 100%;
 		height: 100%;
-		background: #fbfbfb;
+		background: var(--color-bg);
 		z-index: 999;
 	}
 
@@ -954,7 +1052,7 @@
 	}
 
 	.handWriting {
-		background: #fff;
+		background: #FFFFFF;
 		width: 100%;
 		height: 95vh;
 	}
@@ -966,7 +1064,6 @@
 
 	.handCenter {
 		border: none;
-		/* 去掉边框，如果需要视觉上的框，放在 canvas 外层或使用背景图 */
 		flex: 5;
 		overflow: hidden;
 		box-sizing: border-box;
@@ -975,7 +1072,8 @@
 	.handTitle {
 		transform: rotate(90deg);
 		flex: 1;
-		color: #666;
+		color: var(--color-body);
+		font-weight: 500;
 	}
 
 	.handBtn button {
@@ -996,7 +1094,7 @@
 		top: 250rpx;
 		left: 0rpx;
 		transform: rotate(90deg);
-		color: #666;
+		color: var(--color-body);
 	}
 
 	.delBtn image {
@@ -1011,11 +1109,16 @@
 		left: -3rpx;
 		display: inline-flex;
 		transform: rotate(90deg);
-		background: #008ef6;
-		color: #fff;
+		background: var(--color-primary);
+		color: #ffffff;
 		margin-bottom: 30rpx;
 		text-align: center;
 		justify-content: center;
+		box-shadow: 0 4rpx 12rpx rgba(45, 80, 62, 0.2);
+	}
+
+	.subBtn:active {
+		background: #203a2d;
 	}
 
 	.previewBtn {
@@ -1023,7 +1126,7 @@
 		top: 375rpx;
 		left: 0rpx;
 		transform: rotate(90deg);
-		color: #666;
+		color: var(--color-body);
 	}
 
 	.undoBtn {
@@ -1031,7 +1134,7 @@
 		top: 500rpx;
 		left: 0rpx;
 		transform: rotate(90deg);
-		color: #666;
+		color: var(--color-body);
 	}
 
 	.closeBtn {
@@ -1039,7 +1142,7 @@
 		top: 625rpx;
 		left: 0rpx;
 		transform: rotate(90deg);
-		color: #666;
+		color: var(--color-body);
 	}
 
 	.black-select {
@@ -1065,6 +1168,6 @@
 		position: absolute;
 		top: 60rpx;
 		left: 18rpx;
-		border: 1px solid #ddd;
+		border: 1rpx solid var(--color-line);
 	}
 </style>

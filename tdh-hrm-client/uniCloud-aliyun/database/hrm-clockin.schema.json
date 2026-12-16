@@ -11,6 +11,18 @@
 		"_id": {
 			"description": "ID，系统自动生成"
 		},
+		"company_id": {
+			"title": "公司代码",
+			"bsonType": "string",
+			"description": "公司唯一标识，不可修改，不允许重复",
+			"trim": "both"
+		},
+		"department_id": {
+			"title": "部门代码",
+			"bsonType": "string",
+			"description": "部门唯一标识，不可修改，不允许重复",
+			"trim": "both"
+		},
 		"employee_id": {
 			"title": "员工工号",
 			"bsonType": "string",

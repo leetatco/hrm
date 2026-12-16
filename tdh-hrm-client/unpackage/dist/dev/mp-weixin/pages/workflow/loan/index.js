@@ -22,24 +22,26 @@ const _sfc_main = {
       buttonStyle: {
         primary: {
           height: "64rpx",
-          padding: "0 24rpx"
+          padding: "0 24rpx",
+          background: "#2D503E",
+          border: "none"
         },
         plain: {
           padding: "0 24rpx",
-          border: "1rpx solid #2979ff",
-          color: "#2979ff",
+          border: "1rpx solid #2D503E",
+          color: "#2D503E",
           background: "transparent"
         },
         dangerPlain: {
           padding: "0 24rpx",
-          border: "1rpx solid #f56c6c",
-          color: "#f56c6c",
+          border: "1rpx solid #E74C3C",
+          color: "#E74C3C",
           background: "transparent"
         },
         infoPlain: {
           padding: "0 24rpx",
-          border: "1rpx solid #909399",
-          color: "#606266",
+          border: "1rpx solid #E4E1D9",
+          color: "#555555",
           background: "transparent"
         }
       },
@@ -182,7 +184,7 @@ const _sfc_main = {
           this.useDefaultFormSchema();
         await this.loadListData();
       } catch (e) {
-        common_vendor.index.__f__("error", "at pages/workflow/loan/index.vue:359", "init error", e);
+        common_vendor.index.__f__("error", "at pages/workflow/loan/index.vue:364", "init error", e);
         this.useDefaultFormSchema();
       } finally {
         this.loading = false;
@@ -744,7 +746,6 @@ if (!Array) {
   const _easycom_u_dropdown2 = common_vendor.resolveComponent("u-dropdown");
   const _easycom_u_icon2 = common_vendor.resolveComponent("u-icon");
   const _easycom_u_button2 = common_vendor.resolveComponent("u-button");
-  const _easycom_u_tag2 = common_vendor.resolveComponent("u-tag");
   const _easycom_u_empty2 = common_vendor.resolveComponent("u-empty");
   const _easycom_u_loadmore2 = common_vendor.resolveComponent("u-loadmore");
   const _easycom_u_loading2 = common_vendor.resolveComponent("u-loading");
@@ -754,13 +755,12 @@ if (!Array) {
   const _easycom_approve_header_detail2 = common_vendor.resolveComponent("approve-header-detail");
   const _easycom_u_modal2 = common_vendor.resolveComponent("u-modal");
   const _easycom_file_preview_dialog2 = common_vendor.resolveComponent("file-preview-dialog");
-  (_easycom_u_dropdown_item2 + _easycom_u_dropdown2 + _easycom_u_icon2 + _easycom_u_button2 + _easycom_u_tag2 + _easycom_u_empty2 + _easycom_u_loadmore2 + _easycom_u_loading2 + _easycom_dynamic_form_dialog2 + _easycom_u_popup2 + _easycom_simulate_handle_dialog2 + _easycom_approve_header_detail2 + _easycom_u_modal2 + _easycom_file_preview_dialog2)();
+  (_easycom_u_dropdown_item2 + _easycom_u_dropdown2 + _easycom_u_icon2 + _easycom_u_button2 + _easycom_u_empty2 + _easycom_u_loadmore2 + _easycom_u_loading2 + _easycom_dynamic_form_dialog2 + _easycom_u_popup2 + _easycom_simulate_handle_dialog2 + _easycom_approve_header_detail2 + _easycom_u_modal2 + _easycom_file_preview_dialog2)();
 }
 const _easycom_u_dropdown_item = () => "../../../uni_modules/vk-uview-ui/components/u-dropdown-item/u-dropdown-item.js";
 const _easycom_u_dropdown = () => "../../../uni_modules/vk-uview-ui/components/u-dropdown/u-dropdown.js";
 const _easycom_u_icon = () => "../../../uni_modules/vk-uview-ui/components/u-icon/u-icon.js";
 const _easycom_u_button = () => "../../../uni_modules/vk-uview-ui/components/u-button/u-button.js";
-const _easycom_u_tag = () => "../../../uni_modules/vk-uview-ui/components/u-tag/u-tag.js";
 const _easycom_u_empty = () => "../../../uni_modules/vk-uview-ui/components/u-empty/u-empty.js";
 const _easycom_u_loadmore = () => "../../../uni_modules/vk-uview-ui/components/u-loadmore/u-loadmore.js";
 const _easycom_u_loading = () => "../../../uni_modules/vk-uview-ui/components/u-loading/u-loading.js";
@@ -771,7 +771,7 @@ const _easycom_approve_header_detail = () => "../../../components/approve-header
 const _easycom_u_modal = () => "../../../uni_modules/vk-uview-ui/components/u-modal/u-modal.js";
 const _easycom_file_preview_dialog = () => "../../../components/file-preview-dialog/file-preview-dialog.js";
 if (!Math) {
-  (_easycom_u_dropdown_item + _easycom_u_dropdown + _easycom_u_icon + _easycom_u_button + _easycom_u_tag + _easycom_u_empty + _easycom_u_loadmore + _easycom_u_loading + _easycom_dynamic_form_dialog + _easycom_u_popup + _easycom_simulate_handle_dialog + _easycom_approve_header_detail + _easycom_u_modal + _easycom_file_preview_dialog)();
+  (_easycom_u_dropdown_item + _easycom_u_dropdown + _easycom_u_icon + _easycom_u_button + _easycom_u_empty + _easycom_u_loadmore + _easycom_u_loading + _easycom_dynamic_form_dialog + _easycom_u_popup + _easycom_simulate_handle_dialog + _easycom_approve_header_detail + _easycom_u_modal + _easycom_file_preview_dialog)();
 }
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return common_vendor.e({
@@ -784,7 +784,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     d: common_vendor.sr("statusFilter", "71c2a868-0"),
     e: common_vendor.p({
-      ["active-color"]: "#2979ff"
+      ["active-color"]: "#2D503E"
     }),
     f: common_vendor.p({
       name: "plus",
@@ -819,47 +819,42 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         a: "71c2a868-4-" + i0,
         b: common_vendor.t(((_a = item.form_data) == null ? void 0 : _a.loan_title) || "未命名借款"),
         c: common_vendor.t($options.getStatusText(item.status)),
-        d: "71c2a868-5-" + i0,
-        e: common_vendor.p({
-          type: $options.getStatusTagType(item.status),
-          size: "mini",
-          border: false
-        }),
-        f: common_vendor.t(((_b = item.form_data) == null ? void 0 : _b.loan_amount) || 0),
-        g: common_vendor.t(((_c = item.form_data) == null ? void 0 : _c.expected_repay_date) || "未指定"),
-        h: common_vendor.t(item.applicant_name || "未知"),
-        i: common_vendor.t($options.formatDate(item._add_time, "yyyy-MM-dd")),
-        j: $options.canEdit(item)
+        d: common_vendor.n("tag-" + item.status),
+        e: common_vendor.t(((_b = item.form_data) == null ? void 0 : _b.loan_amount) || 0),
+        f: common_vendor.t(((_c = item.form_data) == null ? void 0 : _c.expected_repay_date) || "未指定"),
+        g: common_vendor.t(item.applicant_name || "未知"),
+        h: common_vendor.t($options.formatDate(item._add_time, "yyyy-MM-dd")),
+        i: $options.canEdit(item)
       }, $options.canEdit(item) ? {
-        k: common_vendor.o(($event) => $options.handleEdit(item), index),
-        l: "71c2a868-6-" + i0,
-        m: common_vendor.p({
+        j: common_vendor.o(($event) => $options.handleEdit(item), index),
+        k: "71c2a868-5-" + i0,
+        l: common_vendor.p({
           type: "primary",
           size: "medium",
           plain: true,
           ["custom-style"]: $data.buttonStyle.plain
         })
       } : {}, {
-        n: $options.canDelete(item)
+        m: $options.canDelete(item)
       }, $options.canDelete(item) ? {
-        o: common_vendor.o(($event) => $options.handleDelete(item), index),
-        p: "71c2a868-7-" + i0,
-        q: common_vendor.p({
+        n: common_vendor.o(($event) => $options.handleDelete(item), index),
+        o: "71c2a868-6-" + i0,
+        p: common_vendor.p({
           type: "error",
           size: "medium",
           plain: true,
           ["custom-style"]: $data.buttonStyle.dangerPlain
         })
       } : {}, {
-        r: common_vendor.o(($event) => $options.showDetail(item), index),
-        s: "71c2a868-8-" + i0,
-        t: index
+        q: common_vendor.o(($event) => $options.showDetail(item), index),
+        r: "71c2a868-7-" + i0,
+        s: index
       });
     }),
     r: common_vendor.p({
       name: "rmb-circle",
       size: "32",
-      color: "#2979ff"
+      color: "#2D503E"
     }),
     s: common_vendor.p({
       type: "info",
@@ -869,7 +864,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     t: !$data.loading && $data.tableData.length === 0
   }, !$data.loading && $data.tableData.length === 0 ? {
-    v: common_vendor.o($options.addBtn, "c6"),
+    v: common_vendor.o($options.addBtn, "bc"),
     w: common_vendor.p({
       type: "primary",
       shape: "circle",
@@ -898,15 +893,15 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     F: common_vendor.p({
       mode: "circle",
       size: "36",
-      color: "#2979ff"
+      color: "#B89D6A"
     })
   } : {
-    G: common_vendor.o($options.handleFormSave, "38"),
-    H: common_vendor.o($options.handleFormSubmit, "6a"),
-    I: common_vendor.o($options.handleSimulate, "ef"),
-    J: common_vendor.o($options.previewFile, "cd"),
-    K: common_vendor.o($options.closeFormDialog, "aa"),
-    L: common_vendor.o($options.downloadFile, "a2"),
+    G: common_vendor.o($options.handleFormSave, "37"),
+    H: common_vendor.o($options.handleFormSubmit, "09"),
+    I: common_vendor.o($options.handleSimulate, "5a"),
+    J: common_vendor.o($options.previewFile, "0d"),
+    K: common_vendor.o($options.closeFormDialog, "a8"),
+    L: common_vendor.o($options.downloadFile, "e8"),
     M: common_vendor.p({
       ["form-schema"]: $data.formSchema,
       ["form-type-code"]: $data.formTypeCode,
@@ -918,18 +913,19 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       simulateLoading: $data.simulateFormLoading
     })
   }, {
-    N: common_vendor.o(($event) => $data.formDialog.show = $event, "f1"),
+    N: common_vendor.o(($event) => $data.formDialog.show = $event, "fa"),
     O: common_vendor.p({
       mode: $data.popupStyle.mode,
       closeable: true,
       ["border-radius"]: $data.popupStyle.border_radius,
       height: $data.popupStyle.height,
+      bgColor: "#F8F6F1",
       modelValue: $data.formDialog.show
     }),
     P: common_vendor.p({
       ["simulate-data"]: $data.simulateDialog.data
     }),
-    Q: common_vendor.o(($event) => $data.simulateDialog.show = $event, "b2"),
+    Q: common_vendor.o(($event) => $data.simulateDialog.show = $event, "cb"),
     R: common_vendor.p({
       mode: $data.popupStyle.mode,
       closeable: true,
@@ -942,11 +938,11 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     T: common_vendor.p({
       mode: "circle",
       size: "36",
-      color: "#2979ff"
+      color: "#2D503E"
     })
   } : {
-    U: common_vendor.o($options.previewFile, "61"),
-    V: common_vendor.o($options.downloadFile, "cf"),
+    U: common_vendor.o($options.previewFile, "30"),
+    V: common_vendor.o($options.downloadFile, "5e"),
     W: common_vendor.p({
       ["detail-data"]: $data.detailDialog.data,
       ["form-schema"]: $data.formSchema,
@@ -961,7 +957,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       ["form-type-configs"]: $data.formTypeConfigs
     })
   }, {
-    X: common_vendor.o(($event) => $data.detailDialog.show = $event, "8f"),
+    X: common_vendor.o(($event) => $data.detailDialog.show = $event, "9c"),
     Y: common_vendor.p({
       mode: $data.popupStyle.mode,
       closeable: true,
@@ -969,9 +965,9 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       height: $data.popupStyle.height,
       modelValue: $data.detailDialog.show
     }),
-    Z: common_vendor.o($options.confirmDelete, "b3"),
-    aa: common_vendor.o($options.cancelDelete, "13"),
-    ab: common_vendor.o(($event) => $data.deleteDialog.show = $event, "19"),
+    Z: common_vendor.o($options.confirmDelete, "1c"),
+    aa: common_vendor.o($options.cancelDelete, "80"),
+    ab: common_vendor.o(($event) => $data.deleteDialog.show = $event, "93"),
     ac: common_vendor.p({
       ["show-cancel-button"]: true,
       ["show-confirm-button"]: true,
@@ -979,8 +975,8 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       content: $data.deleteDialog.content,
       modelValue: $data.deleteDialog.show
     }),
-    ad: common_vendor.o($options.filePreviewClose, "99"),
-    ae: common_vendor.o($options.downloadFile, "3e"),
+    ad: common_vendor.o($options.filePreviewClose, "eb"),
+    ae: common_vendor.o($options.downloadFile, "d2"),
     af: common_vendor.p({
       value: $data.filePreview.show,
       ["file-data"]: $data.filePreview.data

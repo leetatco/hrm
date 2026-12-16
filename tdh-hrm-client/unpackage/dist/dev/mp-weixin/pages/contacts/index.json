@@ -1,5 +1,6 @@
 {
   "navigationBarTitleText": "通信录",
+  "navigationStyle": "custom",
   "usingComponents": {
     "u-search": "../../uni_modules/vk-uview-ui/components/u-search/u-search",
     "u-avatar": "../../uni_modules/vk-uview-ui/components/u-avatar/u-avatar",

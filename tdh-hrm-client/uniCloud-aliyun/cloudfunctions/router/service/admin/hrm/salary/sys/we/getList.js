@@ -55,12 +55,6 @@ module.exports = {
 			}],
 			// 副表
 			foreignDB: [{
-				dbName: "hrm-employees",
-				localKey: "cards",
-				localKeyType: "array",
-				foreignKey: "card",
-				as: "employees"
-			}, {
 				dbName: "hrm-dorm",
 				localKey: "dorm_id",
 				foreignKey: "dorm_id",

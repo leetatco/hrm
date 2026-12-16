@@ -1,29 +1,36 @@
 <template>
 	<view class="container">
+		<!-- ========== 自定义顶部标题栏 ========== -->
+		<view class="custom-nav">
+			<!-- 状态栏占位（对齐胶囊） -->
+			<view class="status-bar" :style="{ height: statusBarHeight + 'px' }"></view>
+			<!-- 标题 -->
+			<view class="nav-title">消息</view>
+		</view>
+
 		<!-- 搜索和筛选区域 -->
 		<view class="filter-section">
 			<!-- 搜索框 -->
 			<view class="search-box">
-				<u-search placeholder="搜索内容" v-model="searchKeyword" shape="round" :showAction="false" height="70"
-					bgColor="#f5f5f5" @search="handleSearch" @clear="handleClearSearch"></u-search>
+				<u-search placeholder="搜索通知内容" v-model="searchKeyword" shape="round" :showAction="false" height="76"
+					@search="handleSearch" @clear="handleClearSearch"></u-search>
 			</view>
 
 			<!-- 筛选标签和操作按钮 -->
 			<view class="filter-row">
 				<view class="filter-tags-container">
 					<view class="filter-tags">
-						<u-tag v-for="tag in filterTags" :key="tag.value" :text="tag.label"
-							:type="activeFilter === tag.value ? 'primary' : 'info'" size="default"
-							:plain="activeFilter !== tag.value" @click="changeFilter(tag.value)"
-							class="filter-tag"></u-tag>
+						<u-tag v-for="tag in filterTags" :key="tag.value" :text="tag.label" size="default"
+							:plain="activeFilter !== tag.value" @click="changeFilter(tag.value)" class="filter-tag"
+							:class="activeFilter === tag.value ? 'tag-active' : 'tag-inactive'"></u-tag>
 					</view>
 				</view>
 
 				<view class="action-buttons">
-					<u-button type="primary" size="mini" shape="circle" :disabled="unreadCount === 0"
-						@click="markAllAsRead" class="mark-all-btn">
-						<u-icon name="checkmark-circle" size="16" color="#ffffff"></u-icon>
-						<text class="btn-text">全部标记已读</text>
+					<u-button size="mini" shape="circle" :disabled="unreadCount === 0" @click="markAllAsRead"
+						class="mark-all-btn">
+						<u-icon name="checkmark-circle" size="16" color="#ffffff" v-if="unreadCount > 0"></u-icon>
+						<text class="btn-text">全部已读</text>
 					</u-button>
 				</view>
 			</view>
@@ -37,16 +44,11 @@
 
 			<!-- 空状态 -->
 			<view v-if="loading && notices.length === 0" class="empty-state loading">
-				<u-loading-icon size="36" text="加载中..."></u-loading-icon>
+				<u-loading-icon size="36" text="加载中..." color="#B89D6A"></u-loading-icon>
 			</view>
 
 			<view v-else-if="!loading && notices.length === 0" class="empty-state">
-				<u-empty mode="data" icon="http://cdn.uviewui.com/uview/empty/data.png" text="暂无通知">
-					<template #bottom>
-						<view v-if="activeFilter === 'unread'" class="empty-tips">
-							<text>没有未读通知，去看看已读通知吧</text>
-						</view>
-					</template>
+				<u-empty mode="data" icon="http://cdn.uviewui.com/uview/empty/data.png" text="暂无通知">					
 				</u-empty>
 			</view>
 
@@ -57,7 +59,7 @@
 					<!-- 左侧状态标识 -->
 					<view class="notice-status">
 						<view v-if="item.status === 'unread'" class="unread-dot"></view>
-						<u-icon v-else name="checkmark-circle-fill" size="20" color="#19be6b"></u-icon>
+						<u-icon v-else name="checkmark-circle-fill" size="20" color="#2D503E"></u-icon>
 					</view>
 
 					<!-- 通知内容 -->
@@ -65,8 +67,8 @@
 						<view class="notice-header">
 							<text class="notice-title">{{ item.title || '无标题' }}</text>
 							<view class="notice-badges">
-								<u-tag v-if="item.type" :text="getTypeText(item.type)" type="info" size="mini"
-									shape="circle" :plain="true"></u-tag>
+								<u-tag v-if="item.type && getTypeText(item.type)" :text="getTypeText(item.type)"
+									size="mini" shape="circle" :plain="true" class="type-tag"></u-tag>
 								<view v-if="item.priority === 'high'" class="priority-badge">
 									<text>紧急</text>
 								</view>
@@ -79,25 +81,25 @@
 
 						<view class="notice-footer">
 							<view class="notice-time">
-								<u-icon name="clock" size="12" color="#999"></u-icon>
+								<u-icon name="clock" size="12" color="#949494"></u-icon>
 								<text class="time-text">{{ formatTime(item.create_time) }}</text>
 							</view>
 
 							<view v-if="item.sender" class="notice-sender">
-								<text class="sender-text">发送者: {{ item.sender }}</text>
+								<text class="sender-text">发送者：{{ item.sender }}</text>
 							</view>
 						</view>
 
 						<!-- 操作按钮 -->
 						<view v-if="item.status === 'unread'" class="notice-actions">
-							<u-button type="primary" size="mini" shape="circle" plain @click.stop="markAsRead(item)"
+							<u-button size="mini" shape="circle" plain @click.stop="markAsRead(item)"
 								class="action-btn">
 								标记已读
 							</u-button>
 
-							<u-button v-if="item.data && item.data.application_id" type="success" size="mini"
-								shape="circle" plain @click.stop="handleApplication(item.data.application_id)"
-								class="action-btn">
+							<u-button v-if="item.data && item.data.application_id" size="mini" shape="circle" plain
+								@click.stop="handleApplication(item.data.application_id)"
+								class="action-btn action-btn-success">
 								处理申请
 							</u-button>
 						</view>
@@ -107,7 +109,7 @@
 
 			<!-- 加载更多 -->
 			<view v-if="hasMore" class="load-more">
-				<u-loadmore :status="loadmoreStatus" />
+				<u-loadmore :status="loadmoreStatus" color="#949494" />
 			</view>
 
 			<view v-else-if="notices.length > 0" class="no-more">
@@ -117,18 +119,19 @@
 
 		<!-- 底部导航栏 -->
 		<view class="bottom-tabbar">
-			<u-tabbar :list="tabbar" :before-switch="beforeTabSwitch" icon-size="50" border-top></u-tabbar>
+			<u-tabbar :list="tabbar" :before-switch="beforeTabSwitch" icon-size="48" font-size="20" border-top
+				active-color="#B89D6A" inactive-color="#999" bg-color="#F8F6F1"></u-tabbar>
 		</view>
 
 		<!-- 加载动画 -->
-		<u-loading-page :loading="pageLoading" bgColor="#f5f5f5"></u-loading-page>
+		<u-loading-page :loading="pageLoading" bgColor="#F8F6F1"></u-loading-page>
 	</view>
 </template>
-
 <script>
 	export default {
 		data() {
 			return {
+				statusBarHeight: 20, // 状态栏高度
 				pageTitle: '系统通知',
 				pageLoading: false,
 				loading: false,
@@ -196,12 +199,12 @@
 		},
 
 		onLoad(options) {
-			// 从参数获取初始筛选状态
+			const sysInfo = uni.getSystemInfoSync();
+			this.statusBarHeight = sysInfo.statusBarHeight || 20;
 			if (options.filter) {
 				this.activeFilter = options.filter;
 			}
 
-			// 设置页面标题
 			if (this.activeFilter === 'unread') {
 				this.pageTitle = '未读通知';
 			} else if (this.activeFilter === 'read') {
@@ -212,7 +215,6 @@
 		},
 
 		onShow() {
-			// 页面显示时刷新数据
 			this.refreshData();
 		},
 
@@ -221,7 +223,6 @@
 		},
 
 		methods: {
-			// 初始化页面
 			async initPage() {
 				this.pageLoading = true;
 				await this.loadUnreadCount();
@@ -229,38 +230,14 @@
 				this.pageLoading = false;
 			},
 
-			// 返回上一页
 			goBack() {
 				uni.navigateBack();
 			},
 
-			// 切换tab前的拦截
 			beforeTabSwitch(index) {
 				return true;
 			},
 
-			// 显示更多操作
-			showMoreAction() {
-				this.showActionSheet = true;
-			},
-
-			// 跳转到设置
-			goToSetting() {
-				uni.navigateTo({
-					url: '/pages/setting/index'
-				});
-			},
-
-			// 显示关于信息
-			showAbout() {
-				uni.showModal({
-					title: '关于',
-					content: '通知中心 v1.0.0\n接收和管理系统通知消息',
-					showCancel: false
-				});
-			},
-
-			// 搜索
 			handleSearch(value) {
 				if (!value) {
 					uni.showToast({
@@ -274,13 +251,11 @@
 				this.refreshData();
 			},
 
-			// 清除搜索
 			handleClearSearch() {
 				this.searchKeyword = '';
 				this.refreshData();
 			},
 
-			// 切换筛选
 			changeFilter(filter) {
 				if (this.activeFilter === filter) return;
 
@@ -289,7 +264,6 @@
 				this.refreshData();
 			},
 
-			// 根据筛选状态获取页面标题
 			getPageTitleByFilter(filter) {
 				const map = {
 					'unread': '未读通知',
@@ -299,20 +273,14 @@
 				return map[filter] || '系统通知';
 			},
 
-			// 获取类型文本
 			getTypeText(type) {
 				const map = {
-					// 系统类
-					'system': '', // 系统通知不显示标签（简洁）
+					'system': '',
 					'announce': '公告',
 					'remind': '提醒',
-
-					// 流程任务类
 					'task_assigned': '新任务',
 					'task_resubmitted': '新重新提交任务',
 					'process_end': '流程结束',
-
-					// 操作类（与审批记录保持一致）
 					'approve': '同意',
 					'reject': '驳回',
 					'return': '退回',
@@ -328,7 +296,6 @@
 				return map[type] !== undefined ? map[type] : type;
 			},
 
-			// 获取短内容
 			getShortContent(content) {
 				if (!content) return '无内容';
 				if (content.length > 60) {
@@ -337,7 +304,6 @@
 				return content;
 			},
 
-			// 格式化时间
 			formatTime(timestamp) {
 				if (!timestamp) return '未知时间';
 
@@ -348,17 +314,13 @@
 					const dayDiff = Math.floor(diff / (24 * 60 * 60 * 1000));
 
 					if (dayDiff === 0) {
-						// 今天
 						return date.getHours().toString().padStart(2, '0') + ':' +
 							date.getMinutes().toString().padStart(2, '0');
 					} else if (dayDiff === 1) {
-						// 昨天
 						return '昨天';
 					} else if (dayDiff < 7) {
-						// 一周内
 						return dayDiff + '天前';
 					} else {
-						// 更早
 						return date.getFullYear() + '-' +
 							(date.getMonth() + 1).toString().padStart(2, '0') + '-' +
 							date.getDate().toString().padStart(2, '0');
@@ -368,7 +330,6 @@
 				}
 			},
 
-			// 构建请求参数
 			buildRequestParams(isRefresh = false) {
 				const params = {
 					pageIndex: isRefresh ? 1 : this.pagination.pageIndex,
@@ -376,12 +337,10 @@
 					userInfo: this.vk.getVuex('$user.userInfo')
 				};
 
-				// 筛选状态
 				if (this.activeFilter !== 'all') {
 					params.status = this.activeFilter;
 				}
 
-				// 搜索关键词
 				if (this.searchKeyword) {
 					params.title = this.searchKeyword;
 					params.content = this.searchKeyword;
@@ -390,7 +349,6 @@
 				return params;
 			},
 
-			// 加载通知列表
 			async loadNotices(isRefresh = false) {
 				if (this.loading && !isRefresh) return;
 
@@ -420,11 +378,8 @@
 
 						this.pagination.total = total;
 						this.hasMore = this.notices.length < total;
-
-						// 更新加载状态
 						this.loadmoreStatus = this.hasMore ? 'loadmore' : 'nomore';
 
-						// 更新未读数量
 						await this.loadUnreadCount();
 					} else {
 						uni.showToast({
@@ -445,7 +400,6 @@
 				}
 			},
 
-			// 加载未读数量
 			async loadUnreadCount() {
 				try {
 					const res = await this.vk.callFunction({
@@ -464,20 +418,16 @@
 				}
 			},
 
-			// 查看通知详情
 			viewNoticeDetail(item) {
-				// 如果是未读，先标记为已读
 				if (item.status === 'unread') {
 					this.markAsRead(item);
 				}
 
-				// 如果是审批通知，跳转到申请详情
 				if (item.data && item.data.application_id) {
 					this.handleApplication(item.data.application_id);
 					return;
 				}
 
-				// 普通通知显示详情弹窗
 				uni.showModal({
 					title: item.title || '通知详情',
 					content: item.content || '无内容',
@@ -486,7 +436,6 @@
 				});
 			},
 
-			// 标记为已读
 			async markAsRead(item) {
 				if (item.status === 'read') return;
 
@@ -501,7 +450,6 @@
 					});
 
 					if (res.code === 0) {
-						// 更新本地数据
 						item.status = 'read';
 						this.unreadCount = Math.max(0, this.unreadCount - 1);
 
@@ -524,7 +472,6 @@
 				}
 			},
 
-			// 全部标记为已读
 			async markAllAsRead() {
 				if (this.unreadCount === 0) {
 					uni.showToast({
@@ -549,7 +496,6 @@
 								});
 
 								if (result.code === 0) {
-									// 更新本地数据
 									this.notices.forEach(item => {
 										if (item.status === 'unread') {
 											item.status = 'read';
@@ -579,25 +525,21 @@
 				});
 			},
 
-			// 处理申请
 			handleApplication(applicationId) {
 				uni.navigateTo({
 					url: `/pages/workflow/application-form/list`
 				});
 			},
 
-			// 刷新数据
 			refreshData() {
 				this.refreshing = true;
 				this.loadNotices(true);
 			},
 
-			// 下拉刷新
 			onRefresh() {
 				this.refreshData();
 			},
 
-			// 加载更多
 			loadMore() {
 				if (this.loading || !this.hasMore) return;
 
@@ -609,113 +551,85 @@
 </script>
 
 <style lang="scss" scoped>
+	/* ============================================================
+   高端餐饮 · Fine Dining 主题变量（墨绿+哑金+象牙米）
+============================================================ */
+	:root {
+		--color-primary: #2D503E;
+		/* 主色：深墨绿 */
+		--color-primary-light: #E8F0EC;
+		/* 浅墨绿底色 */
+		--color-gold: #B89D6A;
+		/* 哑金 */
+		--color-gold-light: #F6F1E8;
+		/* 米金底色 */
+		--color-bg: #F8F6F1;
+		/* 象牙米背景 */
+		--color-card: #FFFFFF;
+		--color-title: #222222;
+		--color-body: #555555;
+		--color-placeholder: #949494;
+		--color-line: #E4E1D9;
+		/* 浅茶灰分割线 */
+		--shadow-card: 0 8rpx 24rpx rgba(45, 80, 62, 0.06);
+		--shadow-hover: 0 14rpx 36rpx rgba(45, 80, 62, 0.10);
+		--radius-lg: 20rpx;
+		--radius-md: 16rpx;
+		--radius-sm: 12rpx;
+		--gap-xs: 8rpx;
+		--gap-sm: 12rpx;
+		--gap-md: 16rpx;
+		--gap-lg: 24rpx;
+		--gap-xl: 32rpx;
+	}
+
 	.container {
 		min-height: 100vh;
-		background: linear-gradient(180deg, #f5f9ff 0%, #f0f4fa 100%);
-		padding-bottom: 120rpx;
+		background-color: var(--color-bg);
+		background-image:
+			radial-gradient(circle at 12% 10%, rgba(45, 80, 62, 0.04) 0, transparent 30%),
+			radial-gradient(circle at 86% 20%, rgba(184, 157, 106, 0.05) 0, transparent 26%);
+		padding-bottom: 140rpx;
 		box-sizing: border-box;
 	}
 
-	/* ========== 筛选区域（小清新表头） ========== */
-	.filter-section {		
+	/* ============================================================
+   筛选区域
+============================================================ */
+	.filter-section {
+		margin: var(--gap-lg) var(--gap-lg) 0;
+		padding: var(--gap-lg);
+		border-radius: var(--radius-lg);
+		background: linear-gradient(160deg, #FFFEFB 0%, #FDFAF4 100%);
+		border: 1rpx solid var(--color-line);
+		box-shadow: var(--shadow-card);
 		position: relative;
 		overflow: hidden;
-		padding: 24rpx 30rpx;
-		border-bottom-left-radius: 24rpx;
-		border-bottom-right-radius: 24rpx;
-		box-shadow: 0 6rpx 30rpx rgba(180, 210, 240, 0.15);
-		margin-bottom: 4rpx;
-		
-		/* 多层背景：主渐变 + 圆点纹理 */
-		background:
-			radial-gradient(circle at 15% 30%, rgba(255, 255, 255, 0.7) 0%, transparent 30%),
-			radial-gradient(circle at 85% 70%, rgba(255, 255, 255, 0.5) 0%, transparent 25%),
-			radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.2) 0%, transparent 40%),
-			linear-gradient(160deg, #ffffff 0%, #eaf6ff 30%, #fff0f6 60%, #f0fdf4 100%);
 	}
 
-	/* 装饰光晕 1（左上角，天空蓝） */
-	.filter-section::before {
-		content: '';
-		position: absolute;
-		top: -80rpx;
-		right: -60rpx;
-		width: 280rpx;
-		height: 280rpx;
-		border-radius: 50%;
-		background: radial-gradient(circle, rgba(135, 206, 250, 0.3) 0%, rgba(135, 206, 250, 0.1) 40%, transparent 70%);
-		pointer-events: none;
-		z-index: 0;
-		animation: floatGlow 6s ease-in-out infinite;
-	}
-
-	/* 装饰光晕 2（右下角，薄荷绿） */
-	.filter-section::after {
-		content: '';
-		position: absolute;
-		bottom: -60rpx;
-		left: -40rpx;
-		width: 220rpx;
-		height: 220rpx;
-		border-radius: 50%;
-		background: radial-gradient(circle, rgba(144, 238, 144, 0.3) 0%, rgba(144, 238, 144, 0.1) 45%, transparent 70%);
-		pointer-events: none;
-		z-index: 0;
-		animation: floatGlow 8s ease-in-out infinite reverse;		
-	}
-
-	/* 确保内容在光晕之上（修改：针对具体子元素，避免通配符） */
-	.filter-section .search-box,
-	.filter-section .filter-row {		
+	/* ============================================================
+   搜索框：强力覆盖 u-search 默认样式
+============================================================ */
+	.search-box {
+		margin-bottom: var(--gap-md);
 		position: relative;
 		z-index: 1;
+		border-radius: 38rpx !important;					
+		border: 1rpx solid var(--color-gold) !important;
 	}
 
-	/* 光晕浮动动画 */
-	@keyframes floatGlow {
-		0%, 100% {
-			transform: translate(0, 0) scale(1);
-			opacity: 0.8;
-		}
-		50% {
-			transform: translate(8rpx, -12rpx) scale(1.03);
-			opacity: 1;
-		}
-	}
-
-	.filter-section .search-box {
-		margin-top: 150rpx;
-		margin-bottom: 24rpx;
-
-		::v-deep .u-search {
-			background: rgba(255, 255, 255, 0.85) !important;
-			border-radius: 40rpx !important;
-			box-shadow: 0 4rpx 16rpx rgba(180, 210, 240, 0.2);
-			backdrop-filter: blur(10rpx);
-			-webkit-backdrop-filter: blur(10rpx);
-
-			.u-search__content {
-				background: transparent !important;
-			}
-
-			.u-search__content__input {
-				font-size: 28rpx;
-				color: #333;
-			}
-
-			.u-search__content__icon {
-				color: #999;
-			}
-		}
-	}
-
-	.filter-section .filter-row {
+	/* ============================================================
+   筛选行：标签 + 操作按钮
+============================================================ */
+	.filter-row {
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
 		flex-wrap: nowrap;
 		white-space: nowrap;
 		width: 100%;
+		position: relative;
+		z-index: 1;
 
 		.filter-tags-container {
 			flex: 1;
@@ -736,59 +650,70 @@
 
 			.filter-tag {
 				flex-shrink: 0;
-				margin-right: 20rpx;
+				margin-right: var(--gap-md);
 
 				&:last-child {
 					margin-right: 0;
 				}
 
+				/* 强力覆盖 u-tag 内部组件样式 */
 				::v-deep .u-tag {
-					padding: 8rpx 28rpx;
-					border-radius: 30rpx;
-					white-space: nowrap;
-					font-size: 26rpx;
-					transition: all 0.2s;
+					padding: 8rpx 28rpx !important;
+					border-radius: 30rpx !important;
+					white-space: nowrap !important;
+					font-size: 24rpx !important;
+					transition: all 0.2s !important;
+					border: 1rpx solid transparent !important;
+					background-color: transparent !important;
+					color: inherit !important;
+					line-height: 1 !important;
 				}
 
-				/* 选中态更柔和 */
-				::v-deep .u-tag--primary {
-					background: #e8f1ff !important;
-					color: #2979ff !important;
-					border-color: #c9ddff !important;
+				/* 选中态：墨绿 */
+				&.tag-active ::v-deep .u-tag {
+					background: var(--color-primary) !important;
+					color: #ffffff !important;
+					border-color: var(--color-primary) !important;
+					box-shadow: 0 4rpx 12rpx rgba(45, 80, 62, 0.20) !important;
 				}
 
-				/* 未选中态 */
-				::v-deep .u-tag--info {
-					background: #f2f5f9 !important;
-					color: #7a8a9f !important;
-					border-color: #e4e9f0 !important;
+				/* 未选中态：米金 */
+				&.tag-inactive ::v-deep .u-tag {
+					background: var(--color-gold-light) !important;
+					color: var(--color-gold) !important;
+					border-color: var(--color-line) !important;
+					box-shadow: none !important;
 				}
 			}
 		}
 
 		.action-buttons {
 			flex-shrink: 0;
-			margin-left: 20rpx;
+			margin-left: var(--gap-md);
 			min-width: 140rpx;
 
 			.mark-all-btn {
 				::v-deep .u-button {
-					height: 56rpx;
-					font-size: 24rpx;
-					padding: 0 22rpx;
-					white-space: nowrap;
-					border-radius: 28rpx;
-					background: #2979ff;
-					color: #fff;
-					box-shadow: 0 4rpx 12rpx rgba(41, 121, 255, 0.3);
-					transition: all 0.2s;
+					height: 56rpx !important;
+					font-size: 22rpx !important;
+					padding: 0 22rpx !important;
+					white-space: nowrap !important;
+					border-radius: 28rpx !important;
+					background: var(--color-primary) !important;
+					color: #fff !important;
+					border-color: var(--color-primary) !important;
+					box-shadow: 0 4rpx 12rpx rgba(45, 80, 62, 0.25) !important;
+					transition: all 0.2s !important;
+					display: flex !important;
+					align-items: center !important;
+					justify-content: center !important;
 
 					&[disabled] {
-						background: #c8d6e8 !important;
+						background: #c8d0cb !important;
 						color: #fff !important;
-						border-color: #c8d6e8 !important;
-						opacity: 0.6;
-						box-shadow: none;
+						border-color: #c8d0cb !important;
+						opacity: 0.6 !important;
+						box-shadow: none !important;
 					}
 				}
 
@@ -799,9 +724,11 @@
 		}
 	}
 
-	/* ========== 通知列表 ========== */
+	/* ============================================================
+   通知列表
+============================================================ */
 	.notice-list {
-		height: calc(100vh - 240rpx);
+		height: calc(100vh - 340rpx);
 	}
 
 	.empty-state {
@@ -818,34 +745,36 @@
 		.empty-tips {
 			margin-top: 30rpx;
 			font-size: 26rpx;
-			color: #a0b0c0;
+			color: var(--color-placeholder);
 			text-align: center;
 		}
 	}
 
 	.notice-items {
-		padding: 28rpx 30rpx;
+		padding: var(--gap-lg);
 	}
 
+	/* ============================================================
+   通知卡片
+============================================================ */
 	.notice-item {
 		display: flex;
-		background-color: #ffffff;
-		border-radius: 20rpx;
-		padding: 28rpx 26rpx;
-		margin-bottom: 20rpx;
-		box-shadow: 0 4rpx 16rpx rgba(180, 210, 240, 0.12);
-		transition: all 0.2s;
+		background: var(--color-card);
+		border-radius: var(--radius-md);
+		padding: var(--gap-lg);
+		margin-bottom: var(--gap-md);
+		box-shadow: var(--shadow-card);
+		border: 1rpx solid var(--color-line);
+		transition: all 0.22s ease;
 
 		&:active {
-			background-color: #fafcff;
+			background: #FFFEFB;
 			transform: translateY(2rpx);
-			box-shadow: 0 2rpx 8rpx rgba(180, 210, 240, 0.15);
+			box-shadow: var(--shadow-hover);
 		}
 
 		&.unread {
-			background: linear-gradient(135deg, #ffffff 0%, #f0f7ff 100%);
-			border-left: 6rpx solid #2979ff;
-			/* 改用渐变左边框效果 */
+			background: linear-gradient(135deg, #FFFEFB 0%, #F6F9F7 100%);
 			position: relative;
 
 			&::before {
@@ -854,28 +783,28 @@
 				left: 0;
 				top: 0;
 				bottom: 0;
-				width: 6rpx;
-				background: linear-gradient(180deg, #5a9cff, #2979ff);
-				border-radius: 6rpx 0 0 6rpx;
+				width: 5rpx;
+				background: var(--color-primary);
+				border-radius: 5rpx 0 0 5rpx;
 			}
 
 			&:active {
-				background: linear-gradient(135deg, #f5faff 0%, #e8f2ff 100%);
+				background: linear-gradient(135deg, #F8F6F1 0%, #EFF5F1 100%);
 			}
 		}
 
 		.notice-status {
-			margin-right: 20rpx;
+			margin-right: var(--gap-md);
 			display: flex;
 			align-items: flex-start;
 			padding-top: 6rpx;
 
 			.unread-dot {
-				width: 20rpx;
-				height: 20rpx;
+				width: 18rpx;
+				height: 18rpx;
 				border-radius: 50%;
-				background: #2979ff;
-				box-shadow: 0 0 0 4rpx rgba(41, 121, 255, 0.15);
+				background: var(--color-primary);
+				box-shadow: 0 0 0 4rpx rgba(45, 80, 62, 0.12);
 			}
 		}
 
@@ -886,15 +815,16 @@
 				display: flex;
 				justify-content: space-between;
 				align-items: flex-start;
-				margin-bottom: 16rpx;
+				margin-bottom: var(--gap-sm);
 
 				.notice-title {
 					flex: 1;
-					font-size: 32rpx;
+					font-size: 30rpx;
 					font-weight: 600;
-					color: #2a3441;
+					color: var(--color-title);
 					line-height: 1.4;
-					margin-right: 20rpx;
+					margin-right: var(--gap-md);
+					letter-spacing: 0.5rpx;
 				}
 
 				.notice-badges {
@@ -903,24 +833,35 @@
 					gap: 10rpx;
 					align-items: center;
 
+					.type-tag {
+						::v-deep .u-tag {
+							background: var(--color-gold-light) !important;
+							color: var(--color-gold) !important;
+							border: 1rpx solid var(--color-gold) !important;
+							font-size: 20rpx !important;
+							border-radius: 20rpx !important;
+							padding: 4rpx 14rpx !important;
+						}
+					}
+
 					.priority-badge {
-						background: #f56c6c;
+						background: #e74c3c;
 						color: #fff;
-						font-size: 22rpx;
+						font-size: 20rpx;
 						padding: 4rpx 12rpx;
 						border-radius: 12rpx;
-						box-shadow: 0 2rpx 8rpx rgba(245, 108, 108, 0.3);
+						box-shadow: 0 2rpx 8rpx rgba(231, 76, 60, 0.25);
 					}
 				}
 			}
 
 			.notice-body {
-				margin-bottom: 16rpx;
+				margin-bottom: var(--gap-md);
 
 				.notice-text {
-					font-size: 28rpx;
-					color: #5a6b7d;
-					line-height: 1.5;
+					font-size: 26rpx;
+					color: var(--color-body);
+					line-height: 1.6;
 				}
 			}
 
@@ -928,7 +869,7 @@
 				display: flex;
 				justify-content: space-between;
 				align-items: center;
-				margin-bottom: 16rpx;
+				margin-bottom: var(--gap-sm);
 
 				.notice-time {
 					display: flex;
@@ -937,35 +878,47 @@
 					.time-text {
 						margin-left: 8rpx;
 						font-size: 24rpx;
-						color: #a0b0c0;
+						color: var(--color-placeholder);
 					}
 				}
 
 				.notice-sender {
 					.sender-text {
 						font-size: 24rpx;
-						color: #a0b0c0;
+						color: var(--color-placeholder);
 					}
 				}
 			}
 
 			.notice-actions {
 				display: flex;
-				gap: 20rpx;
+				gap: var(--gap-md);
 
 				.action-btn {
 					::v-deep .u-button {
-						padding: 0 24rpx;
-						height: 50rpx;
-						line-height: 50rpx;
-						border-radius: 25rpx;
-						background: #e8f1ff;
-						color: #2979ff;
-						border: 1rpx solid #c9ddff;
-						font-size: 24rpx;
+						padding: 0 24rpx !important;
+						height: 50rpx !important;
+						line-height: 50rpx !important;
+						border-radius: 25rpx !important;
+						background: var(--color-primary-light) !important;
+						color: var(--color-primary) !important;
+						border: 1rpx solid var(--color-gold) !important;
+						font-size: 24rpx !important;
 
 						&:active {
-							background: #d4e5ff;
+							background: #dce8e1 !important;
+						}
+					}
+				}
+
+				.action-btn-success {
+					::v-deep .u-button {
+						background: var(--color-gold-light) !important;
+						color: var(--color-gold) !important;
+						border-color: var(--color-gold) !important;
+
+						&:active {
+							background: #F0E8D9 !important;
 						}
 					}
 				}
@@ -975,12 +928,12 @@
 
 	.load-more,
 	.no-more {
-		padding: 28rpx 0;
+		padding: var(--gap-lg) 0;
 		text-align: center;
 
 		.no-more-text {
 			font-size: 26rpx;
-			color: #a0b0c0;
+			color: var(--color-placeholder);
 		}
 	}
 
@@ -992,9 +945,12 @@
 		z-index: 999;
 	}
 
-	/* ========== 响应式调整 ========== */
+	/* ============================================================
+   响应式适配
+============================================================ */
 	@media (max-width: 750px) {
 		.filter-section {
+			margin: 20rpx 20rpx 0;
 			padding: 20rpx 24rpx;
 
 			.filter-row {
@@ -1012,8 +968,8 @@
 
 					.mark-all-btn {
 						::v-deep .u-button {
-							padding: 0 15rpx;
-							font-size: 22rpx;
+							padding: 0 15rpx !important;
+							font-size: 22rpx !important;
 						}
 					}
 				}
@@ -1045,5 +1001,39 @@
 				}
 			}
 		}
+	}
+
+	/* ============================================================
+   自定义顶部导航：状态栏 + 标题
+============================================================ */
+	.custom-nav {
+		width: 100%;
+		background-color: var(--color-bg);
+		/* 确保吸顶或固定在顶部 */
+		position: relative;
+		z-index: 99;
+
+		.status-bar {
+			width: 100%;
+			background: transparent;
+		}
+
+		.nav-title {
+			text-align: center;
+			font-size: 34rpx;
+			font-weight: 600;
+			color: var(--color-title);
+			line-height: 88rpx;
+			/* 导航栏高度 */
+			letter-spacing: 2rpx;
+		}
+	}
+
+	/* 调整筛选区域的顶部间距，避免距离导航栏太近 */
+	.filter-section {
+		margin: var(--gap-sm) var(--gap-lg) 0;
+		/* 原来是 var(--gap-lg) var(--gap-lg) 0 */
+		/* 如果发现 margin-top 还不够，可以改成 var(--gap-md) 或 var(--gap-lg) */
+		/* ...保留原来的 padding 等属性 */
 	}
 </style>

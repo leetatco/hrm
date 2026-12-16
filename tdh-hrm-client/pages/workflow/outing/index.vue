@@ -4,7 +4,7 @@
 		<view class="filter-section">
 			<view class="filter-row">
 				<view class="filter-item">
-					<u-dropdown ref="statusFilter" active-color="#2979ff">
+					<u-dropdown ref="statusFilter" active-color="#2D503E">
 						<u-dropdown-item :title="getStatusTitle()" @change="handleStatusChange"
 							v-model="queryForm1.formData.status" :options="statusOptions"></u-dropdown-item>
 					</u-dropdown>
@@ -56,22 +56,22 @@
 					<view class="list-item" v-for="(item, index) in tableData" :key="index">
 						<view class="item-header">
 							<view class="title-wrapper">
-								<u-icon name="file-text-fill" size="32" color="#2979ff"></u-icon>
+								<u-icon name="file-text-fill" size="32" color="#2D503E"></u-icon>
 								<text class="item-title">
 									{{ item.form_data?.outing_title || '未命名外出申请' }}
 								</text>
 							</view>
-							<u-tag :type="getStatusTagType(item.status)" size="mini" :border="false" class="status-tag">
+							<!-- 原生标签深度覆盖 -->
+							<view class="status-tag" :class="'tag-' + item.status">
 								{{ getStatusText(item.status) }}
-							</u-tag>
+							</view>
 						</view>
 
 						<view class="item-content">
 							<view class="info-grid">
 								<view class="info-item">
 									<text class="info-label">外出类型</text>
-									<text
-										class="info-value">{{ getOutingTypeLabel(item.form_data?.outing_type) }}</text>
+									<text class="info-value">{{ getOutingTypeLabel(item.form_data?.outing_type) }}</text>
 								</view>
 								<view class="info-item">
 									<text class="info-label">外出日期</text>
@@ -85,8 +85,7 @@
 								</view>
 								<view class="info-item">
 									<text class="info-label">总时数</text>
-									<text
-										class="info-value">{{ vk.myfn.formatMinutes(item.form_data?.total_minutes || 0) }}</text>
+									<text class="info-value duration">{{ vk.myfn.formatMinutes(item.form_data?.total_minutes || 0) }}</text>
 								</view>
 								<view class="info-item full-width">
 									<text class="info-label">事由</text>
@@ -121,7 +120,7 @@
 
 					<!-- 空状态 -->
 					<view class="empty-wrapper" v-if="!loading && tableData.length === 0">
-						<u-empty mode="data" icon="/static/empty.png" text="暂无外出申请记录">
+						<u-empty mode="data" icon="/static/empty.png" text="暂无外出申请记录" color="#949494">
 							<u-button type="primary" shape="circle" @click="addBtn" :customStyle="buttonStyle.primary">
 								立即新建
 							</u-button>
@@ -130,7 +129,7 @@
 
 					<!-- 加载更多 -->
 					<view class="load-more" v-if="hasMore && tableData.length > 0">
-						<u-loadmore :status="loadMoreStatus" :load-text="loadText" />
+						<u-loadmore :status="loadMoreStatus" :load-text="loadText" color="#949494" />
 					</view>
 				</view>
 			</scroll-view>
@@ -138,17 +137,17 @@
 
 		<!-- 动态表单弹窗 -->
 		<u-popup v-model="formDialog.show" :mode="popupStyle.mode" :closeable="true"
-			:border-radius="popupStyle.border_radius" :height="popupStyle.height">
+			:border-radius="popupStyle.border_radius" :height="popupStyle.height" bgColor="#F8F6F1">
 			<view class="form-dialog">
 				<view class="form-header">
 					<text class="form-title">{{ formDialog.title }}</text>
 				</view>
 				<view class="form-content">
 					<view v-if="!formSchema" class="form-loading">
-						<u-loading mode="circle" size="36" color="#2979ff"></u-loading>
+						<u-loading mode="circle" size="36" color="#B89D6A"></u-loading>
 						<text class="loading-text">表单加载中...</text>
 					</view>
-					<view v-else>
+					<view v-else class="dynamic-form-scroll">
 						<dynamic-form-dialog :form-schema="formSchema" :form-type-code="formTypeCode"
 							:value="formDialog.show" :initial-data="formDialog.data" :butVisible="true"
 							:saveLoading="saveFormLoading" :submitLoading="submitFormLoading"
@@ -162,20 +161,20 @@
 
 		<!-- 试算结果弹窗 -->
 		<u-popup v-model="simulateDialog.show" :mode="popupStyle.mode" :closeable="true"
-			:border-radius="popupStyle.border_radius" :height="popupStyle.height">
+			:border-radius="popupStyle.border_radius" :height="popupStyle.height" bgColor="#F8F6F1">
 			<simulate-handle-dialog :simulate-data="simulateDialog.data" />
 		</u-popup>
 
 		<!-- 详情弹窗 -->
 		<u-popup v-model="detailDialog.show" :mode="popupStyle.mode" :closeable="true"
-			:border-radius="popupStyle.border_radius" :height="popupStyle.height">
+			:border-radius="popupStyle.border_radius" :height="popupStyle.height" bgColor="#F8F6F1">
 			<view class="detail-dialog">
 				<view class="detail-header">
 					<text class="detail-title">外出申请详情</text>
 				</view>
 				<view class="detail-content">
 					<view v-if="!formSchema" class="form-loading">
-						<u-loading mode="circle" size="36" color="#2979ff"></u-loading>
+						<u-loading mode="circle" size="36" color="#B89D6A"></u-loading>
 						<text class="loading-text">详情加载中...</text>
 					</view>
 					<view v-else>
@@ -191,7 +190,8 @@
 		</u-popup>
 
 		<u-modal v-model="deleteDialog.show" :show-cancel-button="true" :show-confirm-button="true" :async-close="true"
-			:content="deleteDialog.content" @confirm="confirmDelete" @cancel="cancelDelete">
+			:content="deleteDialog.content" @confirm="confirmDelete" @cancel="cancelDelete" confirmColor="#E74C3C"
+			bgColor="#F8F6F1">
 		</u-modal>
 	</view>
 	<file-preview-dialog :value="filePreview.show" :file-data="filePreview.data" @filePreviewClose="filePreviewClose"
@@ -222,24 +222,26 @@
 				buttonStyle: {
 					primary: {
 						height: '64rpx',
-						padding: '0 24rpx'
+						padding: '0 24rpx',
+						background: '#2D503E',
+						border: 'none'
 					},
 					plain: {
 						padding: '0 24rpx',
-						border: '1rpx solid #2979ff',
-						color: '#2979ff',
+						border: '1rpx solid #2D503E',
+						color: '#2D503E',
 						background: 'transparent',
 					},
 					dangerPlain: {
 						padding: '0 24rpx',
-						border: '1rpx solid #f56c6c',
-						color: '#f56c6c',
+						border: '1rpx solid #E74C3C',
+						color: '#E74C3C',
 						background: 'transparent',
 					},
 					infoPlain: {
 						padding: '0 24rpx',
-						border: '1rpx solid #909399',
-						color: '#606266',
+						border: '1rpx solid #E4E1D9',
+						color: '#555555',
 						background: 'transparent',
 					},
 				},
@@ -399,16 +401,6 @@
 			getOutingTypeLabel(value) {
 				return this.outingTypeMap[value] || value || '未指定';
 			},
-			getStatusTagType(status) {
-				const map = {
-					draft: 'info',
-					pending: 'warning',
-					rejected: 'error',
-					withdrawn: 'default',
-					approved: 'success'
-				};
-				return map[status] || 'default';
-			},
 			getStatusText(status) {
 				const map = {
 					draft: '草稿',
@@ -459,7 +451,6 @@
 				if (formType?.form_schema) {
 					this.formSchema = JSON.parse(formType.form_schema);
 				} else {
-					// 如果没有从缓存获取到，尝试从服务器获取
 					const res = await this.vk.callFunction({
 						url: 'admin/bpmn/form-type/sys/getList',
 						data: {
@@ -474,7 +465,6 @@
 				}
 			},
 			useDefaultFormSchema() {
-				// 外出申请默认表单配置（根据提供的 schema）
 				this.formSchema = {
 					fields: [{
 						name: "outing_title",
@@ -1036,18 +1026,46 @@
 </script>
 
 <style lang="scss" scoped>
+	/* ============================================================
+	   高端餐饮 · Fine Dining 主题变量
+	============================================================ */
+	:root {
+	  --color-primary: #2D503E;           /* 主色：深墨绿 */
+	  --color-primary-light: #E8F0EC;     /* 浅墨绿底色 */
+	  --color-gold: #B89D6A;              /* 哑金 */
+	  --color-gold-light: #F6F1E8;        /* 米金底色 */
+	  --color-bg: #F8F6F1;                /* 象牙米背景 */
+	  --color-card: #FFFFFF;
+	  --color-title: #222222;
+	  --color-body: #555555;
+	  --color-placeholder: #949494;
+	  --color-line: #E4E1D9;              /* 浅茶灰分割线 */
+	  --shadow-card: 0 8rpx 24rpx rgba(45, 80, 62, 0.06);
+	  --shadow-hover: 0 14rpx 36rpx rgba(45, 80, 62, 0.10);
+	  --radius-lg: 20rpx;
+	  --radius-md: 16rpx;
+	  --radius-sm: 12rpx;
+	  --gap-xs: 8rpx;
+	  --gap-sm: 12rpx;
+	  --gap-md: 16rpx;
+	  --gap-lg: 24rpx;
+	  --gap-xl: 32rpx;
+	}
+
 	.container {
 		min-height: 100vh;
-		background: #f5f7fa;
+		background-color: var(--color-bg);
+		background-image:
+			radial-gradient(circle at 12% 10%, rgba(45, 80, 62, 0.04) 0, transparent 30%),
+			radial-gradient(circle at 86% 20%, rgba(184, 157, 106, 0.05) 0, transparent 26%);
 		padding-bottom: 20rpx;
 	}
 
 	/* 筛选区域 */
 	.filter-section {
-		background: #ffffff;
-		padding: 24rpx 30rpx;
-		margin-bottom: 16rpx;
-		box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.02);
+		background: transparent;
+		padding: var(--gap-lg) var(--gap-lg) var(--gap-sm);
+		margin-bottom: 0;
 
 		.filter-row {
 			display: flex;
@@ -1056,23 +1074,24 @@
 
 			.filter-item {
 				flex: 1;
-				margin-right: 20rpx;
+				margin-right: var(--gap-md);
 
+				/* 深度穿透 u-dropdown 样式 */
 				::v-deep .u-dropdown__menu {
 					height: 72rpx;
-					background: #f8f9fc;
+					background: var(--color-card) !important;
 					border-radius: 36rpx;
-					border: 1rpx solid #e9ecef;
+					border: 1rpx solid var(--color-gold);
 					padding: 0 24rpx;
 
 					.u-dropdown__menu__item {
 						font-size: 28rpx;
-						color: #303133;
+						color: var(--color-primary) !important;
 						font-weight: 500;
 					}
 
 					.u-icon {
-						color: #2979ff !important;
+						color: var(--color-primary) !important;
 					}
 				}
 			}
@@ -1082,24 +1101,25 @@
 	/* 统计卡片 */
 	.stats-cards {
 		display: flex;
-		padding: 0 30rpx 20rpx;
-		gap: 20rpx;
+		padding: 0 var(--gap-lg) var(--gap-lg);
+		gap: var(--gap-md);
 
 		.stat-card {
 			flex: 1;
-			background: #ffffff;
-			border-radius: 24rpx;
+			background: var(--color-card);
+			border-radius: var(--radius-md);
 			padding: 24rpx 16rpx;
-			box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.02);
+			box-shadow: var(--shadow-card);
 			display: flex;
 			flex-direction: column;
 			align-items: center;
-			border: 1rpx solid #f0f2f5;
-			transition: all 0.2s ease;
+			border: 1rpx solid var(--color-line);
+			transition: all 0.22s ease;
 
 			&:active {
-				background: #f8f9fc;
-				transform: scale(0.98);
+				background: #FFFEFB;
+				transform: translateY(2rpx);
+				box-shadow: var(--shadow-hover);
 			}
 
 			.stat-number {
@@ -1111,63 +1131,64 @@
 
 			.stat-label {
 				font-size: 24rpx;
-				color: #606266;
+				color: var(--color-body);
 			}
 
 			&.total .stat-number {
-				color: #2979ff;
+				color: var(--color-primary);
 			}
 
 			&.draft .stat-number {
-				color: #909399;
+				color: var(--color-gold);
 			}
 
 			&.pending .stat-number {
-				color: #f39c12;
+				color: #e67e22;
 			}
 		}
 	}
 
 	/* 骨架屏 */
 	.skeleton-section {
-		padding: 0 30rpx;
+		padding: 0 var(--gap-lg);
 
 		.skeleton-item {
-			background: #ffffff;
-			border-radius: 24rpx;
-			padding: 30rpx;
-			margin-bottom: 20rpx;
-			box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.02);
+			background: var(--color-card);
+			border-radius: var(--radius-md);
+			padding: var(--gap-lg);
+			margin-bottom: var(--gap-md);
+			box-shadow: var(--shadow-card);
+			border: 1rpx solid var(--color-line);
 
 			.skeleton-header {
 				display: flex;
 				justify-content: space-between;
-				margin-bottom: 24rpx;
+				margin-bottom: var(--gap-lg);
 
 				.skeleton-title {
 					width: 60%;
 					height: 32rpx;
-					background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+					background: linear-gradient(90deg, #E6E2D8 25%, #F4F0E7 50%, #E6E2D8 75%);
 					background-size: 200% 100%;
-					animation: skeleton-loading 1.5s infinite;
+					animation: skeleton-loading 1.4s infinite;
 					border-radius: 8rpx;
 				}
 
 				.skeleton-tag {
 					width: 80rpx;
 					height: 32rpx;
-					background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+					background: linear-gradient(90deg, #E6E2D8 25%, #F4F0E7 50%, #E6E2D8 75%);
 					background-size: 200% 100%;
-					animation: skeleton-loading 1.5s infinite;
+					animation: skeleton-loading 1.4s infinite;
 					border-radius: 16rpx;
 				}
 			}
 
 			.skeleton-line {
 				height: 24rpx;
-				background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+				background: linear-gradient(90deg, #E6E2D8 25%, #F4F0E7 50%, #E6E2D8 75%);
 				background-size: 200% 100%;
-				animation: skeleton-loading 1.5s infinite;
+				animation: skeleton-loading 1.4s infinite;
 				border-radius: 6rpx;
 				margin-bottom: 16rpx;
 
@@ -1195,27 +1216,40 @@
 		}
 
 		.list-container {
-			padding: 0 30rpx;
+			padding: 0 var(--gap-lg);
 
 			.list-item {
-				background: #ffffff;
-				margin-bottom: 24rpx;
-				padding: 30rpx 24rpx;
-				border-radius: 24rpx;
-				box-shadow: 0 6rpx 20rpx rgba(0, 0, 0, 0.02);
-				border: 1rpx solid #f5f7fa;
-				transition: all 0.2s;
+				background: var(--color-card);
+				margin-bottom: var(--gap-lg);
+				padding: var(--gap-lg);
+				border-radius: var(--radius-md);
+				box-shadow: var(--shadow-card);
+				border: 1rpx solid var(--color-line);
+				transition: all 0.22s ease;
+				position: relative;
+				overflow: hidden;
+
+				&::before {
+					content: '';
+					position: absolute;
+					left: 0;
+					top: 0;
+					bottom: 0;
+					width: 5rpx;
+					background: var(--color-primary);
+				}
 
 				&:active {
-					background: #fafbfc;
-					box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.02);
+					background: #FFFEFB;
+					transform: translateY(2rpx);
+					box-shadow: var(--shadow-hover);
 				}
 
 				.item-header {
 					display: flex;
 					justify-content: space-between;
 					align-items: center;
-					margin-bottom: 20rpx;
+					margin-bottom: var(--gap-md);
 
 					.title-wrapper {
 						display: flex;
@@ -1225,7 +1259,7 @@
 						.item-title {
 							font-size: 32rpx;
 							font-weight: 600;
-							color: #1a1e25;
+							color: var(--color-title);
 							margin-left: 12rpx;
 							overflow: hidden;
 							text-overflow: ellipsis;
@@ -1238,6 +1272,30 @@
 						padding: 6rpx 18rpx;
 						border-radius: 30rpx;
 						font-weight: 500;
+						border: 1rpx solid;
+						flex-shrink: 0;
+						
+						/* 状态颜色自定义 */
+						&.tag-draft {
+							background: var(--color-gold-light);
+							color: var(--color-gold);
+							border-color: var(--color-gold);
+						}
+						&.tag-pending {
+							background: #FFF4E6;
+							color: #e67e22;
+							border-color: #e67e22;
+						}
+						&.tag-approved {
+							background: var(--color-primary-light);
+							color: var(--color-primary);
+							border-color: var(--color-primary);
+						}
+						&.tag-rejected, &.tag-withdrawn {
+							background: #FFF1F1;
+							color: #E74C3C;
+							border-color: #E74C3C;
+						}
 					}
 				}
 
@@ -1259,19 +1317,42 @@
 
 							.info-label {
 								font-size: 26rpx;
-								color: #8e98a3;
+								color: var(--color-placeholder);
 								width: 120rpx;
 								flex-shrink: 0;
 							}
 
 							.info-value {
 								font-size: 28rpx;
-								color: #1a1e25;
+								color: var(--color-title);
 								font-weight: 500;
 								flex: 1;
 								overflow: hidden;
 								text-overflow: ellipsis;
 								white-space: nowrap;
+
+								/* 突出时长 */
+								&.duration {
+									font-size: 32rpx;
+									font-weight: 700;
+									color: var(--color-primary);
+								}
+							}
+						}
+					}
+
+					.item-footer {
+						display: flex;
+						justify-content: flex-end;
+
+						.time-info {
+							display: flex;
+							align-items: center;
+							font-size: 24rpx;
+							color: var(--color-placeholder);
+
+							text {
+								margin-left: 6rpx;
 							}
 						}
 					}
@@ -1280,10 +1361,10 @@
 				.item-actions {
 					display: flex;
 					justify-content: flex-end;
-					margin-top: 24rpx;
-					padding-top: 20rpx;
-					border-top: 1rpx solid #f0f2f5;
-					gap: 16rpx;
+					margin-top: var(--gap-lg);
+					padding-top: var(--gap-md);
+					border-top: 1rpx solid var(--color-line);
+					gap: var(--gap-md);
 				}
 			}
 
@@ -1296,45 +1377,58 @@
 	/* 弹窗样式 */
 	.form-dialog,
 	.detail-dialog {
-		background: #ffffff;
-		border-radius: 24rpx 24rpx 0 0;
+		background-color: var(--color-bg); /* 全局底色 */
+		border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+		height: 100%;
+		display: flex;
+		flex-direction: column;
 
 		.form-header,
 		.detail-header {
-			padding: 36rpx 30rpx 20rpx;
+			padding: var(--gap-xl) var(--gap-lg) var(--gap-md);
 			text-align: center;
-			border-bottom: 1rpx solid #f0f2f5;
+			border-bottom: 1rpx solid var(--color-line);
+			flex-shrink: 0; /* 防止头部被挤压 */
 
 			.form-title,
 			.detail-title {
 				font-size: 36rpx;
-				font-weight: 700;
-				color: #1a1e25;
+				font-weight: 600;
+				color: var(--color-title);
 				letter-spacing: 1rpx;
 			}
 		}
 
 		.form-content,
 		.detail-content {
-			height: calc(90vh - 100rpx);
-			padding: 24rpx;
+			flex: 1;
+			height: 0; /* 配合 flex 实现内部滚动 */
+			background-color: var(--color-bg); /* 确保内容区底色 */
+			
+			/* 让包含动态表单的容器填满并滚动 */
+			.dynamic-form-scroll {
+				height: 100%;
+				overflow-y: auto;
+				background-color: var(--color-bg);
+			}
 
+			/* 重绘表单内部标题 */
 			::v-deep .vk-data-form .bar-title {
 				font-size: 28rpx !important;
 				font-weight: 600 !important;
-				color: #333 !important;
-				background-color: #f5f7fa !important;
+				color: var(--color-primary) !important;
+				background-color: var(--color-primary-light) !important;
 				padding: 16rpx 20rpx !important;
-				border-radius: 8rpx !important;
+				border-radius: var(--radius-sm) !important;
 				margin: 24rpx 0 16rpx !important;
-				border-left: 4rpx solid #2979ff !important;
+				border-left: 4rpx solid var(--color-gold) !important;
 			}
 
 			::v-deep .el-form-item__label,
 			::v-deep .u-form-item__body__left__content__label {
 				font-size: 28rpx !important;
 				font-weight: 600 !important;
-				color: #333333 !important;
+				color: var(--color-title) !important;
 			}
 
 			::v-deep .el-form-item,
@@ -1356,7 +1450,7 @@
 
 				.loading-text {
 					margin-top: 20rpx;
-					color: #999;
+					color: var(--color-placeholder);
 				}
 			}
 		}

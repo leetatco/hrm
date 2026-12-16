@@ -342,7 +342,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     a: common_vendor.p({
       name: "calendar",
       size: "36",
-      color: "#2d8cff"
+      color: "#B89D6A"
     }),
     b: common_vendor.t($data.today),
     c: !$data.is_range && !$data.disableSubmit
@@ -350,13 +350,13 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     d: common_vendor.p({
       name: "info-circle-fill",
       size: "32",
-      color: "#ff9f43"
+      color: "#B89D6A"
     })
   } : {}, {
     e: common_vendor.p({
       name: "wifi",
       size: "32",
-      color: "#2d8cff"
+      color: "#2D503E"
     }),
     f: common_vendor.t($data.formData.setting_ssid || "未设置"),
     g: common_vendor.t($data.formData.setting_bssid || "未设置"),
@@ -371,7 +371,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     n: common_vendor.p({
       name: "camera",
       size: "32",
-      color: "#2d8cff"
+      color: "#2D503E"
     }),
     o: !$data.is_range
   }, !$data.is_range ? {} : {}, {
@@ -380,38 +380,38 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     q: common_vendor.p({
       name: "camera",
       size: "48",
-      color: "#2979ff"
+      color: "#2D503E"
     }),
-    r: common_vendor.o((...args) => $options.chooseAndUploadImage && $options.chooseAndUploadImage(...args), "44")
+    r: common_vendor.o((...args) => $options.chooseAndUploadImage && $options.chooseAndUploadImage(...args), "c0")
   } : {
     s: $data.formData.img,
-    t: common_vendor.o((...args) => $options.previewImage && $options.previewImage(...args), "bd"),
+    t: common_vendor.o((...args) => $options.previewImage && $options.previewImage(...args), "a0"),
     v: common_vendor.p({
       name: "close",
       size: "20",
       color: "#fff"
     }),
-    w: common_vendor.o((...args) => $options.removeImage && $options.removeImage(...args), "64"),
-    x: common_vendor.o((...args) => $options.chooseAndUploadImage && $options.chooseAndUploadImage(...args), "d2")
+    w: common_vendor.o((...args) => $options.removeImage && $options.removeImage(...args), "8c"),
+    x: common_vendor.o((...args) => $options.chooseAndUploadImage && $options.chooseAndUploadImage(...args), "d6")
   }, {
     y: common_vendor.p({
       name: "compose",
       size: "32",
-      color: "#2d8cff"
+      color: "#2D503E"
     }),
     z: $data.formData.remark,
-    A: common_vendor.o(($event) => $data.formData.remark = $event.detail.value, "d1"),
+    A: common_vendor.o(($event) => $data.formData.remark = $event.detail.value, "0c"),
     B: common_vendor.p({
       type: "location-filled",
       size: "48",
-      color: $data.is_range ? "#4caf50" : "#f44336"
+      color: $data.is_range ? "#2D503E" : "#E74C3C"
     }),
     C: common_vendor.t($data.is_range_content),
     D: common_vendor.n($data.is_range ? "text-success" : "text-danger"),
     E: common_vendor.t($data.formData.type || "未知"),
     F: common_vendor.t($data.time),
     G: common_vendor.t($data.disableSubmit ? "不可打卡" : "打卡"),
-    H: common_vendor.o((...args) => $options.submit && $options.submit(...args), "7c"),
+    H: common_vendor.o((...args) => $options.submit && $options.submit(...args), "3d"),
     I: $data.is_submit || $data.disableSubmit ? 1 : "",
     J: !$data.is_range ? 1 : "",
     K: $data.is_submit

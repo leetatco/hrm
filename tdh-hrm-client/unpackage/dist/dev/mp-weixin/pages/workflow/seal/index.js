@@ -23,30 +23,32 @@ const _sfc_main = {
       buttonStyle: {
         primary: {
           height: "64rpx",
-          padding: "0 24rpx"
+          padding: "0 24rpx",
+          background: "#2D503E",
+          border: "none"
         },
         plain: {
           padding: "0 24rpx",
-          border: "1rpx solid #2979ff",
-          color: "#2979ff",
+          border: "1rpx solid #2D503E",
+          color: "#2D503E",
           background: "transparent"
         },
         dangerPlain: {
           padding: "0 24rpx",
-          border: "1rpx solid #f56c6c",
-          color: "#f56c6c",
+          border: "1rpx solid #E74C3C",
+          color: "#E74C3C",
           background: "transparent"
         },
         infoPlain: {
           padding: "0 24rpx",
-          border: "1rpx solid #909399",
-          color: "#606266",
+          border: "1rpx solid #E4E1D9",
+          color: "#555555",
           background: "transparent"
         },
         warningPlain: {
           padding: "0 24rpx",
-          border: "1rpx solid #e6a23c",
-          color: "#e6a23c",
+          border: "1rpx solid #e67e22",
+          color: "#e67e22",
           background: "transparent"
         }
       },
@@ -195,13 +197,11 @@ const _sfc_main = {
         total_nodes: standardNodes.length,
         form_type: rawData.form_type || rawData.formType || "未指定",
         ...rawData
-        // 保留其他原始字段
       };
     },
     filePreviewClose() {
       this.filePreview.show = false;
     },
-    // 关闭表单弹窗
     closeFormDialog() {
       this.formDialog.show = false;
     },
@@ -211,18 +211,17 @@ const _sfc_main = {
         await this.loadFormTypes();
         await this.getFormTypeSchema();
         if (!this.formSchema) {
-          common_vendor.index.__f__("warn", "at pages/workflow/seal/index.vue:409", "表单配置加载失败，使用备用表单");
+          common_vendor.index.__f__("warn", "at pages/workflow/seal/index.vue:405", "表单配置加载失败，使用备用表单");
           this.useDefaultFormSchema();
         }
         await this.loadListData();
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/workflow/seal/index.vue:416", "初始化失败:", error);
+        common_vendor.index.__f__("error", "at pages/workflow/seal/index.vue:410", "初始化失败:", error);
         this.useDefaultFormSchema();
       } finally {
         this.loading = false;
       }
     },
-    // 加载表单类型
     async loadFormTypes() {
       try {
         const res = await vk.callFunction({
@@ -233,22 +232,17 @@ const _sfc_main = {
             pageSize: -1
           }
         });
-        common_vendor.index.__f__("log", "at pages/workflow/seal/index.vue:436", "加载表单类型结果:", res);
         if (res.code === 0 && res.rows) {
           const configs = {};
           res.rows.forEach((formType) => {
             configs[formType.code] = formType;
           });
           this.formTypeConfigs = configs;
-          common_vendor.index.__f__("log", "at pages/workflow/seal/index.vue:444", "表单类型配置已加载:", Object.keys(configs));
-        } else {
-          common_vendor.index.__f__("error", "at pages/workflow/seal/index.vue:446", "加载表单类型失败:", res.msg);
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/workflow/seal/index.vue:449", "加载表单类型失败:", error);
+        common_vendor.index.__f__("error", "at pages/workflow/seal/index.vue:435", "加载表单类型失败:", error);
       }
     },
-    // 获取表单schema - 优化版本
     async getFormTypeSchema() {
       try {
         const res = await vk.callFunction({
@@ -260,14 +254,12 @@ const _sfc_main = {
         });
         if (res.code === 0 && res.rows && res.rows.length > 0) {
           const formType = res.rows[0];
-          common_vendor.index.__f__("log", "at pages/workflow/seal/index.vue:467", "直接获取表单类型成功:", formType);
           if (formType.form_schema) {
             try {
               this.formSchema = JSON.parse(formType.form_schema);
-              common_vendor.index.__f__("log", "at pages/workflow/seal/index.vue:472", "表单schema解析成功");
               return;
             } catch (parseError) {
-              common_vendor.index.__f__("error", "at pages/workflow/seal/index.vue:475", "表单schema解析失败:", parseError);
+              common_vendor.index.__f__("error", "at pages/workflow/seal/index.vue:456", "表单schema解析失败:", parseError);
             }
           }
         }
@@ -276,21 +268,18 @@ const _sfc_main = {
           if (formType.form_schema) {
             try {
               this.formSchema = JSON.parse(formType.form_schema);
-              common_vendor.index.__f__("log", "at pages/workflow/seal/index.vue:486", "从缓存获取表单schema成功");
               return;
             } catch (parseError) {
-              common_vendor.index.__f__("error", "at pages/workflow/seal/index.vue:489", "表单schema解析失败:", parseError);
+              common_vendor.index.__f__("error", "at pages/workflow/seal/index.vue:468", "表单schema解析失败:", parseError);
             }
           }
         }
-        common_vendor.index.__f__("warn", "at pages/workflow/seal/index.vue:495", "无法加载表单配置，使用默认表单");
         this.useDefaultFormSchema();
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/workflow/seal/index.vue:499", "获取表单schema失败:", error);
+        common_vendor.index.__f__("error", "at pages/workflow/seal/index.vue:474", "获取表单schema失败:", error);
         this.useDefaultFormSchema();
       }
     },
-    // 使用默认表单配置
     useDefaultFormSchema() {
       this.formSchema = {
         fields: [
@@ -300,10 +289,7 @@ const _sfc_main = {
             type: "text",
             required: true,
             placeholder: "请输入文件名称",
-            rules: [{
-              required: true,
-              message: "请输入文件名称"
-            }]
+            rules: [{ required: true, message: "请输入文件名称" }]
           },
           {
             name: "seal_type",
@@ -312,27 +298,12 @@ const _sfc_main = {
             required: true,
             placeholder: "请选择用印类型",
             options: [
-              {
-                value: "company_seal",
-                label: "公司印章"
-              },
-              {
-                value: "finance_seal",
-                label: "财务印章"
-              },
-              {
-                value: "contract_seal",
-                label: "合同专用章"
-              },
-              {
-                value: "legal_seal",
-                label: "法人章"
-              }
+              { value: "company_seal", label: "公司印章" },
+              { value: "finance_seal", label: "财务印章" },
+              { value: "contract_seal", label: "合同专用章" },
+              { value: "legal_seal", label: "法人章" }
             ],
-            rules: [{
-              required: true,
-              message: "请选择用印类型"
-            }]
+            rules: [{ required: true, message: "请选择用印类型" }]
           },
           {
             name: "file_type",
@@ -341,31 +312,13 @@ const _sfc_main = {
             required: true,
             placeholder: "请选择文件类型",
             options: [
-              {
-                value: "contract",
-                label: "合同"
-              },
-              {
-                value: "certificate",
-                label: "证明文件"
-              },
-              {
-                value: "report",
-                label: "报告"
-              },
-              {
-                value: "agreement",
-                label: "协议"
-              },
-              {
-                value: "other",
-                label: "其他"
-              }
+              { value: "contract", label: "合同" },
+              { value: "certificate", label: "证明文件" },
+              { value: "report", label: "报告" },
+              { value: "agreement", label: "协议" },
+              { value: "other", label: "其他" }
             ],
-            rules: [{
-              required: true,
-              message: "请选择文件类型"
-            }]
+            rules: [{ required: true, message: "请选择文件类型" }]
           },
           {
             name: "copies",
@@ -376,15 +329,8 @@ const _sfc_main = {
             min: 1,
             max: 100,
             rules: [
-              {
-                required: true,
-                message: "请输入份数"
-              },
-              {
-                type: "number",
-                min: 1,
-                message: "份数必须大于0"
-              }
+              { required: true, message: "请输入份数" },
+              { type: "number", min: 1, message: "份数必须大于0" }
             ]
           },
           {
@@ -396,9 +342,7 @@ const _sfc_main = {
           }
         ]
       };
-      common_vendor.index.__f__("log", "at pages/workflow/seal/index.vue:606", "已使用默认表单配置");
     },
-    // 加载列表数据
     async loadListData(reset = true) {
       try {
         if (reset) {
@@ -441,7 +385,7 @@ const _sfc_main = {
           });
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/workflow/seal/index.vue:661", "加载列表数据失败:", error);
+        common_vendor.index.__f__("error", "at pages/workflow/seal/index.vue:590", "加载列表数据失败:", error);
         common_vendor.index.showToast({
           title: "加载失败",
           icon: "none"
@@ -452,21 +396,17 @@ const _sfc_main = {
         common_vendor.index.stopPullDownRefresh();
       }
     },
-    // 下拉刷新
     onPullDownRefresh() {
       this.refreshing = true;
       this.loadListData(true);
     },
-    // 加载更多
     loadMore() {
-      if (!this.hasMore || this.loadMoreStatus === "loading" || this.loading) {
+      if (!this.hasMore || this.loadMoreStatus === "loading" || this.loading)
         return;
-      }
       this.loadMoreStatus = "loading";
       this.pagination.pageIndex++;
       this.loadListData(false);
     },
-    // 获取状态标题
     getStatusTitle() {
       const status = this.queryForm1.formData.status;
       if (!status)
@@ -474,29 +414,10 @@ const _sfc_main = {
       const option = this.statusOptions.find((opt) => opt.value === status);
       return option ? option.label : "状态";
     },
-    // 状态筛选变化
     handleStatusChange(status) {
       this.queryForm1.formData.status = status;
       this.loadListData(true);
     },
-    // 获取状态标签类型
-    getStatusTagType(status) {
-      switch (status) {
-        case "draft":
-          return "info";
-        case "pending":
-          return "warning";
-        case "rejected":
-          return "error";
-        case "withdrawn":
-          return "default";
-        case "approved":
-          return "success";
-        default:
-          return "default";
-      }
-    },
-    // 获取状态文本
     getStatusText(status) {
       switch (status) {
         case "draft":
@@ -513,28 +434,21 @@ const _sfc_main = {
           return status;
       }
     },
-    // 判断是否可以编辑
     canEdit(item) {
       const userInfo = vk.getVuex("$user.userInfo");
       return item.status === "draft" && item.applicant_id === ((userInfo == null ? void 0 : userInfo.username) || (userInfo == null ? void 0 : userInfo.user_id));
     },
-    // 判断是否可以删除
     canDelete(item) {
       const userInfo = vk.getVuex("$user.userInfo");
       return item.status === "draft" && item.applicant_id === ((userInfo == null ? void 0 : userInfo.username) || (userInfo == null ? void 0 : userInfo.user_id));
     },
-    // 处理编辑
     handleEdit(item) {
-      this.updateBtn({
-        item
-      });
+      this.updateBtn({ item });
     },
-    // 处理删除
     handleDelete(item) {
       this.deleteDialog.data = item;
       this.deleteDialog.show = true;
     },
-    // 确认删除
     async confirmDelete() {
       var _a;
       const item = this.deleteDialog.data;
@@ -543,49 +457,34 @@ const _sfc_main = {
       try {
         const res = await vk.callFunction({
           url: "admin/bpmn/application-form/sys/delete",
-          data: {
-            id: item._id
-          }
+          data: { id: item._id }
         });
         (_a = item.form_data) == null ? void 0 : _a.file_attachments.map(async (e, index) => {
           await vk.myfn.deleteFile(e);
         });
         if (res.code === 0) {
-          common_vendor.index.showToast({
-            title: "删除成功",
-            icon: "success"
-          });
+          common_vendor.index.showToast({ title: "删除成功", icon: "success" });
           this.loadListData(true);
         } else {
-          common_vendor.index.showToast({
-            title: res.msg || "删除失败",
-            icon: "none"
-          });
+          common_vendor.index.showToast({ title: res.msg || "删除失败", icon: "none" });
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/workflow/seal/index.vue:796", "删除失败:", error);
-        common_vendor.index.showToast({
-          title: "删除失败",
-          icon: "none"
-        });
+        common_vendor.index.__f__("error", "at pages/workflow/seal/index.vue:674", "删除失败:", error);
+        common_vendor.index.showToast({ title: "删除失败", icon: "none" });
       } finally {
         this.deleteDialog.show = false;
       }
     },
-    // 取消删除
     cancelDelete() {
       this.deleteDialog.show = false;
     },
-    // 新建按钮 - 优化版本
     addBtn() {
       if (!this.formSchema) {
-        common_vendor.index.__f__("warn", "at pages/workflow/seal/index.vue:815", "表单schema未加载，尝试重新加载");
         this.loadFormSchemaAndOpenDialog();
         return;
       }
       this.openFormDialog();
     },
-    // 加载表单schema并打开对话框
     async loadFormSchemaAndOpenDialog() {
       this.addLoading = true;
       try {
@@ -593,22 +492,15 @@ const _sfc_main = {
         if (this.formSchema) {
           this.openFormDialog();
         } else {
-          common_vendor.index.showToast({
-            title: "表单配置加载失败，请稍后重试",
-            icon: "none"
-          });
+          common_vendor.index.showToast({ title: "表单配置加载失败，请稍后重试", icon: "none" });
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/workflow/seal/index.vue:838", "加载表单schema失败:", error);
-        common_vendor.index.showToast({
-          title: "表单配置加载失败",
-          icon: "none"
-        });
+        common_vendor.index.__f__("error", "at pages/workflow/seal/index.vue:703", "加载表单schema失败:", error);
+        common_vendor.index.showToast({ title: "表单配置加载失败", icon: "none" });
       } finally {
         this.addLoading = false;
       }
     },
-    // 打开表单对话框
     openFormDialog() {
       this.formDialog = {
         show: true,
@@ -618,22 +510,13 @@ const _sfc_main = {
           form_data: {}
         }
       };
-      common_vendor.index.__f__("log", "at pages/workflow/seal/index.vue:858", "打开表单对话框，formSchema:", this.formSchema);
     },
-    // 编辑按钮
-    updateBtn({
-      item
-    }) {
+    updateBtn({ item }) {
       if (!this.formSchema) {
-        common_vendor.index.showToast({
-          title: "表单配置加载中，请稍后重试",
-          icon: "none"
-        });
+        common_vendor.index.showToast({ title: "表单配置加载中，请稍后重试", icon: "none" });
         return;
       }
-      const formData = {
-        ...item
-      };
+      const formData = { ...item };
       if (item.form_data) {
         Object.keys(item.form_data).forEach((key) => {
           formData[key] = item.form_data[key];
@@ -645,18 +528,15 @@ const _sfc_main = {
         data: formData
       };
     },
-    // 刷新按钮
     refresh() {
       this.loadListData(true);
     },
-    // 显示详情
     async showDetail(item) {
       this.detailDialog.data = item;
       await this.loadProcessFlow(item);
       await this.loadStatusHistory(item);
       this.detailDialog.show = true;
     },
-    // 加载审批流程
     async loadProcessFlow(item) {
       var _a;
       try {
@@ -664,9 +544,7 @@ const _sfc_main = {
         const taskRes = await vk.callFunction({
           url: "admin/bpmn/task/pub/getProcessFlow",
           data: {
-            formData: {
-              application_id: item._id
-            },
+            formData: { application_id: item._id },
             userInfo,
             orderBy: "sequence asc"
           }
@@ -677,21 +555,16 @@ const _sfc_main = {
         if (item.process_instance_id) {
           const instanceRes = await vk.callFunction({
             url: "admin/bpmn/instance/sys/getList",
-            data: {
-              formData: {
-                _id: item.process_instance_id
-              }
-            }
+            data: { formData: { _id: item.process_instance_id } }
           });
           if (instanceRes.code === 0 && ((_a = instanceRes.rows) == null ? void 0 : _a.length) > 0) {
             this.processInfo.instance = instanceRes.rows[0];
           }
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/workflow/seal/index.vue:940", "加载审批流程失败:", error);
+        common_vendor.index.__f__("error", "at pages/workflow/seal/index.vue:774", "加载审批流程失败:", error);
       }
     },
-    // 加载审批历史
     async loadStatusHistory(item) {
       try {
         this.statusHistory = [];
@@ -705,10 +578,7 @@ const _sfc_main = {
         const historyRes = await vk.callFunction({
           url: "admin/bpmn/task-history/sys/getList",
           data: {
-            formData: {
-              application_id: item._id,
-              action: "create"
-            },
+            formData: { application_id: item._id, action: "create" },
             orderBy: "operation_time asc"
           }
         });
@@ -725,20 +595,17 @@ const _sfc_main = {
         }
         this.statusHistory.sort((a, b) => a.operation_time - b.operation_time);
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/workflow/seal/index.vue:982", "加载状态历史失败:", error);
+        common_vendor.index.__f__("error", "at pages/workflow/seal/index.vue:808", "加载状态历史失败:", error);
       }
     },
     getTaskNameFromHistory(history) {
       var _a;
-      if ((_a = history.task_data) == null ? void 0 : _a.node_info) {
+      if ((_a = history.task_data) == null ? void 0 : _a.node_info)
         return history.task_data.node_info.node_name;
-      }
-      if (history.task_snapshot) {
+      if (history.task_snapshot)
         return history.task_snapshot.task_name;
-      }
       return "任务处理";
     },
-    // 表单保存
     async handleFormSave(formData) {
       formData._id = formData._id ? formData._id : this.formDialog.data._id;
       this.saveFormLoading = true;
@@ -755,29 +622,19 @@ const _sfc_main = {
           }
         });
         if (res.code === 0) {
-          common_vendor.index.showToast({
-            title: "保存成功",
-            icon: "success"
-          });
+          common_vendor.index.showToast({ title: "保存成功", icon: "success" });
           this.formDialog.show = false;
           this.loadListData(true);
         } else {
-          common_vendor.index.showToast({
-            title: res.msg || "保存失败",
-            icon: "none"
-          });
+          common_vendor.index.showToast({ title: res.msg || "保存失败", icon: "none" });
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/workflow/seal/index.vue:1028", "保存失败:", error);
-        common_vendor.index.showToast({
-          title: "保存失败",
-          icon: "none"
-        });
+        common_vendor.index.__f__("error", "at pages/workflow/seal/index.vue:841", "保存失败:", error);
+        common_vendor.index.showToast({ title: "保存失败", icon: "none" });
       } finally {
         this.saveFormLoading = false;
       }
     },
-    // 表单提交
     async handleFormSubmit(formData) {
       var _a, _b;
       formData._id = formData._id ? formData._id : this.formDialog.data._id;
@@ -804,29 +661,19 @@ const _sfc_main = {
           data: submitData
         });
         if (res.code === 0) {
-          common_vendor.index.showToast({
-            title: "提交成功",
-            icon: "success"
-          });
+          common_vendor.index.showToast({ title: "提交成功", icon: "success" });
           this.formDialog.show = false;
           this.loadListData(true);
         } else {
-          common_vendor.index.showToast({
-            title: res.msg || "提交失败",
-            icon: "none"
-          });
+          common_vendor.index.showToast({ title: res.msg || "提交失败", icon: "none" });
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/workflow/seal/index.vue:1083", "提交失败:", error);
-        common_vendor.index.showToast({
-          title: "提交失败",
-          icon: "none"
-        });
+        common_vendor.index.__f__("error", "at pages/workflow/seal/index.vue:880", "提交失败:", error);
+        common_vendor.index.showToast({ title: "提交失败", icon: "none" });
       } finally {
         this.submitFormLoading = false;
       }
     },
-    // 试算流程
     async handleSimulate(formData) {
       var _a;
       this.simulateFormLoading = true;
@@ -853,40 +700,27 @@ const _sfc_main = {
           }
           this.showSimulateResult(simulateResult);
         } else {
-          common_vendor.index.showToast({
-            title: res.msg || "试算失败",
-            icon: "none"
-          });
+          common_vendor.index.showToast({ title: res.msg || "试算失败", icon: "none" });
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/workflow/seal/index.vue:1129", "试算失败:", error);
-        common_vendor.index.showToast({
-          title: "试算失败",
-          icon: "none"
-        });
+        common_vendor.index.__f__("error", "at pages/workflow/seal/index.vue:915", "试算失败:", error);
+        common_vendor.index.showToast({ title: "试算失败", icon: "none" });
       } finally {
         this.simulateFormLoading = false;
       }
     },
-    // 显示试算结果
     showSimulateResult(result) {
       const normalizedData = this.normalizeSimulateData(result);
-      common_vendor.index.__f__("log", "at pages/workflow/seal/index.vue:1142", "标准化后数据:", normalizedData);
       if (!normalizedData.nodes.length) {
-        common_vendor.index.showToast({
-          title: "试算结果格式异常",
-          icon: "none"
-        });
+        common_vendor.index.showToast({ title: "试算结果格式异常", icon: "none" });
       }
       this.simulateDialog.data = normalizedData;
       this.simulateDialog.show = true;
     },
-    // 确认提交申请
     submitAfterSimulate() {
       this.simulateDialog.show = false;
       this.handleFormSubmit(this.formDialog.data);
     },
-    // 获取字段选项标签
     getFieldOptionLabel(fieldName, value) {
       var _a;
       if (!((_a = this.formSchema) == null ? void 0 : _a.fields))
@@ -897,20 +731,14 @@ const _sfc_main = {
       const option = field.options.find((opt) => opt.value === value);
       return option ? option.label : value;
     },
-    // 格式化日期
     formatDate(timestamp, formatStr) {
       if (!timestamp)
         return "-";
       return vk.pubfn.timeFormat(timestamp, formatStr || "yyyy-MM-dd hh:mm:ss");
     },
-    // 文件预览
     previewFile(file) {
-      common_vendor.index.__f__("log", "at pages/workflow/seal/index.vue:1176", file);
       if (!(file == null ? void 0 : file.url)) {
-        common_vendor.index.showToast({
-          title: "文件地址无效",
-          icon: "none"
-        });
+        common_vendor.index.showToast({ title: "文件地址无效", icon: "none" });
         return;
       }
       this.filePreview.data = {
@@ -920,18 +748,12 @@ const _sfc_main = {
       };
       this.filePreview.show = true;
     },
-    // 下载文件			
     downloadFile(file) {
       if (!(file == null ? void 0 : file.url)) {
-        common_vendor.index.showToast({
-          title: "文件地址无效",
-          icon: "none"
-        });
+        common_vendor.index.showToast({ title: "文件地址无效", icon: "none" });
         return;
       }
-      common_vendor.index.showLoading({
-        title: "准备下载"
-      });
+      common_vendor.index.showLoading({ title: "准备下载" });
       common_vendor.index.downloadFile({
         url: file.url,
         success: (res) => {
@@ -939,41 +761,26 @@ const _sfc_main = {
             common_vendor.index.saveFile({
               tempFilePath: res.tempFilePath,
               success: (saveRes) => {
-                common_vendor.index.showToast({
-                  title: `文件已保存到: ${saveRes.savedFilePath}`,
-                  icon: "success",
-                  duration: 3e3
-                });
+                common_vendor.index.showToast({ title: `文件已保存到: ${saveRes.savedFilePath}`, icon: "success", duration: 3e3 });
               },
               fail: (err) => {
-                common_vendor.index.__f__("error", "at pages/workflow/seal/index.vue:1223", "保存文件失败", err);
-                common_vendor.index.showToast({
-                  title: "保存失败: " + err.errMsg,
-                  icon: "none"
-                });
+                common_vendor.index.__f__("error", "at pages/workflow/seal/index.vue:978", "保存文件失败", err);
+                common_vendor.index.showToast({ title: "保存失败: " + err.errMsg, icon: "none" });
               }
             });
           } else {
-            common_vendor.index.showToast({
-              title: `下载失败(${res.statusCode})`,
-              icon: "none"
-            });
+            common_vendor.index.showToast({ title: `下载失败(${res.statusCode})`, icon: "none" });
           }
         },
         fail: (err) => {
-          common_vendor.index.__f__("error", "at pages/workflow/seal/index.vue:1238", "下载失败", err);
-          common_vendor.index.showToast({
-            title: "下载失败: " + (err.errMsg || "网络错误"),
-            icon: "none",
-            duration: 3e3
-          });
+          common_vendor.index.__f__("error", "at pages/workflow/seal/index.vue:987", "下载失败", err);
+          common_vendor.index.showToast({ title: "下载失败: " + (err.errMsg || "网络错误"), icon: "none", duration: 3e3 });
         },
         complete: () => {
           common_vendor.index.hideLoading();
         }
       });
     },
-    // 获取文件类型
     getFileType(file) {
       if (!file)
         return "unknown";
@@ -996,7 +803,6 @@ if (!Array) {
   const _easycom_u_dropdown2 = common_vendor.resolveComponent("u-dropdown");
   const _easycom_u_icon2 = common_vendor.resolveComponent("u-icon");
   const _easycom_u_button2 = common_vendor.resolveComponent("u-button");
-  const _easycom_u_tag2 = common_vendor.resolveComponent("u-tag");
   const _easycom_u_empty2 = common_vendor.resolveComponent("u-empty");
   const _easycom_u_loadmore2 = common_vendor.resolveComponent("u-loadmore");
   const _easycom_u_loading2 = common_vendor.resolveComponent("u-loading");
@@ -1006,13 +812,12 @@ if (!Array) {
   const _easycom_approve_header_detail2 = common_vendor.resolveComponent("approve-header-detail");
   const _easycom_u_modal2 = common_vendor.resolveComponent("u-modal");
   const _easycom_file_preview_dialog2 = common_vendor.resolveComponent("file-preview-dialog");
-  (_easycom_u_dropdown_item2 + _easycom_u_dropdown2 + _easycom_u_icon2 + _easycom_u_button2 + _easycom_u_tag2 + _easycom_u_empty2 + _easycom_u_loadmore2 + _easycom_u_loading2 + _easycom_dynamic_form_dialog2 + _easycom_u_popup2 + _easycom_simulate_handle_dialog2 + _easycom_approve_header_detail2 + _easycom_u_modal2 + _easycom_file_preview_dialog2)();
+  (_easycom_u_dropdown_item2 + _easycom_u_dropdown2 + _easycom_u_icon2 + _easycom_u_button2 + _easycom_u_empty2 + _easycom_u_loadmore2 + _easycom_u_loading2 + _easycom_dynamic_form_dialog2 + _easycom_u_popup2 + _easycom_simulate_handle_dialog2 + _easycom_approve_header_detail2 + _easycom_u_modal2 + _easycom_file_preview_dialog2)();
 }
 const _easycom_u_dropdown_item = () => "../../../uni_modules/vk-uview-ui/components/u-dropdown-item/u-dropdown-item.js";
 const _easycom_u_dropdown = () => "../../../uni_modules/vk-uview-ui/components/u-dropdown/u-dropdown.js";
 const _easycom_u_icon = () => "../../../uni_modules/vk-uview-ui/components/u-icon/u-icon.js";
 const _easycom_u_button = () => "../../../uni_modules/vk-uview-ui/components/u-button/u-button.js";
-const _easycom_u_tag = () => "../../../uni_modules/vk-uview-ui/components/u-tag/u-tag.js";
 const _easycom_u_empty = () => "../../../uni_modules/vk-uview-ui/components/u-empty/u-empty.js";
 const _easycom_u_loadmore = () => "../../../uni_modules/vk-uview-ui/components/u-loadmore/u-loadmore.js";
 const _easycom_u_loading = () => "../../../uni_modules/vk-uview-ui/components/u-loading/u-loading.js";
@@ -1023,12 +828,12 @@ const _easycom_approve_header_detail = () => "../../../components/approve-header
 const _easycom_u_modal = () => "../../../uni_modules/vk-uview-ui/components/u-modal/u-modal.js";
 const _easycom_file_preview_dialog = () => "../../../components/file-preview-dialog/file-preview-dialog.js";
 if (!Math) {
-  (_easycom_u_dropdown_item + _easycom_u_dropdown + _easycom_u_icon + _easycom_u_button + _easycom_u_tag + _easycom_u_empty + _easycom_u_loadmore + _easycom_u_loading + _easycom_dynamic_form_dialog + _easycom_u_popup + _easycom_simulate_handle_dialog + _easycom_approve_header_detail + _easycom_u_modal + _easycom_file_preview_dialog)();
+  (_easycom_u_dropdown_item + _easycom_u_dropdown + _easycom_u_icon + _easycom_u_button + _easycom_u_empty + _easycom_u_loadmore + _easycom_u_loading + _easycom_dynamic_form_dialog + _easycom_u_popup + _easycom_simulate_handle_dialog + _easycom_approve_header_detail + _easycom_u_modal + _easycom_file_preview_dialog)();
 }
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return common_vendor.e({
-    a: common_vendor.o($options.handleStatusChange, "19"),
-    b: common_vendor.o(($event) => $data.queryForm1.formData.status = $event, "24"),
+    a: common_vendor.o($options.handleStatusChange, "51"),
+    b: common_vendor.o(($event) => $data.queryForm1.formData.status = $event, "a0"),
     c: common_vendor.p({
       title: $options.getStatusTitle(),
       options: $data.statusOptions,
@@ -1036,14 +841,14 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     d: common_vendor.sr("statusFilter", "10c552cd-0"),
     e: common_vendor.p({
-      ["active-color"]: "#2979ff"
+      ["active-color"]: "#2D503E"
     }),
     f: common_vendor.p({
       name: "plus",
       size: "20",
       color: "#fff"
     }),
-    g: common_vendor.o($options.addBtn, "4e"),
+    g: common_vendor.o($options.addBtn, "2a"),
     h: common_vendor.p({
       type: "primary",
       shape: "circle",
@@ -1052,11 +857,11 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       ["custom-style"]: $data.buttonStyle.primary
     }),
     i: common_vendor.t($data.totalCount),
-    j: common_vendor.o(($event) => $options.handleStatusChange(""), "28"),
+    j: common_vendor.o(($event) => $options.handleStatusChange(""), "c3"),
     k: common_vendor.t($data.draftCount),
-    l: common_vendor.o(($event) => $options.handleStatusChange("draft"), "03"),
+    l: common_vendor.o(($event) => $options.handleStatusChange("draft"), "0f"),
     m: common_vendor.t($data.pendingCount),
-    n: common_vendor.o(($event) => $options.handleStatusChange("pending"), "90"),
+    n: common_vendor.o(($event) => $options.handleStatusChange("pending"), "59"),
     o: $data.loading && !$data.formSchema
   }, $data.loading && !$data.formSchema ? {
     p: common_vendor.f(3, (i, k0, i0) => {
@@ -1071,57 +876,52 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         a: "10c552cd-4-" + i0,
         b: common_vendor.t(((_a = item.form_data) == null ? void 0 : _a.file_name) || "未命名文件"),
         c: common_vendor.t($options.getStatusText(item.status)),
-        d: "10c552cd-5-" + i0,
-        e: common_vendor.p({
-          type: $options.getStatusTagType(item.status),
-          size: "mini",
-          border: false
-        }),
-        f: common_vendor.t($options.getFieldOptionLabel("seal_type", (_b = item.form_data) == null ? void 0 : _b.seal_type)),
-        g: common_vendor.t($options.getFieldOptionLabel("file_type", (_c = item.form_data) == null ? void 0 : _c.file_type)),
-        h: common_vendor.t(((_d = item.form_data) == null ? void 0 : _d.copies) || 1),
-        i: common_vendor.t(item.applicant_name || "未知"),
-        j: item._add_time
+        d: common_vendor.n("tag-" + item.status),
+        e: common_vendor.t($options.getFieldOptionLabel("seal_type", (_b = item.form_data) == null ? void 0 : _b.seal_type)),
+        f: common_vendor.t($options.getFieldOptionLabel("file_type", (_c = item.form_data) == null ? void 0 : _c.file_type)),
+        g: common_vendor.t(((_d = item.form_data) == null ? void 0 : _d.copies) || 1),
+        h: common_vendor.t(item.applicant_name || "未知"),
+        i: item._add_time
       }, item._add_time ? {
-        k: "10c552cd-6-" + i0,
-        l: common_vendor.p({
+        j: "10c552cd-5-" + i0,
+        k: common_vendor.p({
           name: "clock",
           size: "24",
-          color: "#c0c4cc"
+          color: "#949494"
         }),
-        m: common_vendor.t($options.formatDate(item._add_time))
+        l: common_vendor.t($options.formatDate(item._add_time))
       } : {}, {
-        n: $options.canEdit(item)
+        m: $options.canEdit(item)
       }, $options.canEdit(item) ? {
-        o: common_vendor.o(($event) => $options.handleEdit(item), index),
-        p: "10c552cd-7-" + i0,
-        q: common_vendor.p({
+        n: common_vendor.o(($event) => $options.handleEdit(item), index),
+        o: "10c552cd-6-" + i0,
+        p: common_vendor.p({
           type: "primary",
           size: "medium",
           plain: true,
           ["custom-style"]: $data.buttonStyle.plain
         })
       } : {}, {
-        r: $options.canDelete(item)
+        q: $options.canDelete(item)
       }, $options.canDelete(item) ? {
-        s: common_vendor.o(($event) => $options.handleDelete(item), index),
-        t: "10c552cd-8-" + i0,
-        v: common_vendor.p({
+        r: common_vendor.o(($event) => $options.handleDelete(item), index),
+        s: "10c552cd-7-" + i0,
+        t: common_vendor.p({
           type: "error",
           size: "medium",
           plain: true,
           ["custom-style"]: $data.buttonStyle.dangerPlain
         })
       } : {}, {
-        w: common_vendor.o(($event) => $options.showDetail(item), index),
-        x: "10c552cd-9-" + i0,
-        y: index
+        v: common_vendor.o(($event) => $options.showDetail(item), index),
+        w: "10c552cd-8-" + i0,
+        x: index
       });
     }),
     r: common_vendor.p({
       name: "file-text-fill",
       size: "32",
-      color: "#2979ff"
+      color: "#2D503E"
     }),
     s: common_vendor.p({
       type: "info",
@@ -1131,7 +931,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     t: !$data.loading && $data.tableData.length === 0
   }, !$data.loading && $data.tableData.length === 0 ? {
-    v: common_vendor.o($options.addBtn, "7c"),
+    v: common_vendor.o($options.addBtn, "21"),
     w: common_vendor.p({
       type: "primary",
       shape: "circle",
@@ -1140,37 +940,38 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     x: common_vendor.p({
       mode: "data",
       icon: "/static/empty.png",
-      text: "暂无申请记录"
+      text: "暂无申请记录",
+      color: "#949494"
     })
   } : {}, {
     y: $data.hasMore && $data.tableData.length > 0
   }, $data.hasMore && $data.tableData.length > 0 ? {
-    z: common_vendor.o($options.loadMore, "8f"),
-    A: common_vendor.p({
+    z: common_vendor.p({
       status: $data.loadMoreStatus,
-      ["load-text"]: $data.loadText
+      ["load-text"]: $data.loadText,
+      color: "#949494"
     })
   } : {}, {
-    B: $data.refreshing,
-    C: common_vendor.o((...args) => $options.onPullDownRefresh && $options.onPullDownRefresh(...args), "8d"),
-    D: common_vendor.o((...args) => $options.loadMore && $options.loadMore(...args), "ed")
+    A: $data.refreshing,
+    B: common_vendor.o((...args) => $options.onPullDownRefresh && $options.onPullDownRefresh(...args), "65"),
+    C: common_vendor.o((...args) => $options.loadMore && $options.loadMore(...args), "79")
   }), {
-    E: common_vendor.t($data.formDialog.title),
-    F: !$data.formSchema
+    D: common_vendor.t($data.formDialog.title),
+    E: !$data.formSchema
   }, !$data.formSchema ? {
-    G: common_vendor.p({
+    F: common_vendor.p({
       mode: "circle",
       size: "36",
-      color: "#2979ff"
+      color: "#B89D6A"
     })
   } : {
-    H: common_vendor.o($options.handleFormSave, "06"),
-    I: common_vendor.o($options.handleFormSubmit, "d7"),
-    J: common_vendor.o($options.handleSimulate, "fd"),
-    K: common_vendor.o($options.previewFile, "65"),
-    L: common_vendor.o($options.closeFormDialog, "84"),
-    M: common_vendor.o($options.downloadFile, "74"),
-    N: common_vendor.p({
+    G: common_vendor.o($options.handleFormSave, "86"),
+    H: common_vendor.o($options.handleFormSubmit, "81"),
+    I: common_vendor.o($options.handleSimulate, "46"),
+    J: common_vendor.o($options.previewFile, "bc"),
+    K: common_vendor.o($options.closeFormDialog, "39"),
+    L: common_vendor.o($options.downloadFile, "5d"),
+    M: common_vendor.p({
       ["form-schema"]: $data.formSchema,
       ["form-type-code"]: $data.formTypeCode,
       value: $data.formDialog.show,
@@ -1181,37 +982,39 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       simulateLoading: $data.simulateFormLoading
     })
   }, {
-    O: common_vendor.o(($event) => $data.formDialog.show = $event, "a3"),
-    P: common_vendor.p({
+    N: common_vendor.o(($event) => $data.formDialog.show = $event, "f1"),
+    O: common_vendor.p({
       mode: $data.popupStyle.mode,
       closeable: true,
       ["border-radius"]: $data.popupStyle.border_radius,
       height: $data.popupStyle.height,
       ["close-on-click-overlay"]: true,
+      bgColor: "#F8F6F1",
       modelValue: $data.formDialog.show
     }),
-    Q: common_vendor.p({
+    P: common_vendor.p({
       ["simulate-data"]: $data.simulateDialog.data
     }),
-    R: common_vendor.o(($event) => $data.simulateDialog.show = $event, "d4"),
-    S: common_vendor.p({
+    Q: common_vendor.o(($event) => $data.simulateDialog.show = $event, "db"),
+    R: common_vendor.p({
       mode: $data.popupStyle.mode,
       closeable: true,
       ["border-radius"]: $data.popupStyle.border_radius,
       height: $data.popupStyle.height,
+      bgColor: "#F8F6F1",
       modelValue: $data.simulateDialog.show
     }),
-    T: !$data.formSchema
+    S: !$data.formSchema
   }, !$data.formSchema ? {
-    U: common_vendor.p({
+    T: common_vendor.p({
       mode: "circle",
       size: "36",
-      color: "#2979ff"
+      color: "#B89D6A"
     })
   } : {
-    V: common_vendor.o($options.previewFile, "d0"),
-    W: common_vendor.o($options.downloadFile, "90"),
-    X: common_vendor.p({
+    U: common_vendor.o($options.previewFile, "b9"),
+    V: common_vendor.o($options.downloadFile, "a7"),
+    W: common_vendor.p({
       ["detail-data"]: $data.detailDialog.data,
       ["form-schema"]: $data.formSchema,
       ["process-info"]: $data.processInfo,
@@ -1225,27 +1028,30 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       ["form-type-configs"]: $data.formTypeConfigs
     })
   }, {
-    Y: common_vendor.o(($event) => $data.detailDialog.show = $event, "85"),
-    Z: common_vendor.p({
+    X: common_vendor.o(($event) => $data.detailDialog.show = $event, "03"),
+    Y: common_vendor.p({
       mode: $data.popupStyle.mode,
       closeable: true,
       ["border-radius"]: $data.popupStyle.border_radius,
       height: $data.popupStyle.height,
+      bgColor: "#F8F6F1",
       modelValue: $data.detailDialog.show
     }),
-    aa: common_vendor.o($options.confirmDelete, "4b"),
-    ab: common_vendor.o($options.cancelDelete, "75"),
-    ac: common_vendor.o(($event) => $data.deleteDialog.show = $event, "8a"),
-    ad: common_vendor.p({
+    Z: common_vendor.o($options.confirmDelete, "a4"),
+    aa: common_vendor.o($options.cancelDelete, "2b"),
+    ab: common_vendor.o(($event) => $data.deleteDialog.show = $event, "af"),
+    ac: common_vendor.p({
       ["show-cancel-button"]: true,
       ["show-confirm-button"]: true,
       ["async-close"]: true,
       content: $data.deleteDialog.content,
+      confirmColor: "#E74C3C",
+      bgColor: "#F8F6F1",
       modelValue: $data.deleteDialog.show
     }),
-    ae: common_vendor.o($options.filePreviewClose, "69"),
-    af: common_vendor.o($options.downloadFile, "22"),
-    ag: common_vendor.p({
+    ad: common_vendor.o($options.filePreviewClose, "02"),
+    ae: common_vendor.o($options.downloadFile, "de"),
+    af: common_vendor.p({
       value: $data.filePreview.show,
       ["file-data"]: $data.filePreview.data
     })

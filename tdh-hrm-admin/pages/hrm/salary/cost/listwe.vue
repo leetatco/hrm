@@ -32,12 +32,27 @@
 		<!-- 表格组件结束 -->
 
 		<!-- 添加或编辑的弹窗开始 -->
-		<vk-data-dialog v-model="form1.props.show" :title="form1.props.title" width="700px" mode="form"
+		<vk-data-dialog v-model="form1.props.show" :title="form1.props.title" width="1000px" mode="form"
 			:close-on-click-modal="false">
 			<vk-data-form v-model="form1.data" :rules="form1.props.rules" :action="form1.props.action"
 				:before-action="form1.props.beforeAction" :form-type="form1.props.formType"
 				:columns='form1.props.columns' label-width="100px" :inline="true" :columnsNumber="2"
 				@success="form1.props.show = false;refresh();">
+
+				<!-- ★ 住宿天数明细：逐人录入天数，实时显示分摊额 -->
+				<template v-slot:stay_days_detail="scope">
+					<div v-if="(scope.form || form1.data).employees && (scope.form || form1.data).employees.length">
+						<div v-for="(emp, idx) in (scope.form || form1.data).employees" :key="emp.card || idx"
+							style="display:flex;align-items:center;margin-bottom:6px;">
+							<span style="width:90px;">{{ emp.employee_name || emp.card }}</span>
+							<el-input-number v-model="emp.stay_days" :min="0" :max="31" :precision="0"
+								size="small" style="width:120px;" @change="onStayDaysChange" />
+							<span style="margin-left:8px;">天，分摊 {{ emp.share_cost || 0 }} 元</span>
+						</div>
+					</div>
+					<div v-else style="color:#999;">请先选择入住员工</div>
+				</template>
+
 			</vk-data-form>
 		</vk-data-dialog>
 		<!-- 添加或编辑的弹窗结束 -->
@@ -52,27 +67,26 @@
 	const colWidth = 200;
 	let nowy = new Date(vk.pubfn.getOffsetTime(new Date(), {
 		month: 0,
-		mode: "before", // after 之后 before 之前
+		mode: "before",
 	})).getFullYear();
 
 	let nowm = new Date(vk.pubfn.getOffsetTime(new Date(), {
 		month: 0,
-		mode: "before", // after 之后 before 之前
+		mode: "before",
 	})).getMonth();
 
 	nowm = nowm > 9 ? nowm : `0${nowm}`;
 	const nowym = vk.myfn.normalizeMonth(`${nowy}-${nowm}`);
 
-
-	//上上月
+	// 上上月
 	let nowy1 = new Date(vk.pubfn.getOffsetTime(new Date(), {
 		month: 1,
-		mode: "before", // after 之后 before 之前
+		mode: "before",
 	})).getFullYear();
 
 	let nowm1 = new Date(vk.pubfn.getOffsetTime(new Date(), {
 		month: 1,
-		mode: "before", // after 之后 before 之前
+		mode: "before",
 	})).getMonth();
 
 	nowm1 = nowm1 > 9 ? nowm1 : `0${nowm1}`;
@@ -80,43 +94,30 @@
 
 	export default {
 		data() {
-			// 页面数据变量
 			return {
-				// 页面是否请求中或加载中
 				loading: false,
-				// init请求返回的数据
-				data: {
-
-				},
-				// 表格相关开始 -----------------------------------------------------------
+				data: {},
 				table1: {
-					// 表格数据请求地址
 					action: "admin/hrm/salary/sys/we/getList",
-					//按钮显示
 					rightBtns: [{
 							mode: 'detail_auto',
 							title: '详细',
-							show: (item) => {
-								return this.$hasRole('admin') || this.$hasPermission('hrm-attendance-config-view')
-							}
+							show: (item) => this.$hasRole('admin') || this.$hasPermission(
+								'hrm-attendance-config-view')
 						},
 						{
 							mode: 'update',
 							title: '编辑',
-							show: (item) => {
-								return this.$hasRole('admin') || this.$hasPermission('hrm-attendance-config-edit')
-							}
+							show: (item) => this.$hasRole('admin') || this.$hasPermission(
+								'hrm-attendance-config-edit')
 						},
 						{
 							mode: 'delete',
 							title: '删除',
-							show: (item) => {
-								return this.$hasRole('admin') || this.$hasPermission(
-									'hrm-attendance-config-delete')
-							}
+							show: (item) => this.$hasRole('admin') || this.$hasPermission(
+								'hrm-attendance-config-delete')
 						}
 					],
-					// 表格字段显示规则
 					columns: [{
 							key: "attendance_ym",
 							title: "考勤日期",
@@ -130,146 +131,141 @@
 							title: "身份证号",
 							type: "html",
 							width: colWidth,
-							formatter: (val, row, column, index) => {
+							formatter: (val, row) => {
 								let str = "<text>";
-								row.cards.map((item, index) => {
-									str += item;
-									str += "<br>";
-								})
+								(row.employees && row.employees.length ? row.employees : (row.cards ||
+									[]).map(c => ({
+										card: c
+									}))).forEach(item => {
+									str += (item.card || '') + "<br>";
+								});
 								str += "</text>";
 								return str;
 							}
 						},
 						{
 							key: "employee_names",
-							title: "员工姓名",
+							title: "员工姓名 / 住宿天数 / 分摊",
 							type: "html",
-							width: colWidth - 100,
-							formatter: (val, row, column, index) => {
+							width: colWidth + 100,
+							formatter: (val, row) => {
 								let str = "<text>";
-								row.employees.map((item, index) => {
-									str += item.employee_name;
-									str += "<br>";
-								})
+								(row.employees || []).forEach(item => {
+									str +=
+										`${item.employee_name || item.card || ''}（${item.stay_days || 0}天：${item.share_cost || 0}元）<br>`;
+								});
 								str += "</text>";
 								return str;
 							}
 						},
 						{
-							"key": "dorm_id",
-							"title": "房号",
-							"type": "html",
-							"width": colWidth,
-							formatter: function(val, row, column, index) {
-								return `<text>${row.dorm_id}-${row.dorms.location}</text>`;
-							}
+							key: "dorm_id",
+							title: "房号",
+							type: "html",
+							width: colWidth,
+							formatter: (val, row) =>
+								`<text>${row.dorm_id}-${row.dorms ? row.dorms.location : ''}</text>`
 						},
 						{
-							"key": "last_month_water",
-							"title": "上月数",
-							"precision": 2,
-							"type": "number",
-							"width": colWidth - 100
+							key: "last_month_water",
+							title: "上月数",
+							precision: 2,
+							type: "number",
+							width: colWidth - 100
 						},
 						{
-							"key": "current_month_water",
-							"title": "本月数",
-							"precision": 2,
-							"type": "number",
-							"width": colWidth - 100
+							key: "current_month_water",
+							title: "本月数",
+							precision: 2,
+							type: "number",
+							width: colWidth - 100
 						},
 						{
-							"key": "unit_price_water",
-							"title": "单价",
-							"precision": 2,
-							"type": "number",
-							"width": colWidth - 100
+							key: "unit_price_water",
+							title: "单价",
+							precision: 2,
+							type: "number",
+							width: colWidth - 100
 						},
 						{
-							"key": "water_cost",
-							"title": "水费",
-							"precision": 2,
-							"type": "number",
-							"width": colWidth - 100
+							key: "water_cost",
+							title: "水费",
+							precision: 2,
+							type: "number",
+							width: colWidth - 100
 						},
 						{
-							"key": "last_month_electricity",
-							"title": "上月数",
-							"precision": 2,
-							"type": "number",
-							"width": colWidth - 100
+							key: "last_month_electricity",
+							title: "上月数",
+							precision: 2,
+							type: "number",
+							width: colWidth - 100
 						},
 						{
-							"key": "current_month_electricity",
-							"title": "本月数",
-							"precision": 2,
-							"type": "number",
-							"width": colWidth - 100
+							key: "current_month_electricity",
+							title: "本月数",
+							precision: 2,
+							type: "number",
+							width: colWidth - 100
 						},
 						{
-							"key": "unit_price_electricity",
-							"title": "单价",
-							"precision": 2,
-							"type": "number",
-							"width": colWidth - 100
+							key: "unit_price_electricity",
+							title: "单价",
+							precision: 2,
+							type: "number",
+							width: colWidth - 100
 						},
 						{
-							"key": "electricity_cost",
-							"title": "电费",
-							"precision": 2,
-							"type": "number",
-							"width": colWidth - 100
+							key: "electricity_cost",
+							title: "电费",
+							precision: 2,
+							type: "number",
+							width: colWidth - 100
 						},
 						{
-							"key": "total_cost",
-							"title": "总计(元)",
-							"precision": 2,
-							"type": "number",
-							"width": colWidth - 100
+							key: "total_cost",
+							title: "总计(元)",
+							precision: 2,
+							type: "number",
+							width: colWidth - 100
 						},
 						{
-							"key": "share_cost",
-							"title": "分摊(元/人)",
-							"precision": 2,
-							"type": "number",
-							"width": colWidth - 100
+							key: "share_cost",
+							title: "分摊(元/人天)",
+							precision: 2,
+							type: "number",
+							show: ["detail"],
+							width: colWidth - 100
 						},
 						{
-							"key": "comment",
-							"title": "备注",
-							"type": "text",
-							"width": colWidth,
-							"show": ["detail"]
+							key: "comment",
+							title: "备注",
+							type: "text",
+							width: colWidth,
+							show: ["detail"]
 						},
 						{
-							"key": "update_date",
-							"title": "更新时间",
-							"type": "time",
-							"width": colWidth,
-							"show": ["detail"]
+							key: "update_date",
+							title: "更新时间",
+							type: "time",
+							width: colWidth,
+							show: ["detail"]
 						},
 						{
-							"key": "users.nickname",
-							"title": "更新人",
-							"type": "text",
-							"width": colWidth,
-							"show": ["detail"]
+							key: "users.nickname",
+							title: "更新人",
+							type: "text",
+							width: colWidth,
+							show: ["detail"]
 						}
 					],
-					// 多选框选中的值
 					multipleSelection: [],
-					// 当前高亮的记录
 					selectItem: ""
 				},
-				// 表格相关结束 -----------------------------------------------------------
-				// 表单相关开始 -----------------------------------------------------------
-				// 查询表单请求数据
 				queryForm1: {
-					// 查询表单数据源，可在此设置默认值
 					formData: {
 						attendance_ym: nowym
 					},
-					// 查询表单的字段规则 fieldName:指定数据库字段名,不填默认等于key
 					columns: [{
 							key: "attendance_ym",
 							title: "考勤日期",
@@ -297,7 +293,6 @@
 									title: "身份证号码",
 									type: "text",
 									idKey: true
-
 								}
 							],
 							queryColumns: [{
@@ -314,7 +309,6 @@
 									width: 150,
 									mode: "%%"
 								}
-
 							]
 						},
 						{
@@ -330,7 +324,7 @@
 									type: "text",
 									show: ["none"],
 									idKey: true
-								}, // idKey:true 代表此字段为主键字段，若设置show:["none"],则可以在表格中隐藏该字段的显示
+								},
 								{
 									key: "dorm_id",
 									title: "房号",
@@ -370,37 +364,26 @@
 									width: colWidth,
 									mode: "%%"
 								}
-
 							]
-						},
-						//{"key":"last_month_water","title":"上月数","type":"number","width":colWidth,"mode":"="},
-						//{"key":"current_month_water","title":"本月数","type":"number","width":colWidth,"mode":"="},
-						//{"key":"unit_price_water","title":"单价","type":"text","width":colWidth,"mode":"="},
-						//{"key":"last_month_electricity","title":"上月数","type":"number","width":colWidth,"mode":"="},
-						//{"key":"current_month_electricity","title":"本月数","type":"number","width":colWidth,"mode":"="},
-						//{"key":"unit_price_electricity","title":"单价","type":"text","width":colWidth,"mode":"="},
-						//{"key":"grant","title":"补助金","type":"number","width":colWidth,"mode":"="},
-						//{"key":"other_cost","title":"其他费用","type":"number","width":colWidth,"mode":"="},
-						//{"key":"comment","title":"备注","type":"text","width":colWidth,"mode":"="},
-						//{"key":"update_date","title":"更新时间","type":"datetimerange","width":colWidth,"mode":"="},
-						//{"key":"update_id","title":"更新人","type":"text","width":colWidth,"mode":"="}
+						}
 					]
 				},
 				form1: {
-					// 表单请求数据，此处可以设置默认值
 					data: {
 						attendance_ym: nowym
 					},
-					// 表单属性
 					props: {
 						beforeAction: (formData) => {
-							// 可在此处修改 formData 后返回 formData，若在此处return false，则表单不触发提交请求。
-							this.computeCost(formData.water_cost, formData.electricity_cost);
+							const employees = formData.employees || [];
+							const totalDays = employees.reduce((s, e) => s + (Number(e.stay_days) || 0), 0);
+							if (totalDays <= 0) {
+								vk.toast('请为入住员工填写住宿天数');
+								return false;
+							}
+							this.computeCost(formData.water_cost, formData.electricity_cost, formData);
 							return formData;
 						},
-						// 表单请求地址
 						action: "",
-						// 表单字段显示规则
 						columns: [{
 								key: "",
 								title: "基础资料",
@@ -413,7 +396,7 @@
 								dateType: "month",
 								valueFormat: "yyyy-MM",
 								format: "yyyy-MM",
-								"width": colWidth
+								width: colWidth
 							},
 							{
 								key: "dorm_id",
@@ -428,7 +411,7 @@
 										type: "text",
 										show: ["none"],
 										idKey: true
-									}, // idKey:true 代表此字段为主键字段，若设置show:["none"],则可以在表格中隐藏该字段的显示
+									},
 									{
 										key: "dorm_id",
 										title: "房号",
@@ -445,7 +428,6 @@
 										title: "宿舍地址",
 										type: "text",
 										nameKey: true
-
 									}
 								],
 								queryColumns: [{
@@ -468,7 +450,6 @@
 										width: colWidth,
 										mode: "%%"
 									}
-
 								]
 							},
 							{
@@ -477,38 +458,70 @@
 								type: "table-select",
 								placeholder: "选择员工",
 								action: "admin/hrm/employees/sys/getList",
-								oneLine: true,
+								oneLine: false,
 								multiple: true,
-								columns: [{
-										key: "employee_name",
-										title: "员工姓名",
-										type: "text",
-										nameKey: true
-									},
-									{
-										key: "card",
-										title: "身份证号码",
-										type: "text",
-										idKey: true
-
-									}
+								columns: [
+									{ key: "employee_name", title: "员工姓名", type: "text", nameKey: true },
+									{ key: "card", title: "身份证号码", type: "text", idKey: true }
 								],
-								queryColumns: [{
-										key: "employee_name",
-										title: "员工姓名",
-										type: "text",
-										width: 150,
-										mode: "%%"
-									},
-									{
-										key: "card",
-										title: "身份证号码",
-										type: "text",
-										width: 150,
-										mode: "%%"
+								queryColumns: [
+									{ key: "employee_name", title: "员工姓名", type: "text", width: 150, mode: "%%" },
+									{ key: "card", title: "身份证号码", type: "text", width: 150, mode: "%%" }
+								],
+								// ★ 修改 watch 逻辑，利用 option 直接获取姓名
+								watch: ({ value, formData, option, $set }) => {
+									const cards = Array.isArray(value) ? value : (value ? [value] : []);
+									const oldMap = {};
+									(formData.employees || []).forEach(e => {
+										oldMap[e.card] = e;
+									});
+							
+									if (!cards.length) {
+										$set("employees", []);
+										this.computeCost(formData.water_cost, formData.electricity_cost, formData);
+										return;
 									}
-
-								]
+							
+									const daysInMonth = new Date(
+										Number((formData.attendance_ym || '').slice(0, 4)),
+										Number((formData.attendance_ym || '').slice(5, 7)),
+										0
+									).getDate() || 30;
+							
+									// ★ option 是选中的完整对象数组，我们构建一个 card -> 信息 的映射表
+									const selectedMap = {};
+									if (option && Array.isArray(option)) {
+										option.forEach(item => {
+											selectedMap[item.card] = item;
+										});
+									}
+							
+									const employees = cards.map(card => {
+										// 如果之前已经有这个员工的数据，保留原有的（包括天数和分摊）
+										if (oldMap[card]) {
+											return oldMap[card];
+										}
+										// 新的员工，直接从 option 中拿姓名和 ID
+										const selectedEmp = selectedMap[card] || {};
+										return {
+											card,
+											employee_id: selectedEmp.employee_id || '',
+											employee_name: selectedEmp.employee_name || '', // ★ 这里现在能拿到了
+											stay_days: daysInMonth,
+											share_cost: 0
+										};
+									});
+							
+									$set("employees", employees);
+									this.computeCost(formData.water_cost, formData.electricity_cost, formData);
+								}
+							},
+							{
+								key: "stay_days_detail",
+								title: "住宿天数",
+								type: "slot",
+								width: colWidth * 2,
+								tips: "为每位入住员工填写实际住宿天数，用于按天分摊水电费"
 							},
 							{
 								key: "",
@@ -516,33 +529,33 @@
 								type: "bar-title"
 							},
 							{
-								"key": "last_month_water",
-								"title": "上月数",
-								"precision": 2,
-								"type": "number",
-								"width": colWidth
+								key: "last_month_water",
+								title: "上月数",
+								precision: 2,
+								type: "number",
+								width: colWidth
 							},
 							{
-								"key": "current_month_water",
-								"title": "本月数",
-								"precision": 2,
-								"type": "number",
-								"width": colWidth
+								key: "current_month_water",
+								title: "本月数",
+								precision: 2,
+								type: "number",
+								width: colWidth
 							},
 							{
-								"key": "unit_price_water",
-								"title": "单价",
-								"precision": 2,
-								"type": "number",
-								"width": colWidth
+								key: "unit_price_water",
+								title: "单价",
+								precision: 2,
+								type: "number",
+								width: colWidth
 							},
 							{
-								"key": "water_cost",
-								"title": "水费",
-								"precision": 2,
+								key: "water_cost",
+								title: "水费",
+								precision: 2,
 								disabled: true,
-								"type": "number",
-								"width": colWidth
+								type: "number",
+								width: colWidth
 							},
 							{
 								key: "",
@@ -550,33 +563,33 @@
 								type: "bar-title"
 							},
 							{
-								"key": "last_month_electricity",
-								"title": "上月数",
-								"precision": 2,
-								"type": "number",
-								"width": colWidth
+								key: "last_month_electricity",
+								title: "上月数",
+								precision: 2,
+								type: "number",
+								width: colWidth
 							},
 							{
-								"key": "current_month_electricity",
-								"title": "本月数",
-								"precision": 2,
-								"type": "number",
-								"width": colWidth
+								key: "current_month_electricity",
+								title: "本月数",
+								precision: 2,
+								type: "number",
+								width: colWidth
 							},
 							{
-								"key": "unit_price_electricity",
-								"title": "单价",
-								"precision": 2,
-								"type": "number",
-								"width": colWidth
+								key: "unit_price_electricity",
+								title: "单价",
+								precision: 2,
+								type: "number",
+								width: colWidth
 							},
 							{
-								"key": "electricity_cost",
-								"title": "电费",
-								"precision": 2,
-								"type": "number",
+								key: "electricity_cost",
+								title: "电费",
+								precision: 2,
+								type: "number",
 								disabled: true,
-								"width": colWidth
+								width: colWidth
 							},
 							{
 								key: "",
@@ -584,20 +597,21 @@
 								type: "bar-title"
 							},
 							{
-								"key": "total_cost",
-								"title": "总计(元)",
-								"precision": 2,
-								"type": "number",
+								key: "total_cost",
+								title: "总计(元)",
+								precision: 2,
+								type: "number",
 								disabled: true,
-								"width": colWidth
+								width: colWidth
 							},
 							{
-								"key": "share_cost",
-								"title": "分摊(元/人)",
-								"precision": 2,
-								"type": "number",
+								key: "share_cost",
+								title: "分摊(元/人天)",
+								precision: 2,
+								type: "number",
+								show: ["none"],
 								disabled: true,
-								"width": colWidth
+								width: colWidth
 							},
 							{
 								key: "comment",
@@ -612,7 +626,6 @@
 								}
 							}
 						],
-						// 表单验证规则
 						rules: {
 							attendance_ym: [{
 								required: true,
@@ -631,172 +644,96 @@
 							}],
 							unit_price_water: [{
 								validator: async (rule, value, callback) => {
-									let last = this.form1.data.last_month_water ? this.form1.data
-										.last_month_water : 0;
-									let current = this.form1.data.current_month_water ? this.form1.data
-										.current_month_water : 0;
-									let unit = this.form1.data.unit_price_water ? this.form1.data
-										.unit_price_water : 0;
-									value = current - last;
-									if (value > 0) {
-										value = value * unit;
-										this.$set(this.form1.data, 'water_cost', value);
-									} else {
-										value = 0;
-										this.$set(this.form1.data, 'water_cost', value);
-									}
-
-									this.computeCost(this.form1.data.water_cost, this.form1.data
+									let last = this.form1.data.last_month_water || 0;
+									let current = this.form1.data.current_month_water || 0;
+									let unit = this.form1.data.unit_price_water || 0;
+									let diff = current - last;
+									let cost = diff > 0 ? diff * unit : 0;
+									this.$set(this.form1.data, 'water_cost', cost);
+									this.computeCost(cost, this.form1.data
 										.electricity_cost);
-
 								},
 								trigger: ['blur', 'change']
 							}],
 							last_month_water: [{
 								validator: async (rule, value, callback) => {
-									let last = this.form1.data.last_month_water ? this.form1.data
-										.last_month_water : 0;
-									let current = this.form1.data.current_month_water ? this.form1.data
-										.current_month_water : 0;
-									let unit = this.form1.data.unit_price_water ? this.form1.data
-										.unit_price_water : 0;
-									value = current - last;
-									if (value > 0) {
-										value = value * unit;
-										this.$set(this.form1.data, 'water_cost', value);
-									} else {
-										value = 0;
-										this.$set(this.form1.data, 'water_cost', value);
-									}
-
-									this.computeCost(this.form1.data.water_cost, this.form1.data
+									let last = this.form1.data.last_month_water || 0;
+									let current = this.form1.data.current_month_water || 0;
+									let unit = this.form1.data.unit_price_water || 0;
+									let diff = current - last;
+									let cost = diff > 0 ? diff * unit : 0;
+									this.$set(this.form1.data, 'water_cost', cost);
+									this.computeCost(cost, this.form1.data
 										.electricity_cost);
-
 								},
 								trigger: ['blur', 'change']
 							}],
 							current_month_water: [{
 								validator: async (rule, value, callback) => {
-									let last = this.form1.data.last_month_water ? this.form1.data
-										.last_month_water : 0;
-									let current = this.form1.data.current_month_water ? this.form1.data
-										.current_month_water : 0;
-									let unit = this.form1.data.unit_price_water ? this.form1.data
-										.unit_price_water : 0;
-									value = current - last;
-									if (value > 0) {
-										value = value * unit;
-										this.$set(this.form1.data, 'water_cost', value);
-									} else {
-										value = 0;
-										this.$set(this.form1.data, 'water_cost', value);
-									}
-
-									this.computeCost(this.form1.data.water_cost, this.form1.data
+									let last = this.form1.data.last_month_water || 0;
+									let current = this.form1.data.current_month_water || 0;
+									let unit = this.form1.data.unit_price_water || 0;
+									let diff = current - last;
+									let cost = diff > 0 ? diff * unit : 0;
+									this.$set(this.form1.data, 'water_cost', cost);
+									this.computeCost(cost, this.form1.data
 										.electricity_cost);
-
 								},
 								trigger: ['blur', 'change']
 							}],
 							unit_price_electricity: [{
 								validator: async (rule, value, callback) => {
-									let last = this.form1.data.last_month_electricity ? this.form1.data
-										.last_month_electricity : 0;
-									let current = this.form1.data.current_month_electricity ? this.form1.data
-										.current_month_electricity : 0;
-									let unit = this.form1.data.unit_price_electricity ? this.form1.data
-										.unit_price_electricity : 0;
-									value = current - last;
-									if (value > 0) {
-										value = value * unit;
-										this.$set(this.form1.data, 'electricity_cost', value);
-									} else {
-										value = 0;
-										this.$set(this.form1.data, 'electricity_cost', value);
-									}
-
-									this.computeCost(this.form1.data.water_cost, this.form1.data
-										.electricity_cost);
-
+									let last = this.form1.data.last_month_electricity || 0;
+									let current = this.form1.data.current_month_electricity || 0;
+									let unit = this.form1.data.unit_price_electricity || 0;
+									let diff = current - last;
+									let cost = diff > 0 ? diff * unit : 0;
+									this.$set(this.form1.data, 'electricity_cost', cost);
+									this.computeCost(this.form1.data.water_cost, cost);
 								},
 								trigger: ['blur', 'change']
 							}],
 							last_month_electricity: [{
 								validator: async (rule, value, callback) => {
-									let last = this.form1.data.last_month_electricity ? this.form1.data
-										.last_month_electricity : 0;
-									let current = this.form1.data.current_month_electricity ? this.form1.data
-										.current_month_electricity : 0;
-									let unit = this.form1.data.unit_price_electricity ? this.form1.data
-										.unit_price_electricity : 0;
-									value = current - last;
-									if (value > 0) {
-										value = value * unit;
-										this.$set(this.form1.data, 'electricity_cost', value);
-									} else {
-										value = 0;
-										this.$set(this.form1.data, 'electricity_cost', value);
-									}
-									this.computeCost(this.form1.data.water_cost, this.form1.data
-										.electricity_cost);
+									let last = this.form1.data.last_month_electricity || 0;
+									let current = this.form1.data.current_month_electricity || 0;
+									let unit = this.form1.data.unit_price_electricity || 0;
+									let diff = current - last;
+									let cost = diff > 0 ? diff * unit : 0;
+									this.$set(this.form1.data, 'electricity_cost', cost);
+									this.computeCost(this.form1.data.water_cost, cost);
 								},
 								trigger: ['blur', 'change']
 							}],
 							current_month_electricity: [{
 								validator: async (rule, value, callback) => {
-									let last = this.form1.data.last_month_electricity ? this.form1.data
-										.last_month_electricity : 0;
-									let current = this.form1.data.current_month_electricity ? this.form1.data
-										.current_month_electricity : 0;
-									let unit = this.form1.data.unit_price_electricity ? this.form1.data
-										.unit_price_electricity : 0;
-									value = current - last;
-									if (value > 0) {
-										value = value * unit;
-										this.$set(this.form1.data, 'electricity_cost', value);
-									} else {
-										value = 0;
-										this.$set(this.form1.data, 'electricity_cost', value);
-									}
-									this.computeCost(this.form1.data.water_cost, this.form1.data
-										.electricity_cost);
+									let last = this.form1.data.last_month_electricity || 0;
+									let current = this.form1.data.current_month_electricity || 0;
+									let unit = this.form1.data.unit_price_electricity || 0;
+									let diff = current - last;
+									let cost = diff > 0 ? diff * unit : 0;
+									this.$set(this.form1.data, 'electricity_cost', cost);
+									this.computeCost(this.form1.data.water_cost, cost);
 								},
 								trigger: ['blur', 'change']
 							}]
 						},
-						// add 代表添加 update 代表修改
 						formType: "",
-						// 弹窗标题
 						title: "",
-						// 是否显示表单的弹窗
 						show: false
 					}
 				},
-				// 其他弹窗表单
-				formDatas: {},
-				// 表单相关结束 -----------------------------------------------------------
+				formDatas: {}
 			};
 		},
-		// 监听 - 页面每次【加载时】执行(如：前进)
-		onLoad(options = {}) {			
+		onLoad(options = {}) {
 			this.options = options;
 			this.init(options);
 		},
-		// 监听 - 页面【首次渲染完成时】执行。注意如果渲染速度快，会在页面进入动画完成前触发
-		onReady() {
-
-		},
-		// 监听 - 页面每次【显示时】执行(如：前进和返回) (页面每次出现在屏幕上都触发，包括从下级页面点返回露出当前页面)
-		onShow() {
-
-		},
-		// 监听 - 页面每次【隐藏时】执行(如：返回)
-		onHide() {
-
-		},
-		// 函数
+		onReady() {},
+		onShow() {},
+		onHide() {},
 		methods: {
-			// 导出xls表格文件（全部数据）
 			exportExcelAll() {
 				this.$refs.table1.exportExcel({
 					fileName: nowym + '人员水电费用信息',
@@ -807,211 +744,236 @@
 							type: "date",
 							dateType: "month",
 							valueFormat: "yyyy-MM",
-							format: "yyyy-MM",
-						}, {
-							"key": "cards",
-							"title": "员工身份证号",
-							"type": "text",
-							formatter: (val, row, column, index) => {
+							format: "yyyy-MM"
+						},
+						{
+							key: "cards",
+							title: "员工身份证号",
+							type: "text",
+							formatter: (val, row) => {
 								let str = "<text>";
-								row.employees.map((item, index) => {
-									str += item.card;
-									str += "<br>";
-								})
+								(row.employees && row.employees.length ? row.employees : (row
+									.cards || []).map(c => ({
+										card: c
+									}))).forEach(item => {
+									str += (item.card || '') + "<br>";
+								});
 								str += "</text>";
 								return str;
 							}
 						},
 						{
-							"key": "employee_names",
-							"title": "员工姓名",
-							"type": "text",
-							formatter: (val, row, column, index) => {
+							key: "employee_names",
+							title: "员工姓名（住宿天数：分摊额）",
+							type: "text",
+							formatter: (val, row) => {
 								let str = "<text>";
-								row.employees.map((item, index) => {
-									str += item.employee_name;
-									str += "<br>";
-								})
+								(row.employees || []).forEach(item => {
+									str +=
+										`${item.employee_name || item.card || ''}（${item.stay_days || 0}天：${item.share_cost || 0}元）<br>`;
+								});
 								str += "</text>";
 								return str;
 							}
 						},
 						{
-							"key": "dorm_id",
-							"title": "房号",
-							"type": "text"
+							key: "dorm_id",
+							title: "房号",
+							type: "text"
 						},
 						{
-							"key": "dorms.location",
-							"title": "宿舍地址",
-							"type": "text"
+							key: "dorms.location",
+							title: "宿舍地址",
+							type: "text"
 						},
 						{
-							"key": "last_month_water",
-							"title": "上月数",
-							"precision": 2,
-							"type": "number"
+							key: "last_month_water",
+							title: "上月数",
+							precision: 2,
+							type: "number"
 						},
 						{
-							"key": "current_month_water",
-							"title": "本月数",
-							"precision": 2,
-							"type": "number"
+							key: "current_month_water",
+							title: "本月数",
+							precision: 2,
+							type: "number"
 						},
 						{
-							"key": "unit_price_water",
-							"title": "单价",
-							"precision": 2,
-							"type": "number"
+							key: "unit_price_water",
+							title: "单价",
+							precision: 2,
+							type: "number"
 						},
 						{
-							"key": "water_cost",
-							"title": "水费",
-							"precision": 2,
-							"type": "number"
+							key: "water_cost",
+							title: "水费",
+							precision: 2,
+							type: "number"
 						},
 						{
-							"key": "last_month_electricity",
-							"title": "上月数",
-							"precision": 2,
-							"type": "number"
+							key: "last_month_electricity",
+							title: "上月数",
+							precision: 2,
+							type: "number"
 						},
 						{
-							"key": "current_month_electricity",
-							"title": "本月数",
-							"precision": 2,
-							"type": "number"
+							key: "current_month_electricity",
+							title: "本月数",
+							precision: 2,
+							type: "number"
 						},
 						{
-							"key": "unit_price_electricity",
-							"title": "单价",
-							"precision": 2,
-							"type": "number"
+							key: "unit_price_electricity",
+							title: "单价",
+							precision: 2,
+							type: "number"
 						},
 						{
-							"key": "electricity_cost",
-							"title": "电费",
-							"precision": 2,
-							"type": "number"
+							key: "electricity_cost",
+							title: "电费",
+							precision: 2,
+							type: "number"
 						},
 						{
-							"key": "total_cost",
-							"title": "总计(元)",
-							"precision": 2,
-							"type": "number"
+							key: "total_cost",
+							title: "总计(元)",
+							precision: 2,
+							type: "number"
 						},
 						{
-							"key": "share_cost",
-							"title": "分摊(元/人)",
-							"precision": 2,
-							"type": "number"
+							key: "share_cost",
+							title: "分摊(元/人天)",
+							precision: 2,
+							type: "number"
 						},
 						{
-							"key": "comment",
-							"title": "备注",
-							"type": "text"
+							key: "comment",
+							title: "备注",
+							type: "text"
 						}
 					],
 					pageIndex: 1,
-					pageSize: -1, // 此值为-1，代表导出所有数据
+					pageSize: -1
 				});
 			},
-			//计算费用
-			computeCost(w_cost, e_cost) {
-				let total = 0;
-				let share_cost = 0;
-				let length = 0;
-				total = w_cost + e_cost;
-				if (vk.pubfn.isNotNull(this.form1.data.cards))
-					length = this.form1.data.cards.length || 0;
-				if (total > 0 && length > 0) {
-					share_cost = total / length;
-				} else {
-					share_cost = total;
-				}
-				this.$set(this.form1.data, 'total_cost', total);
-				this.$set(this.form1.data, 'share_cost', vk.pubfn.toDecimal(share_cost, 2));
+			onStayDaysChange() {
+				this.computeCost(this.form1.data.water_cost, this.form1.data.electricity_cost, this.form1
+					.data);
 			},
-			//复制上个月数据
+			computeCost(w_cost, e_cost, dataObj) {
+				const data = dataObj || this.form1.data;
+				const total = (Number(w_cost) || 0) + (Number(e_cost) || 0);
+				const employees = data.employees || [];
+				const totalDays = employees.reduce((sum, e) => sum + (Number(e.stay_days) || 0), 0);
+
+				this.$set(data, 'total_cost', vk.pubfn.toDecimal(total, 2));
+				this.$set(data, 'total_stay_days', totalDays);
+
+				if (totalDays > 0 && total > 0) {
+					let acc = 0;
+					employees.forEach((e, i) => {
+						const days = Number(e.stay_days) || 0;
+						let v;
+						if (i === employees.length - 1) {
+							v = vk.pubfn.toDecimal(total - acc, 2);
+						} else {
+							v = vk.pubfn.toDecimal(total * days / totalDays, 2);
+							acc += v;
+						}
+						this.$set(e, 'share_cost', v);
+					});
+					this.$set(data, 'share_cost', vk.pubfn.toDecimal(total / totalDays, 2));
+				} else {
+					employees.forEach(e => this.$set(e, 'share_cost', 0));
+					this.$set(data, 'share_cost', 0);
+				}
+			},			
 			async addDatas() {
 				vk.confirm(`确定将删除${nowym}月全部数据，重新生成新数据！`, '提示', '确定', '取消', async res => {
-					if (res.confirm) {
-						let res = await vk.callFunction({
-							url: 'admin/hrm/salary/sys/we/getCopyList',
-							title: '请求中...',
-							data: {
-								attendance_ym: nowym1
-							},
-						})
-
-						if (res.total == 0) {
-							return vk.alert('没有上月数据，请联系相关人员！');
+					if (!res.confirm) return;
+					let copyRes = await vk.callFunction({
+						url: 'admin/hrm/salary/sys/we/getCopyList',
+						title: '请求中...',
+						data: {
+							attendance_ym: nowym1
 						}
-
-						//清除原数据
-						let delRes = await vk.callFunction({
-							url: 'admin/hrm/salary/sys/we/delete',
-							title: '请求中...',
-							data: {
-								attendance_ym: nowym
-							}
-						})
-
-						if (delRes.code == 0) {
-							for (let s of res.rows) {
-								//新增新数据							
-								s.attendance_ym = nowym;
-								// 水费是固定数量，所在不用改变
-								// s.last_month_water = s.current_month_water;
-								s.last_month_electricity = s.current_month_electricity;
-								let data = await vk.callFunction({
-									url: 'admin/hrm/salary/sys/we/add',
-									title: '请求中...',
-									data: s
-								})
-							}
-							vk.alert(`复制${nowym1}月${res.total}条数据成功!`, '提示', '确定');
-							this.refresh();
-						} else {
-							return vk.alert(`删除数据出错(id:${s._id})!`);
-						}
+					});
+					if (copyRes.total == 0) {
+						return vk.alert('没有上月数据，请联系相关人员！');
 					}
-				})
+					let delRes = await vk.callFunction({
+						url: 'admin/hrm/salary/sys/we/delete',
+						title: '请求中...',
+						data: {
+							attendance_ym: nowym
+						}
+					});
+					if (delRes.code != 0) {
+						return vk.alert('删除原数据失败！');
+					}
+					const daysInMonth = new Date(nowy, Number(nowm), 0).getDate() || 30;
+					for (let s of copyRes.rows) {
+						s.attendance_ym = nowym;
+						s.last_month_electricity = s.current_month_electricity;
+						if (!s.employees || !s.employees.length) {
+							s.employees = (s.cards || []).map(card => ({
+								card,
+								employee_id: '',
+								employee_name: '',
+								stay_days: daysInMonth,
+								share_cost: 0
+							}));
+						} else {
+							s.employees.forEach(e => {
+								e.stay_days = daysInMonth;
+							});
+						}
+						s.total_cost = (Number(s.water_cost) || 0) + (Number(s
+							.electricity_cost) || 0);
+						s.total_stay_days = s.employees.length * daysInMonth;
+						s.share_cost = s.total_stay_days > 0 ? vk.pubfn.toDecimal(s
+							.total_cost / s.total_stay_days, 2) : 0;
+						// 逐人重算分摊
+						s.employees.forEach((e, i) => {
+							e.share_cost = vk.pubfn.toDecimal(
+								s.total_cost * (Number(e.stay_days) || 0) / s
+								.total_stay_days, 2
+							);
+						});
+						await vk.callFunction({
+							url: 'admin/hrm/salary/sys/we/add',
+							title: '请求中...',
+							data: s
+						});
+					}
+					vk.alert(`复制${nowym1}月${copyRes.total}条数据成功!`, '提示', '确定');
+					this.refresh();
+				});
 			},
-
-			// 页面数据初始化函数
 			init(options) {
 				originalForms["form1"] = vk.pubfn.copyObject(this.form1);
 			},
-			// 页面跳转
 			pageTo(path) {
 				vk.navigateTo(path);
 			},
-			// 表单重置
 			resetForm() {
 				vk.pubfn.resetForm(originalForms, this);
 			},
-			// 搜索
 			search() {
 				this.$refs.table1.search();
 			},
-			// 刷新
 			refresh() {
 				this.$refs.table1.refresh();
 			},
-			// 获取当前选中的行的数据
 			getCurrentRow() {
 				return this.$refs.table1.getCurrentRow();
 			},
-			// 监听 - 行的选中高亮事件
 			currentChange(val) {
 				this.table1.selectItem = val;
 			},
-			// 当选择项发生变化时会触发该事件
 			selectionChange(list) {
 				this.table1.multipleSelection = list;
 			},
-			// 显示添加页面
 			addBtn() {
 				this.resetForm();
 				this.form1.props.action = 'admin/hrm/salary/sys/we/add';
@@ -1019,7 +981,6 @@
 				this.form1.props.title = '添加';
 				this.form1.props.show = true;
 			},
-			// 显示修改页面
 			updateBtn({
 				item
 			}) {
@@ -1027,9 +988,25 @@
 				this.form1.props.formType = 'update';
 				this.form1.props.title = '编辑';
 				this.form1.props.show = true;
+				if ((!item.employees || !item.employees.length) && item.cards && item.cards.length) {
+					const daysInMonth = new Date(
+						Number((item.attendance_ym || '').slice(0, 4)),
+						Number((item.attendance_ym || '').slice(5, 7)),
+						0
+					).getDate() || 30;
+					item.employees = item.cards.map(card => ({
+						card,
+						employee_id: '',
+						employee_name: '',
+						stay_days: daysInMonth,
+						share_cost: 0
+					}));
+				}
 				this.form1.data = item;
+				this.$nextTick(() => {
+					this.computeCost(item.water_cost, item.electricity_cost, item);
+				});
 			},
-			// 删除按钮
 			deleteBtn({
 				item,
 				deleteFn
@@ -1038,10 +1015,9 @@
 					action: "admin/hrm/salary/sys/we/delete",
 					data: {
 						_id: item._id
-					},
+					}
 				});
 			},
-			// 监听 - 批量操作的按钮点击事件
 			batchBtn(index) {
 				switch (index) {
 					case 1:
@@ -1050,19 +1026,11 @@
 					case 2:
 						vk.toast("批量操作按钮2");
 						break;
-					default:
-						break;
 				}
 			}
 		},
-		// 监听属性
-		watch: {
-
-		},
-		// 计算属性
-		computed: {
-
-		}
+		watch: {},
+		computed: {}
 	};
 </script>
 <style lang="scss" scoped>

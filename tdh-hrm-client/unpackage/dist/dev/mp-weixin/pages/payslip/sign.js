@@ -1,6 +1,6 @@
 "use strict";
 const common_vendor = require("../../common/vendor.js");
-const pickerColor = () => "./pickerColor.js";
+const pickerColor = () => "../../components/picker-color/picker-color.js";
 const customToast = () => "../../components/custom-toast/custom-toast.js";
 const _sfc_main = {
   components: {
@@ -206,7 +206,7 @@ const _sfc_main = {
         }
       } catch (e) {
         this.$refs.toast.showToast("网络异常");
-        common_vendor.index.__f__("error", "at pages/payslip/sign.vue:297", e);
+        common_vendor.index.__f__("error", "at pages/payslip/sign.vue:299", e);
       } finally {
         this.loading = false;
         if (fromRefresh) {
@@ -382,7 +382,7 @@ const _sfc_main = {
       } catch (e) {
         this.$refs.toast.hide();
         this.$refs.toast.showToast("操作失败");
-        common_vendor.index.__f__("error", "at pages/payslip/sign.vue:494", e);
+        common_vendor.index.__f__("error", "at pages/payslip/sign.vue:496", e);
       }
     },
     getPickerColor(color) {
@@ -391,7 +391,7 @@ const _sfc_main = {
         this.lineColor = color;
       }
     },
-    // ================= 触摸事件（优化后，支持 rAF 节流） =================
+    // ================= 触摸事件 =================
     uploadScaleStart(e) {
       this.isDrawing = true;
       this.currentStrokePoints = [];
@@ -466,7 +466,6 @@ const _sfc_main = {
       this.ctx.draw && this.ctx.draw(true);
       this.canAddHistory = true;
     },
-    // ================= 原有点计算与绘制逻辑（已移除内部 draw） =================
     initPoint(x, y) {
       var point = {
         x,
@@ -665,7 +664,7 @@ const _sfc_main = {
           this.ctx.draw(true);
         },
         fail: (err) => {
-          common_vendor.index.__f__("error", "at pages/payslip/sign.vue:789", "加载历史签名失败", err);
+          common_vendor.index.__f__("error", "at pages/payslip/sign.vue:790", "加载历史签名失败", err);
         }
       });
     },
@@ -764,21 +763,25 @@ const _sfc_main = {
 };
 if (!Array) {
   const _component_u_refresh = common_vendor.resolveComponent("u-refresh");
+  const _component_u_loading_icon = common_vendor.resolveComponent("u-loading-icon");
+  const _easycom_u_button2 = common_vendor.resolveComponent("u-button");
   const _component_pickerColor = common_vendor.resolveComponent("pickerColor");
   const _easycom_custom_toast2 = common_vendor.resolveComponent("custom-toast");
-  (_component_u_refresh + _component_pickerColor + _easycom_custom_toast2)();
+  (_component_u_refresh + _component_u_loading_icon + _easycom_u_button2 + _component_pickerColor + _easycom_custom_toast2)();
 }
+const _easycom_u_button = () => "../../uni_modules/vk-uview-ui/components/u-button/u-button.js";
 const _easycom_custom_toast = () => "../../components/custom-toast/custom-toast.js";
 if (!Math) {
-  _easycom_custom_toast();
+  (_easycom_u_button + _easycom_custom_toast)();
 }
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return common_vendor.e({
     a: !$data.showSignBoard
   }, !$data.showSignBoard ? common_vendor.e({
-    b: common_vendor.o($options.onRefresh, "7a"),
+    b: common_vendor.o($options.onRefresh, "bd"),
     c: common_vendor.p({
-      ["refresher-triggered"]: $data.refreshing
+      ["refresher-triggered"]: $data.refreshing,
+      color: "#B89D6A"
     }),
     d: $data.salaryData
   }, $data.salaryData ? common_vendor.e({
@@ -807,36 +810,53 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     h: $data.salaryData.real_salary
   }, $data.salaryData.real_salary ? {
     i: common_vendor.t($data.salaryData.real_salary)
-  } : {}) : {}, {
-    j: $data.salaryData
+  } : {}) : {
+    j: common_vendor.p({
+      mode: "circle",
+      text: "加载明细中...",
+      color: "#B89D6A"
+    })
+  }, {
+    k: $data.salaryData
   }, $data.salaryData ? {} : {}, {
-    k: $data.refreshing,
-    l: common_vendor.o((...args) => $options.onRefresh && $options.onRefresh(...args), "22"),
-    m: common_vendor.o((...args) => $options.openSignBoard && $options.openSignBoard(...args), "16")
+    l: $data.refreshing,
+    m: common_vendor.o((...args) => $options.onRefresh && $options.onRefresh(...args), "59"),
+    n: common_vendor.o($options.openSignBoard, "b8"),
+    o: common_vendor.p({
+      shape: "circle",
+      customStyle: {
+        height: "90rpx",
+        fontSize: "32rpx",
+        marginTop: "70rpx",
+        background: "#E8F0EC",
+        color: "#2D503E",
+        border: "none"
+      }
+    })
   }) : {
-    n: common_vendor.o(($event) => $options.selectColorEvent("black", "#1A1A1A"), "66"),
-    o: $data.selectColor === "black" ? "/static/other/color_black_selected.png" : "/static/other/color_black.png",
-    p: $data.selectColor === "red" ? "/static/other/color_red_selected.png" : "/static/other/color_red.png",
-    q: common_vendor.o((...args) => $options.clear && $options.clear(...args), "2d"),
-    r: $data.lastSignatureUrl,
-    s: common_vendor.o((...args) => $options.previewCanvasImg && $options.previewCanvasImg(...args), "86"),
+    p: common_vendor.o(($event) => $options.selectColorEvent("black", "#1A1A1A"), "f2"),
+    q: $data.selectColor === "black" ? "/static/other/color_black_selected.png" : "/static/other/color_black.png",
+    r: $data.selectColor === "red" ? "/static/other/color_red_selected.png" : "/static/other/color_red.png",
+    s: common_vendor.o((...args) => $options.clear && $options.clear(...args), "f0"),
     t: $data.lastSignatureUrl,
-    v: common_vendor.o((...args) => $options.undo && $options.undo(...args), "3a"),
+    v: common_vendor.o((...args) => $options.previewCanvasImg && $options.previewCanvasImg(...args), "3a"),
     w: $data.lastSignatureUrl,
-    x: common_vendor.o((...args) => $options.closeSignBoard && $options.closeSignBoard(...args), "6b"),
-    y: common_vendor.o((...args) => $options.submitSign && $options.submitSign(...args), "c2"),
-    z: common_vendor.o((...args) => $options.uploadScaleStart && $options.uploadScaleStart(...args), "4c"),
-    A: common_vendor.o((...args) => $options.uploadScaleMove && $options.uploadScaleMove(...args), "8f"),
-    B: common_vendor.o((...args) => $options.uploadScaleEnd && $options.uploadScaleEnd(...args), "83"),
-    C: common_vendor.o($options.getPickerColor, "35"),
-    D: common_vendor.p({
+    x: common_vendor.o((...args) => $options.undo && $options.undo(...args), "a5"),
+    y: $data.lastSignatureUrl,
+    z: common_vendor.o((...args) => $options.closeSignBoard && $options.closeSignBoard(...args), "a9"),
+    A: common_vendor.o((...args) => $options.submitSign && $options.submitSign(...args), "77"),
+    B: common_vendor.o((...args) => $options.uploadScaleStart && $options.uploadScaleStart(...args), "ae"),
+    C: common_vendor.o((...args) => $options.uploadScaleMove && $options.uploadScaleMove(...args), "1b"),
+    D: common_vendor.o((...args) => $options.uploadScaleEnd && $options.uploadScaleEnd(...args), "72"),
+    E: common_vendor.o($options.getPickerColor, "a5"),
+    F: common_vendor.p({
       isShow: $data.showPickerColor,
       bottom: 0
     })
   }, {
-    E: common_vendor.sr("toast", "9ee76dc8-2")
+    G: common_vendor.sr("toast", "6b50e336-4")
   });
 }
-const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render]]);
+const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-6b50e336"]]);
 wx.createPage(MiniProgramPage);
 //# sourceMappingURL=../../../.sourcemap/mp-weixin/pages/payslip/sign.js.map

@@ -1,6 +1,6 @@
 "use strict";
 const common_vendor = require("../../common/vendor.js");
-const pickerColor = () => "./pickerColor.js";
+const pickerColor = () => "../../components/picker-color/picker-color.js";
 const customToast = () => "../../components/custom-toast/custom-toast.js";
 const _sfc_main = {
   components: {
@@ -31,9 +31,7 @@ const _sfc_main = {
       isReplaying: false,
       canAddHistory: true,
       requestAnimationFrame: null,
-      // 兼容函数
       cancelAnimationFrame: null,
-      // 兼容函数
       toDataURL: void 0,
       // 签名板配置参数
       minSpeed: 1.5,
@@ -234,7 +232,7 @@ const _sfc_main = {
       } catch (e) {
         this.$refs.toast.hide();
         this.$refs.toast.showToast("签署失败");
-        common_vendor.index.__f__("error", "at pages/contact-sign/sign.vue:365", e);
+        common_vendor.index.__f__("error", "at pages/contact-sign/sign.vue:387", e);
       }
     },
     /* ========== 以下为原签名板完整绘制逻辑 ========== */
@@ -516,7 +514,7 @@ const _sfc_main = {
           this.ctx.draw(true);
         },
         fail: (err) => {
-          common_vendor.index.__f__("error", "at pages/contact-sign/sign.vue:657", "加载历史签名失败", err);
+          common_vendor.index.__f__("error", "at pages/contact-sign/sign.vue:679", "加载历史签名失败", err);
         }
       });
     },
@@ -610,13 +608,16 @@ const _sfc_main = {
 };
 if (!Array) {
   const _component_u_refresh = common_vendor.resolveComponent("u-refresh");
+  const _component_u_loading_icon = common_vendor.resolveComponent("u-loading-icon");
+  const _easycom_u_button2 = common_vendor.resolveComponent("u-button");
   const _component_pickerColor = common_vendor.resolveComponent("pickerColor");
   const _easycom_custom_toast2 = common_vendor.resolveComponent("custom-toast");
-  (_component_u_refresh + _component_pickerColor + _easycom_custom_toast2)();
+  (_component_u_refresh + _component_u_loading_icon + _easycom_u_button2 + _component_pickerColor + _easycom_custom_toast2)();
 }
+const _easycom_u_button = () => "../../uni_modules/vk-uview-ui/components/u-button/u-button.js";
 const _easycom_custom_toast = () => "../../components/custom-toast/custom-toast.js";
 if (!Math) {
-  _easycom_custom_toast();
+  (_easycom_u_button + _easycom_custom_toast)();
 }
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   var _a;
@@ -625,7 +626,8 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   }, !$data.showSignBoard ? common_vendor.e({
     b: common_vendor.o($options.onRefresh, "8f"),
     c: common_vendor.p({
-      ["refresher-triggered"]: $data.refreshing
+      ["refresher-triggered"]: $data.refreshing,
+      color: "#B89D6A"
     }),
     d: $data.contractData
   }, $data.contractData ? common_vendor.e({
@@ -636,41 +638,72 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     i: common_vendor.t($options.formatDate($data.contractData.end_date) || "-"),
     j: $data.contractData.contract_sign_file
   }, $data.contractData.contract_sign_file ? {
-    k: common_vendor.o((...args) => $options.previewFile && $options.previewFile(...args), "00")
-  } : {}) : {}, {
-    l: $data.contractData
+    k: common_vendor.o((...args) => $options.previewFile && $options.previewFile(...args), "3e")
+  } : {}) : {
+    l: common_vendor.p({
+      mode: "circle",
+      text: "加载合约中...",
+      color: "#B89D6A"
+    })
+  }, {
+    m: $data.contractData
   }, $data.contractData ? {} : {}, {
-    m: $data.refreshing,
-    n: common_vendor.o((...args) => $options.onRefresh && $options.onRefresh(...args), "a3"),
-    o: $data.contractData && $data.contractData.status !== 1 && $data.contractData.contract_sign_file
+    n: $data.refreshing,
+    o: common_vendor.o((...args) => $options.onRefresh && $options.onRefresh(...args), "a3"),
+    p: $data.contractData && $data.contractData.status !== 1 && $data.contractData.contract_sign_file
   }, $data.contractData && $data.contractData.status !== 1 && $data.contractData.contract_sign_file ? {
-    p: common_vendor.o((...args) => $options.openSignBoard && $options.openSignBoard(...args), "17")
-  } : $data.contractData && $data.contractData.status === 1 ? {} : {}, {
-    q: $data.contractData && $data.contractData.status === 1
+    q: common_vendor.o($options.openSignBoard, "0a"),
+    r: common_vendor.p({
+      shape: "circle",
+      customStyle: {
+        height: "90rpx",
+        fontSize: "32rpx",
+        marginTop: "70rpx",
+        background: "#E8F0EC",
+        color: "#2D503E",
+        border: "none"
+      }
+    })
+  } : $data.contractData && $data.contractData.status === 1 ? {
+    t: common_vendor.p({
+      shape: "circle",
+      customStyle: {
+        height: "90rpx",
+        fontSize: "32rpx",
+        marginTop: "70rpx",
+        background: "#E8F0EC",
+        color: "#2D503E",
+        border: "none"
+      },
+      disabled: true
+    })
+  } : {}, {
+    s: $data.contractData && $data.contractData.status === 1
   }) : common_vendor.e({
-    r: common_vendor.o(($event) => $options.selectColorEvent("black", "#1A1A1A"), "db"),
-    s: $data.selectColor === "black" ? "/static/other/color_black_selected.png" : "/static/other/color_black.png",
-    t: $data.selectColor === "red" ? "/static/other/color_red_selected.png" : "/static/other/color_red.png",
-    v: common_vendor.o((...args) => $options.clear && $options.clear(...args), "5d"),
-    w: $data.lastSignatureUrl,
-    x: common_vendor.o((...args) => $options.previewCanvasImg && $options.previewCanvasImg(...args), "16"),
-    y: $data.lastSignatureUrl,
-    z: common_vendor.o((...args) => $options.undo && $options.undo(...args), "9c"),
+    v: common_vendor.o(($event) => $options.selectColorEvent("black", "#1A1A1A"), "51"),
+    w: $data.selectColor === "black" ? "/static/other/color_black_selected.png" : "/static/other/color_black.png",
+    x: common_vendor.o(($event) => $options.selectColorEvent("red", "#E74C3C"), "e6"),
+    y: $data.selectColor === "red" ? "/static/other/color_red_selected.png" : "/static/other/color_red.png",
+    z: common_vendor.o((...args) => $options.clear && $options.clear(...args), "db"),
     A: $data.lastSignatureUrl,
-    B: common_vendor.o((...args) => $options.closeSignBoard && $options.closeSignBoard(...args), "95"),
-    C: common_vendor.o((...args) => $options.submitSign && $options.submitSign(...args), "84"),
-    D: common_vendor.o((...args) => $options.uploadScaleStart && $options.uploadScaleStart(...args), "6f"),
-    E: common_vendor.o((...args) => $options.uploadScaleMove && $options.uploadScaleMove(...args), "ef"),
-    F: common_vendor.o((...args) => $options.uploadScaleEnd && $options.uploadScaleEnd(...args), "aa"),
-    G: $data.showPickerColor
+    B: common_vendor.o((...args) => $options.previewCanvasImg && $options.previewCanvasImg(...args), "c4"),
+    C: $data.lastSignatureUrl,
+    D: common_vendor.o((...args) => $options.undo && $options.undo(...args), "cc"),
+    E: $data.lastSignatureUrl,
+    F: common_vendor.o((...args) => $options.closeSignBoard && $options.closeSignBoard(...args), "ea"),
+    G: common_vendor.o((...args) => $options.submitSign && $options.submitSign(...args), "e6"),
+    H: common_vendor.o((...args) => $options.uploadScaleStart && $options.uploadScaleStart(...args), "8c"),
+    I: common_vendor.o((...args) => $options.uploadScaleMove && $options.uploadScaleMove(...args), "b7"),
+    J: common_vendor.o((...args) => $options.uploadScaleEnd && $options.uploadScaleEnd(...args), "6c"),
+    K: $data.showPickerColor
   }, $data.showPickerColor ? {
-    H: common_vendor.o($options.getPickerColor, "61"),
-    I: common_vendor.p({
+    L: common_vendor.o($options.getPickerColor, "62"),
+    M: common_vendor.p({
       isShow: $data.showPickerColor,
       bottom: 0
     })
   } : {}), {
-    J: common_vendor.sr("toast", "8ed2ed6a-2")
+    N: common_vendor.sr("toast", "8ed2ed6a-5")
   });
 }
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-8ed2ed6a"]]);

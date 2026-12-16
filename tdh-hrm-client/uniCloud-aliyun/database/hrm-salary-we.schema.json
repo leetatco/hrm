@@ -26,6 +26,43 @@
 			"bsonType": "array",
 			"description": "员工身份证号码组"
 		},
+		"employees": {
+			"title": "入住员工明细",
+			"bsonType": "array",
+			"description": "入住员工明细，含每人住宿天数与分摊额，用于按天分摊水电费",
+			"arrayType": "object",
+			"properties": {
+				"employee_id": {
+					"title": "员工ID",
+					"bsonType": "string",
+					"description": "员工ID"
+				},
+				"employee_name": {
+					"title": "员工姓名",
+					"bsonType": "string",
+					"description": "员工姓名",
+					"trim": "both"
+				},
+				"card": {
+					"title": "身份证号码",
+					"bsonType": "string",
+					"description": "身份证号码",
+					"trim": "both"
+				},
+				"stay_days": {
+					"title": "住宿天数",
+					"bsonType": "int",
+					"description": "该员工本月实际住宿天数，用于按天加权分摊",
+					"minimum": 0,
+					"maximum": 31
+				},
+				"share_cost": {
+					"title": "分摊额(元)",
+					"bsonType": "double",
+					"description": "该员工按住宿天数加权分摊到的水电费金额"
+				}
+			}
+		},
 		"dorm_id": {
 			"title": "房号",
 			"bsonType": "string",
@@ -77,10 +114,15 @@
 			"bsonType": "double",
 			"description": "总计(元)"
 		},
+		"total_stay_days": {
+			"title": "总人天",
+			"bsonType": "int",
+			"description": "本月该宿舍所有入住员工住宿天数之和，作为分摊基数"
+		},
 		"share_cost": {
-			"title": "分摊(元\/人)",
+			"title": "分摊(元/人天)",
 			"bsonType": "double",
-			"description": "分摊(元\/人)"
+			"description": "按人天分摊的单价，即 total_cost / total_stay_days；逐人分摊额见 employees[].share_cost"
 		},
 		"comment": {
 			"title": "备注",

@@ -21,7 +21,7 @@ class CloudStorage {
     } = obj;
     common_vendor.index.vk;
     if (!runCloud)
-      runCloud = common_vendor.Qs;
+      runCloud = common_vendor.Vs;
     if (!cloudPath)
       cloudPath = createFileName(obj);
     return new Promise((resolve, reject) => {

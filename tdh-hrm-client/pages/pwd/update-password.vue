@@ -1,8 +1,5 @@
 <template>
 	<view class="page">
-		<!-- 使用uView的状态栏组件 -->
-		<u-status-bar bgColor="transparent"></u-status-bar>
-
 		<view class="password-form">
 			<!-- 表单卡片 -->
 			<view class="form-card">
@@ -12,10 +9,10 @@
 						<u-input v-model="password.oldPassword" :type="showOldPassword ? 'text' : 'password'"
 							placeholder="请输入原密码" :clearable="false" :border="false" class="custom-input">
 							<template slot="prefix">
-								<u-icon name="lock" size="36" color="#2979ff"></u-icon>
+								<u-icon name="lock" size="36" color="#B89D6A"></u-icon>
 							</template>
 							<template slot="suffix">
-								<u-icon :name="showOldPassword ? 'eye-fill' : 'eye'" size="36" color="#909399"
+								<u-icon :name="showOldPassword ? 'eye-fill' : 'eye'" size="36" color="#949494"
 									@click="showOldPassword = !showOldPassword"></u-icon>
 							</template>
 						</u-input>
@@ -26,10 +23,10 @@
 						<u-input v-model="password.newPassword" :type="showNewPassword ? 'text' : 'password'"
 							placeholder="请输入新密码" :clearable="false" :border="false" class="custom-input">
 							<template slot="prefix">
-								<u-icon name="lock-open" size="36" color="#2979ff"></u-icon>
+								<u-icon name="lock-open" size="36" color="#B89D6A"></u-icon>
 							</template>
 							<template slot="suffix">
-								<u-icon :name="showNewPassword ? 'eye-fill' : 'eye'" size="36" color="#909399"
+								<u-icon :name="showNewPassword ? 'eye-fill' : 'eye'" size="36" color="#949494"
 									@click="showNewPassword = !showNewPassword"></u-icon>
 							</template>
 						</u-input>
@@ -41,10 +38,10 @@
 							:type="showConfirmPassword ? 'text' : 'password'" placeholder="请再次输入新密码" :clearable="false"
 							:border="false" class="custom-input" @confirm="submitForm">
 							<template slot="prefix">
-								<u-icon name="checkmark-circle" size="36" color="#2979ff"></u-icon>
+								<u-icon name="checkmark-circle" size="36" color="#B89D6A"></u-icon>
 							</template>
 							<template slot="suffix">
-								<u-icon :name="showConfirmPassword ? 'eye-fill' : 'eye'" size="36" color="#909399"
+								<u-icon :name="showConfirmPassword ? 'eye-fill' : 'eye'" size="36" color="#949494"
 									@click="showConfirmPassword = !showConfirmPassword"></u-icon>
 							</template>
 						</u-input>
@@ -55,41 +52,43 @@
 				<view class="password-rules">
 					<view class="rule-title">密码规则：</view>
 					<view class="rule-item">
-						<u-icon name="checkmark" size="24" color="#19be6b"
+						<u-icon name="checkmark" size="24" color="#2D503E"
 							v-if="password.newPassword.length >= 6"></u-icon>
-						<u-icon name="close" size="24" color="#fa3534" v-else></u-icon>
+						<u-icon name="close" size="24" color="#E74C3C" v-else></u-icon>
 						<text class="rule-text">长度6-20位</text>
 					</view>
 					<view class="rule-item">
-						<u-icon name="checkmark" size="24" color="#19be6b"
+						<u-icon name="checkmark" size="24" color="#2D503E"
 							v-if="/[a-zA-Z]/.test(password.newPassword)"></u-icon>
-						<u-icon name="close" size="24" color="#fa3534" v-else></u-icon>
+						<u-icon name="close" size="24" color="#E74C3C" v-else></u-icon>
 						<text class="rule-text">包含字母</text>
 					</view>
 					<view class="rule-item">
-						<u-icon name="checkmark" size="24" color="#19be6b"
+						<u-icon name="checkmark" size="24" color="#2D503E"
 							v-if="/\d/.test(password.newPassword)"></u-icon>
-						<u-icon name="close" size="24" color="#fa3534" v-else></u-icon>
+						<u-icon name="close" size="24" color="#E74C3C" v-else></u-icon>
 						<text class="rule-text">包含数字</text>
 					</view>
 					<view class="rule-item">
-						<u-icon name="checkmark" size="24" color="#19be6b"
+						<u-icon name="checkmark" size="24" color="#2D503E"
 							v-if="password.newPassword && password.passwordConfirmation && password.newPassword === password.passwordConfirmation"></u-icon>
-						<u-icon name="close" size="24" color="#fa3534" v-else></u-icon>
+						<u-icon name="close" size="24" color="#E74C3C" v-else></u-icon>
 						<text class="rule-text">两次输入一致</text>
 					</view>
 				</view>
 
 				<!-- 提交按钮 -->
 				<view class="submit-section">
-					<u-button type="primary" shape="circle" :disabled="!canSubmit" @click="submitForm" :customStyle="{
-							height: '88rpx',
-							fontSize: '32rpx',
-							fontWeight: '500'
-						}">
+					<u-button shape="circle" :disabled="!canSubmit" @click="submitForm" :customStyle="{
+					  height: '60rpx',
+					  fontSize: '30rpx',
+					  marginTop: '70rpx',
+					  background: '#E8F0EC',
+					  color: '#B89D6A',
+					  border: 'none'
+					}">
 						确认修改
 					</u-button>
-
 					<view class="reset-section" @click="resetForm">
 						<text class="reset-text">重置表单</text>
 					</view>
@@ -99,7 +98,9 @@
 			<!-- 安全提示 -->
 			<view class="security-tips">
 				<view class="tips-title">
-					<u-icon name="info-circle" size="36" color="#2979ff"></u-icon>
+					<view class="tips-icon">
+						<u-icon name="info-circle" size="32" color="#2D503E"></u-icon>
+					</view>
 					<text class="tips-title-text">安全提示</text>
 				</view>
 				<view class="tips-content">
@@ -112,7 +113,7 @@
 		</view>
 
 		<!-- 加载状态 -->
-		<u-loading-page :loading="isLoading" loading-text="修改中..."></u-loading-page>
+		<u-loading-page :loading="isLoading" loading-text="修改中..." color="#B89D6A" bgColor="#F8F6F1"></u-loading-page>
 	</view>
 </template>
 
@@ -187,7 +188,6 @@
 			}
 		},
 		onLoad() {
-			// 页面加载时设置标题
 			uni.setNavigationBarTitle({
 				title: '修改密码'
 			});
@@ -195,12 +195,10 @@
 		methods: {
 			...mapMutations(['logout']),
 
-			// 导航返回
 			navBack() {
 				uni.navigateBack();
 			},
 
-			// 提交表单
 			submitForm() {
 				this.$refs.form.validate(valid => {
 					if (valid) {
@@ -209,7 +207,6 @@
 				})
 			},
 
-			// 重置表单
 			resetForm() {
 				this.password = {
 					oldPassword: '',
@@ -222,19 +219,11 @@
 				this.$refs.form.resetFields();
 			},
 
-			// 保存修改
 			async save(formData) {
 				let that = this;
 				this.isLoading = true;
 
 				try {
-					/**
-					 * 修改密码
-					 * @description 修改成功后，需要重新登录获取新的token
-					 * data 请求参数 说明
-					 * @param {String} oldPassword 旧密码
-					 * @param {String} newPassword 新密码
-					 */
 					vk.userCenter.updatePwd({
 						data: {
 							...formData
@@ -245,6 +234,7 @@
 								content: '密码修改成功，请重新登录',
 								showCancel: false,
 								confirmText: '重新登录',
+								confirmColor: '#2D503E',
 								success: (modalRes) => {
 									if (modalRes.confirm) {
 										vk.userCenter.logout({
@@ -288,47 +278,66 @@
 </script>
 
 <style lang="scss" scoped>
-	.page {
-		min-height: 100vh;
-		background: linear-gradient(180deg, #f5f7fa 0%, #ffffff 100%);
+	/* ============================================================
+	   高端餐饮 · Fine Dining 主题变量
+	============================================================ */
+	:root {
+		--color-primary: #2D503E;
+		/* 主色：深墨绿 */
+		--color-primary-light: #E8F0EC;
+		/* 浅墨绿底色 */
+		--color-gold: #B89D6A;
+		/* 哑金 */
+		--color-gold-light: #F6F1E8;
+		/* 米金底色 */
+		--color-bg: #F8F6F1;
+		/* 象牙米背景 */
+		--color-card: #FFFFFF;
+		--color-title: #222222;
+		--color-body: #555555;
+		--color-placeholder: #949494;
+		--color-line: #E4E1D9;
+		/* 浅茶灰分割线 */
+		--shadow-card: 0 8rpx 24rpx rgba(45, 80, 62, 0.06);
+		--shadow-hover: 0 14rpx 36rpx rgba(45, 80, 62, 0.10);
+		--radius-lg: 20rpx;
+		--radius-md: 16rpx;
+		--radius-sm: 12rpx;
+		--gap-xs: 8rpx;
+		--gap-sm: 12rpx;
+		--gap-md: 16rpx;
+		--gap-lg: 24rpx;
+		--gap-xl: 32rpx;
 	}
 
-	.custom-nav-bar {
-		height: 88rpx;
-		display: flex;
-		align-items: center;
-		background: #ffffff;
-		box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
-
-		.nav-bar-content {
-			width: 100%;
-			padding: 0 32rpx;
-			display: flex;
-			align-items: center;
-			justify-content: space-between;
-
-			.nav-title {
-				font-size: 36rpx;
-				font-weight: bold;
-				color: #333333;
-			}
-		}
+	.page {
+		min-height: 100vh;
+		background-color: var(--color-bg);
+		background-image:
+			radial-gradient(circle at 12% 10%, rgba(45, 80, 62, 0.04) 0, transparent 30%),
+			radial-gradient(circle at 86% 20%, rgba(184, 157, 106, 0.05) 0, transparent 26%);
+		padding-bottom: 40rpx;
+		box-sizing: border-box;
 	}
 
 	.password-form {
-		padding: 32rpx;
+		padding: var(--gap-lg);
 	}
 
+	/* ============================================================
+	   表单卡片
+	============================================================ */
 	.form-card {
-		background: #ffffff;
-		border-radius: 24rpx;
-		padding: 40rpx 32rpx;
-		box-shadow: 0 4rpx 24rpx rgba(0, 0, 0, 0.04);
+		background: linear-gradient(160deg, #FFFEFB 0%, #FDFAF4 100%);
+		border-radius: var(--radius-lg);
+		padding: var(--gap-xl) var(--gap-lg);
+		box-shadow: var(--shadow-card);
+		border: 1rpx solid var(--color-line);
 
 		.form-title {
 			font-size: 36rpx;
-			font-weight: bold;
-			color: #333333;
+			font-weight: 600;
+			color: var(--color-title);
 			margin-bottom: 40rpx;
 			text-align: center;
 		}
@@ -338,7 +347,7 @@
 			margin: 0;
 
 			&::after {
-				border-color: #e4e7ed !important;
+				border-color: var(--color-line) !important;
 			}
 
 			.u-form-item__body {
@@ -347,8 +356,8 @@
 
 			.u-form-item__body__label {
 				font-size: 28rpx;
-				color: #333333;
-				font-weight: 500;
+				color: var(--color-title);
+				font-weight: 600;
 				margin-bottom: 20rpx;
 				display: block;
 			}
@@ -369,32 +378,37 @@
 
 			::v-deep .u-input__content__field-wrapper__field {
 				padding: 0;
+				color: var(--color-title);
 			}
 
 			::v-deep .u-input__content__field-wrapper__placeholder {
-				color: #c0c4cc;
+				color: var(--color-placeholder);
 				font-size: 32rpx;
 			}
 		}
 	}
 
+	/* ============================================================
+	   密码规则提示
+	============================================================ */
 	.password-rules {
-		margin: 40rpx 0;
-		padding: 32rpx;
-		background: #f8f9fa;
-		border-radius: 16rpx;
+		margin: var(--gap-xl) 0;
+		padding: var(--gap-lg);
+		background: #FFFEFB;
+		border-radius: var(--radius-md);
+		border: 1rpx solid var(--color-gold);
 
 		.rule-title {
 			font-size: 28rpx;
-			font-weight: bold;
-			color: #333333;
-			margin-bottom: 24rpx;
+			font-weight: 600;
+			color: var(--color-primary);
+			margin-bottom: var(--gap-md);
 		}
 
 		.rule-item {
 			display: flex;
 			align-items: center;
-			margin-bottom: 16rpx;
+			margin-bottom: var(--gap-sm);
 
 			&:last-child {
 				margin-bottom: 0;
@@ -402,53 +416,86 @@
 
 			.rule-text {
 				font-size: 24rpx;
-				color: #666666;
+				color: var(--color-body);
 				margin-left: 12rpx;
 			}
 		}
 	}
 
+	/* ============================================================
+	   提交按钮区域
+	============================================================ */
 	.submit-section {
 		::v-deep .u-button {
-			background: linear-gradient(135deg, #2979ff 0%, #4dabff 100%) !important;
 			border: none !important;
+			box-shadow: 0 8rpx 16rpx rgba(45, 80, 62, 0.20);
+			transition: all 0.2s;
+
+			&:active {
+				transform: translateY(2rpx);
+			}
 		}
 
 		::v-deep .u-button--disabled {
-			background: #c0c4cc !important;
-			opacity: 0.6;
+			background: #C8D0CB !important;
+			opacity: 0.7;
+			box-shadow: none;
 		}
 
 		.reset-section {
 			display: flex;
 			justify-content: center;
-			margin-top: 32rpx;
+			margin-top: var(--gap-lg);
 
 			.reset-text {
 				font-size: 28rpx;
-				color: #2979ff;
-				text-decoration: underline;
+				color: var(--color-primary);
+				font-weight: 500;
+				padding: 8rpx 24rpx;
+				border-radius: 30rpx;
+				background: var(--color-primary-light);
+				border: 1rpx solid var(--color-gold);
+				transition: background 0.2s;
+
+				&:active {
+					background: #dce8e1;
+				}
 			}
 		}
 	}
 
+	/* ============================================================
+	   安全提示
+	============================================================ */
 	.security-tips {
-		background: #ffffff;
-		border-radius: 24rpx;
-		padding: 32rpx;
-		margin-top: 40rpx;
-		box-shadow: 0 4rpx 24rpx rgba(0, 0, 0, 0.04);
+		background: var(--color-card);
+		border-radius: var(--radius-lg);
+		padding: var(--gap-lg);
+		margin-top: var(--gap-lg);
+		box-shadow: var(--shadow-card);
+		border: 1rpx solid var(--color-line);
 
 		.tips-title {
 			display: flex;
 			align-items: center;
-			margin-bottom: 24rpx;
+			margin-bottom: var(--gap-md);
+
+			.tips-icon {
+				width: 56rpx;
+				height: 56rpx;
+				border-radius: 50%;
+				background: var(--color-primary-light);
+				border: 1rpx solid var(--color-gold);
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				margin-right: 16rpx;
+			}
 
 			.tips-title-text {
 				font-size: 28rpx;
-				font-weight: bold;
-				color: #333333;
-				margin-left: 12rpx;
+				font-weight: 600;
+				color: var(--color-title);
 			}
 		}
 
@@ -456,9 +503,9 @@
 			.tip-item {
 				display: block;
 				font-size: 24rpx;
-				color: #666666;
+				color: var(--color-body);
 				line-height: 1.6;
-				margin-bottom: 16rpx;
+				margin-bottom: var(--gap-md);
 
 				&:last-child {
 					margin-bottom: 0;
@@ -466,17 +513,19 @@
 
 				&::before {
 					content: "• ";
-					color: #2979ff;
+					color: var(--color-gold);
 					font-weight: bold;
 				}
 			}
 		}
 	}
 
-	/* 响应式调整 */
+	/* ============================================================
+	   响应式适配
+	============================================================ */
 	@media (max-width: 768px) {
 		.password-form {
-			padding: 24rpx;
+			padding: 20rpx;
 		}
 
 		.form-card {

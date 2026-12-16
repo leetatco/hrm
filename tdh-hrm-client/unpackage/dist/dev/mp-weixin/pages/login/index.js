@@ -7,7 +7,6 @@ const _sfc_main = {
       statusBarHeight: 20,
       logoMarginTop: 0,
       backHomeTop: 30,
-      // 返回按钮的 top 值，动态计算
       form: {
         username: "",
         password: "",
@@ -74,13 +73,11 @@ const _sfc_main = {
     }
   },
   methods: {
-    // 返回主页
     goHome() {
       common_vendor.index.switchTab({
         url: "/pages/index/index"
       });
     },
-    // 预先获取 encryptedKey
     async prepareEncryptedKey() {
       try {
         const res = await vk.userCenter.code2SessionWeixin({
@@ -92,10 +89,9 @@ const _sfc_main = {
           this.encryptedKey = res.encryptedKey;
         }
       } catch (e) {
-        common_vendor.index.__f__("log", "at pages/login/index.vue:224", "获取 encryptedKey 失败", e);
+        common_vendor.index.__f__("log", "at pages/login/index.vue:221", "获取 encryptedKey 失败", e);
       }
     },
-    // 获取微信手机号
     getPhoneNumber(e) {
       const {
         encryptedData,
@@ -133,7 +129,7 @@ const _sfc_main = {
           }
         },
         fail: (err) => {
-          common_vendor.index.__f__("error", "at pages/login/index.vue:266", "获取手机号失败", err);
+          common_vendor.index.__f__("error", "at pages/login/index.vue:262", "获取手机号失败", err);
           common_vendor.index.showToast({
             title: err.msg || "获取失败，请手动输入",
             icon: "none"
@@ -230,7 +226,7 @@ const _sfc_main = {
         this.logoMarginTop = (capsuleBottom + 10) * pxToRpx;
         this.backHomeTop = menuRect.top + menuRect.height / 2 - 22;
       } catch (e) {
-        common_vendor.index.__f__("error", "at pages/login/index.vue:378", "获取布局信息失败:", e);
+        common_vendor.index.__f__("error", "at pages/login/index.vue:373", "获取布局信息失败:", e);
         this.logoMarginTop = 40;
         this.backHomeTop = 40;
       }
@@ -244,7 +240,7 @@ const _sfc_main = {
           this.form.remember = true;
         }
       } catch (e) {
-        common_vendor.index.__f__("error", "at pages/login/index.vue:392", "读取记住的账号失败", e);
+        common_vendor.index.__f__("error", "at pages/login/index.vue:387", "读取记住的账号失败", e);
       }
     },
     saveRememberedAccount() {
@@ -254,14 +250,14 @@ const _sfc_main = {
           password: this.form.password
         });
       } catch (e) {
-        common_vendor.index.__f__("error", "at pages/login/index.vue:402", "保存记住的账号失败", e);
+        common_vendor.index.__f__("error", "at pages/login/index.vue:397", "保存记住的账号失败", e);
       }
     },
     clearRememberedAccount() {
       try {
         common_vendor.index.removeStorageSync("rememberedAccount");
       } catch (e) {
-        common_vendor.index.__f__("error", "at pages/login/index.vue:409", "清除记住的账号失败", e);
+        common_vendor.index.__f__("error", "at pages/login/index.vue:404", "清除记住的账号失败", e);
       }
     },
     async is_resigned(username) {
@@ -290,7 +286,7 @@ const _sfc_main = {
           this.doLogin();
         }
       }).catch((errors) => {
-        common_vendor.index.__f__("log", "at pages/login/index.vue:438", "表单验证失败", errors);
+        common_vendor.index.__f__("log", "at pages/login/index.vue:433", "表单验证失败", errors);
       });
     },
     async doLogin() {
@@ -332,7 +328,7 @@ const _sfc_main = {
       try {
         await vk.userCenter.bindWeixin();
       } catch (e) {
-        common_vendor.index.__f__("log", "at pages/login/index.vue:480", "绑定微信失败:", e);
+        common_vendor.index.__f__("log", "at pages/login/index.vue:475", "绑定微信失败:", e);
       }
     },
     toForget() {
@@ -391,7 +387,7 @@ const _sfc_main = {
         this.bindAccountInput = "";
         this.inputModalVisible = true;
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/login/index.vue:542", "微信登录失败:", error);
+        common_vendor.index.__f__("error", "at pages/login/index.vue:537", "微信登录失败:", error);
         common_vendor.index.showToast({
           title: "微信登录失败，请重试",
           icon: "none"
@@ -514,21 +510,22 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     a: $data.statusBarHeight + "px",
     b: common_vendor.p({
       name: "home",
-      size: "45"
+      size: "40",
+      color: "#2D503E"
     }),
     c: $data.backHomeTop + 6 + "px",
-    d: common_vendor.o((...args) => $options.goHome && $options.goHome(...args), "27"),
+    d: common_vendor.o((...args) => $options.goHome && $options.goHome(...args), "04"),
     e: common_assets._imports_0,
     f: $data.logoMarginTop + "rpx",
     g: common_vendor.p({
       name: "account",
       size: "20",
-      color: "#6c8cff",
+      color: "#B89D6A",
       customStyle: {
         marginRight: "10rpx"
       }
     }),
-    h: common_vendor.o(($event) => $data.form.username = $event, "3c"),
+    h: common_vendor.o(($event) => $data.form.username = $event, "c8"),
     i: common_vendor.p({
       placeholder: "请输入账号",
       clearable: true,
@@ -547,12 +544,12 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     k: common_vendor.p({
       name: "lock",
       size: "20",
-      color: "#6c8cff",
+      color: "#B89D6A",
       customStyle: {
         marginRight: "10rpx"
       }
     }),
-    l: common_vendor.o(($event) => $data.form.password = $event, "f7"),
+    l: common_vendor.o(($event) => $data.form.password = $event, "c9"),
     m: common_vendor.p({
       type: "password",
       placeholder: "请输入密码",
@@ -569,16 +566,15 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       prop: "password",
       borderBottom: true
     }),
-    o: common_vendor.o($options.handleLogin, "e0"),
+    o: common_vendor.o($options.handleLogin, "86"),
     p: common_vendor.p({
-      type: "primary",
       shape: "circle",
       customStyle: {
         height: "90rpx",
         fontSize: "32rpx",
         marginTop: "70rpx",
-        background: "linear-gradient(135deg, #6c8cff, #a78bfa)",
-        boxShadow: "0 12rpx 36rpx rgba(108, 140, 255, 0.35)",
+        background: "#E8F0EC",
+        color: "#2D503E",
         border: "none"
       }
     }),
@@ -596,7 +592,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       size: "52",
       color: "#ffffff"
     }),
-    w: common_vendor.o((...args) => $options.login_weixin && $options.login_weixin(...args), "f4")
+    w: common_vendor.o((...args) => $options.login_weixin && $options.login_weixin(...args), "af")
   } : {}, {
     x: $data.agreementChecked
   }, $data.agreementChecked ? {
@@ -607,37 +603,39 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     })
   } : {}, {
     z: $data.agreementChecked ? 1 : "",
-    A: common_vendor.o((...args) => $options.showAgreementPopup && $options.showAgreementPopup(...args), "ec"),
-    B: common_vendor.o((...args) => $options.showPrivacyPopup && $options.showPrivacyPopup(...args), "09"),
-    C: common_vendor.o((...args) => $options.toggleAgreement && $options.toggleAgreement(...args), "3d"),
+    A: common_vendor.o((...args) => $options.showAgreementPopup && $options.showAgreementPopup(...args), "6d"),
+    B: common_vendor.o((...args) => $options.showPrivacyPopup && $options.showPrivacyPopup(...args), "80"),
+    C: common_vendor.o((...args) => $options.toggleAgreement && $options.toggleAgreement(...args), "23"),
     D: common_vendor.t($data.agreementTitle),
     E: $data.agreementContent,
-    F: common_vendor.o(($event) => $data.agreementPopupVisible = $event, "32"),
+    F: common_vendor.o(($event) => $data.agreementPopupVisible = $event, "20"),
     G: common_vendor.p({
       mode: "bottom",
       closeable: true,
       ["mask-close-able"]: true,
       height: "85%",
       ["border-radius"]: 20,
+      bgColor: "#F8F6F1",
       modelValue: $data.agreementPopupVisible
     }),
     H: common_vendor.p({
       name: "phone-fill",
       size: "30",
-      color: "#07c160",
+      color: "#2D503E",
       customStyle: {
         marginRight: "12rpx"
       }
     }),
-    I: common_vendor.o((...args) => $options.getPhoneNumber && $options.getPhoneNumber(...args), "1c"),
-    J: common_vendor.o($options.onInputPopupClose, "2c"),
-    K: common_vendor.o(($event) => $data.inputModalVisible = $event, "15"),
+    I: common_vendor.o((...args) => $options.getPhoneNumber && $options.getPhoneNumber(...args), "0a"),
+    J: common_vendor.o($options.onInputPopupClose, "7c"),
+    K: common_vendor.o(($event) => $data.inputModalVisible = $event, "8b"),
     L: common_vendor.p({
       mode: "bottom",
       closeable: true,
       ["mask-close-able"]: false,
       height: "auto",
       ["border-radius"]: 20,
+      bgColor: "#F8F6F1",
       modelValue: $data.inputModalVisible
     })
   });

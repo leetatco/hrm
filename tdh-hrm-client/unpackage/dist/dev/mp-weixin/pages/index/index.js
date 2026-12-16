@@ -154,7 +154,7 @@ const _sfc_main = {
           this.payslipList = res.rows;
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/index/index.vue:334", "加载轮播图失败:", error);
+        common_vendor.index.__f__("error", "at pages/index/index.vue:331", "加载轮播图失败:", error);
       }
     },
     async loadSwiperList() {
@@ -173,7 +173,7 @@ const _sfc_main = {
           }));
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/index/index.vue:353", "加载轮播图失败:", error);
+        common_vendor.index.__f__("error", "at pages/index/index.vue:350", "加载轮播图失败:", error);
       }
     },
     async loadMenuList() {
@@ -196,7 +196,7 @@ const _sfc_main = {
           }));
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/index/index.vue:377", "加载常用功能失败:", error);
+        common_vendor.index.__f__("error", "at pages/index/index.vue:374", "加载常用功能失败:", error);
       }
     },
     async loadNoticeList() {
@@ -214,7 +214,7 @@ const _sfc_main = {
           this.noticeList = res.rows;
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/index/index.vue:394", "加载通知失败:", error);
+        common_vendor.index.__f__("error", "at pages/index/index.vue:391", "加载通知失败:", error);
       }
     },
     async loadUnreadCount() {
@@ -233,18 +233,18 @@ const _sfc_main = {
           this.tabbar[1].count = res.data.count || 0;
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/index/index.vue:412", "加载未读数量失败:", error);
+        common_vendor.index.__f__("error", "at pages/index/index.vue:409", "加载未读数量失败:", error);
       }
     },
     loadUserInfo() {
       try {
         this.userInfo = vk.getVuex("$user.userInfo") || {};
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/index/index.vue:419", "加载用户信息失败:", error);
+        common_vendor.index.__f__("error", "at pages/index/index.vue:416", "加载用户信息失败:", error);
       }
     },
     refreshData() {
-      common_vendor.index.__f__("log", "at pages/index/index.vue:423", "刷新数据");
+      common_vendor.index.__f__("log", "at pages/index/index.vue:420", "刷新数据");
     },
     getColor(index) {
       return this.colorPool[index % this.colorPool.length];
@@ -375,8 +375,9 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   }, !$data.pageLoading ? common_vendor.e({
     b: $data.statusBarHeight + "px",
     c: common_vendor.p({
+      mode: "square",
       src: $data.userInfo.avatar || "/static/txl/ico_logo_@3x.png",
-      size: "76"
+      size: "86"
     }),
     d: common_vendor.t($data.userInfo.nickname || "欢迎回来"),
     e: common_vendor.t($options.getGreeting()),
@@ -387,24 +388,24 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       size: "32",
       color: "#999"
     }),
-    h: common_vendor.o((...args) => $options.onSearch && $options.onSearch(...args), "c3")
+    h: common_vendor.o((...args) => $options.onSearch && $options.onSearch(...args), "d9")
   } : {}, {
     i: $options.hasLogin
   }, $options.hasLogin ? {
-    j: common_vendor.o($options.onSwiperClick, "c4"),
+    j: common_vendor.o($options.onSwiperClick, "a6"),
     k: common_vendor.p({
       list: $data.swiperList.length ? $data.swiperList : $data.defaultSwiper,
-      height: "320",
+      height: "388",
       ["indicator-pos"]: "bottomCenter",
       circular: true,
       autoplay: true,
       interval: 3e3,
       duration: 500,
       bgColor: "#ffffff",
-      radius: "16"
+      ["border-radius"]: "16"
     })
   } : {}, {
-    l: common_vendor.o((...args) => $options.viewAllFunctions && $options.viewAllFunctions(...args), "59"),
+    l: common_vendor.o((...args) => $options.viewAllFunctions && $options.viewAllFunctions(...args), "e7"),
     m: common_vendor.f($options.displayMenuList, (item, index, i0) => {
       return common_vendor.e({
         a: item.imgUrl && item._imgLoaded !== false
@@ -437,8 +438,8 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     o: $options.hasLogin
   }, $options.hasLogin ? {
-    p: common_vendor.o((...args) => $options.viewAllNotices && $options.viewAllNotices(...args), "c6"),
-    q: common_vendor.o($options.onNoticeClick, "2c"),
+    p: common_vendor.o((...args) => $options.viewAllNotices && $options.viewAllNotices(...args), "2b"),
+    q: common_vendor.o($options.onNoticeClick, "e5"),
     r: common_vendor.p({
       list: $data.noticeList.map((item) => item.title),
       duration: 4e3,
@@ -450,7 +451,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     s: common_vendor.t($data.currentNotice.title || "暂无通知"),
     t: common_vendor.t($data.currentNotice.publish_date ? _ctx.vk.pubfn.timeFormat(new Date($data.currentNotice.publish_date), "MM-dd") : ""),
     v: $data.currentNotice.content || "暂无内容",
-    w: common_vendor.o(($event) => $options.showDetail($data.currentNotice), "34")
+    w: common_vendor.o(($event) => $options.showDetail($data.currentNotice), "74")
   } : {}, {
     x: $options.hasLogin
   }, $options.hasLogin ? {
@@ -480,7 +481,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     E: common_vendor.p({
       html: $data.currentNotice.content
     }),
-    F: common_vendor.o(($event) => $data.showDetailPopup = $event, "34"),
+    F: common_vendor.o(($event) => $data.showDetailPopup = $event, "3d"),
     G: common_vendor.p({
       mode: $data.popupStyle.mode,
       closeable: true,
@@ -508,8 +509,9 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       ["font-size"]: "20",
       ["border-top"]: true,
       ["hide-tab-bar"]: true,
-      ["active-color"]: "#2979ff",
-      ["inactive-color"]: "#999"
+      ["active-color"]: "#2D503E",
+      ["inactive-color"]: "#999",
+      ["bg-color"]: "#F8F6F1"
     })
   });
 }

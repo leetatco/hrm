@@ -4,15 +4,15 @@
 		<view class="date-navbar">
 			<view class="date-navbar__inner">
 				<view class="date-navbar__arrow" @click="prevDay">
-					<u-icon name="arrow-left" size="32" color="#666"></u-icon>
+					<u-icon name="arrow-left" size="32" color="#B89D6A"></u-icon>
 				</view>
 				<view class="date-navbar__date" @click="openCalendar">
 					<text class="date-navbar__date-text">{{ currentDateStr }}</text>
 					<text class="date-navbar__weekday">{{ currentWeekday }}</text>
-					<u-icon name="calendar" size="28" color="#999" class="date-navbar__calendar-icon"></u-icon>
+					<u-icon name="calendar" size="28" color="#B89D6A" class="date-navbar__calendar-icon"></u-icon>
 				</view>
 				<view class="date-navbar__arrow" @click="nextDay">
-					<u-icon name="arrow-right" size="32" color="#666"></u-icon>
+					<u-icon name="arrow-right" size="32" color="#B89D6A"></u-icon>
 				</view>
 			</view>
 		</view>
@@ -20,7 +20,7 @@
 		<!-- 统计卡片 - 显示当日打卡次数 -->
 		<view class="stats-card" v-if="!empty && clocks.length > 0">
 			<view class="stats-card__inner">
-				<u-icon name="checkmark-circle" size="40" color="#2d8cff"></u-icon>
+				<u-icon name="checkmark-circle" size="40" color="#2D503E"></u-icon>
 				<text class="stats-card__text">今日已打卡 <text class="stats-card__count">{{ clocks.length }}</text> 次</text>
 			</view>
 		</view>
@@ -32,7 +32,7 @@
 			<view class="list-container">
 				<!-- 空白页 -->
 				<view v-if="empty" class="empty-wrapper">
-					<u-empty :text="`${currentDateStr} 暂无打卡记录`" mode="list"
+					<u-empty :text="`${currentDateStr} 暂无打卡记录`" mode="list" color="#949494"
 						icon="http://cdn.uviewui.com/uview/empty/list.png"></u-empty>
 					<view class="empty-tip">
 						<text class="empty-tip__text">点击底部「打卡」按钮开始记录</text>
@@ -43,7 +43,7 @@
 				<view class="clock-card" v-for="(item, index) in clocks" :key="index">
 					<view class="clock-card__header">
 						<view class="clock-card__time-badge">
-							<u-icon name="clock" size="28" color="#2d8cff"></u-icon>
+							<u-icon name="clock" size="28" color="#2D503E"></u-icon>
 							<text
 								class="clock-card__time">{{ vk.pubfn.timeFormat(new Date(item.clockintime), 'hh:mm') }}</text>
 						</view>
@@ -64,7 +64,7 @@
 							<!-- Wi-Fi 名称 -->
 							<view class="info-row" v-if="item.wifis">
 								<view class="info-label">
-									<u-icon name="wifi" size="28" color="#999"></u-icon>
+									<u-icon name="wifi" size="28" color="#949494"></u-icon>
 									<text>名称</text>
 								</view>
 								<text class="info-value">{{ item.wifis.ssid }}</text>
@@ -72,21 +72,21 @@
 							<!-- Wi-Fi 位置 -->
 							<view class="info-row">
 								<view class="info-label">
-									<u-icon name="map" size="28" color="#999"></u-icon>
+									<u-icon name="map" size="28" color="#949494"></u-icon>
 									<text>位置</text>
 								</view>
 								<text class="info-value">{{ item.bssid || '未获取' }}</text>
 							</view>
 							<view class="info-row">
 								<view class="info-label">
-									<u-icon name="account" size="28" color="#999"></u-icon>
+									<u-icon name="account" size="28" color="#949494"></u-icon>
 									<text>姓名</text>
 								</view>
 								<text class="info-value">{{ item.employeeInfo?.employee_name || '' }}</text>
 							</view>
 							<view class="info-row">
 								<view class="info-label">
-									<u-icon name="edit-pen" size="28" color="#999"></u-icon>
+									<u-icon name="edit-pen" size="28" color="#949494"></u-icon>
 									<text>备注</text>
 								</view>
 								<text class="info-value remark-text">{{ item.remark }}</text>
@@ -103,15 +103,15 @@
 		<view class="oper-area">
 			<view class="oper-area__left">
 				<view @click="openCalendar" class="oper-btn">
-					<u-icon name="calendar" size="44" color="#666"></u-icon>
+					<u-icon name="calendar" size="44" color="#2D503E"></u-icon>
 					<text class="oper-btn__text">日期</text>
 				</view>
 				<view @click="todayDatas" class="oper-btn">
-					<u-icon name="order" size="44" color="#666"></u-icon>
+					<u-icon name="order" size="44" color="#2D503E"></u-icon>
 					<text class="oper-btn__text">最新</text>
 				</view>
 				<view v-if="uniIDHasRole('clockinAdmin') || uniIDHasRole('admin')" @click="toSetting" class="oper-btn">
-					<u-icon name="setting" size="44" color="#666"></u-icon>
+					<u-icon name="setting" size="44" color="#2D503E"></u-icon>
 					<text class="oper-btn__text">设置</text>
 				</view>
 			</view>
@@ -125,7 +125,7 @@
 
 		<!-- 日历组件 -->
 		<u-calendar v-model="showCalendar" :mode="mode" @change="handleCalendarChange" :color="themeColor"
-			:bg-color="'#ffffff'" :month-bg="'#f5f5f5'" :btn-type="'primary'" />
+			:bg-color="'#F8F6F1'" :month-bg="'#E4E1D9'" :btn-type="'primary'" />
 	</view>
 </template>
 
@@ -134,7 +134,7 @@
 		data() {
 			return {
 				// 主题色
-				themeColor: '#2d8cff',
+				themeColor: '#2D503E',
 				// 图片样式配置
 				imageStyle: {
 					border: {
@@ -182,9 +182,8 @@
 			initScrollHeight() {
 				const systemInfo = uni.getSystemInfoSync();
 				const windowHeight = systemInfo.windowHeight;
-				// 减去导航栏高度和底部操作区高度（单位px）
-				const navBarHeight = 100; // 日期导航栏大约100rpx转px
-				const operAreaHeight = 120; // 底部操作区120rpx转px
+				const navBarHeight = 100;
+				const operAreaHeight = 120;
 				const rpxToPx = systemInfo.windowWidth / 750;
 				const navHeight = navBarHeight * rpxToPx;
 				const operHeight = operAreaHeight * rpxToPx;
@@ -291,7 +290,7 @@
 				};
 				return typeMap[type] || 'type-default';
 			},
-			// 下拉刷新：重新加载当前日期
+			// 下拉刷新
 			async onRefresherRefresh() {
 				if (this.refreshing) return;
 				this.refreshing = true;
@@ -301,7 +300,7 @@
 					this.refreshing = false;
 				}
 			},
-			// 上拉加载更多：切换到前一天（相当于加载更早的记录）
+			// 上拉加载更多
 			async onScrollToLower() {
 				if (this.loadingMore) return;
 				this.loadingMore = true;
@@ -316,34 +315,39 @@
 </script>
 
 <style lang="scss">
-	// 全局主题变量
-	$theme-color: #2d8cff;
-	$theme-gradient: linear-gradient(135deg, #2d8cff 0%, #5ba3ff 100%);
-	$text-primary: #1f2f3a;
-	$text-secondary: #6c7a8a;
-	$text-weak: #99a9bf;
-	$border-color: #eef2f6;
-	$bg-gray: #f8f9fc;
-	$card-shadow: 0 4rpx 20rpx 0 rgba(0, 0, 0, 0.04), 0 2rpx 4rpx 0 rgba(0, 0, 0, 0.02);
+	/* ============================================================
+	   高端餐饮 · Fine Dining 主题变量
+	============================================================ */
+	$theme-color: #2D503E;
+	$theme-gradient: linear-gradient(135deg, #2D503E 0%, #4A6B58 100%);
+	$color-gold: #B89D6A;
+	$color-gold-light: #F6F1E8;
+	$text-primary: #222222;
+	$text-secondary: #555555;
+	$text-weak: #949494;
+	$border-color: #E4E1D9;
+	$bg-gray: #F8F6F1;
+	$card-shadow: 0 8rpx 24rpx rgba(45, 80, 62, 0.06);
 
 	page,
 	.container {
 		min-height: 100%;
-		background: $bg-gray;
+		background-color: $bg-gray;
 	}
 
 	.container {
 		position: relative;
 		display: flex;
 		flex-direction: column;
+		background-image:
+			radial-gradient(circle at 12% 10%, rgba(45, 80, 62, 0.04) 0, transparent 30%),
+			radial-gradient(circle at 86% 20%, rgba(184, 157, 106, 0.05) 0, transparent 26%);
 	}
 
 	// 顶部日期导航栏
 	.date-navbar {
-		background: #ffffff;
+		background: transparent;
 		padding: 20rpx 30rpx;
-		border-bottom: 1rpx solid $border-color;
-		box-shadow: 0 2rpx 8rpx 0 rgba(0, 0, 0, 0.02);
 
 		&__inner {
 			display: flex;
@@ -352,17 +356,20 @@
 		}
 
 		&__arrow {
-			width: 60rpx;
-			height: 60rpx;
+			width: 64rpx;
+			height: 64rpx;
 			display: flex;
 			align-items: center;
 			justify-content: center;
-			border-radius: 30rpx;
-			background: $bg-gray;
+			border-radius: 50%;
+			background: #FFFFFF;
+			border: 1rpx solid $color-gold;
+			box-shadow: $card-shadow;
 			transition: all 0.2s;
 
 			&:active {
-				background: #e8edf2;
+				background: $color-gold-light;
+				transform: scale(0.94);
 			}
 		}
 
@@ -373,13 +380,15 @@
 			justify-content: center;
 			gap: 12rpx;
 			padding: 16rpx 0;
-			background: $bg-gray;
+			background: #FFFFFF;
+			border: 1rpx solid $color-gold;
 			border-radius: 60rpx;
 			margin: 0 20rpx;
+			box-shadow: $card-shadow;
 			transition: all 0.2s;
 
 			&:active {
-				background: #e8edf2;
+				background: $color-gold-light;
 			}
 		}
 
@@ -401,17 +410,18 @@
 
 	// 统计卡片
 	.stats-card {
-		padding: 20rpx 30rpx 0;
+		padding: 10rpx 30rpx 20rpx;
 
 		&__inner {
-			background: linear-gradient(135deg, rgba(45, 140, 255, 0.08) 0%, rgba(45, 140, 255, 0.02) 100%);
+			background: $color-gold-light;
 			border-radius: 20rpx;
 			padding: 24rpx;
 			display: flex;
 			align-items: center;
 			justify-content: center;
 			gap: 12rpx;
-			border: 1rpx solid rgba(45, 140, 255, 0.15);
+			border: 1rpx solid $color-gold;
+			box-shadow: $card-shadow;
 		}
 
 		&__text {
@@ -433,20 +443,36 @@
 	}
 
 	.list-container {
-		padding: 20rpx 30rpx 0;
+		padding: 10rpx 30rpx 0;
 	}
 
 	// 打卡卡片
 	.clock-card {
-		background: #ffffff;
-		border-radius: 24rpx;
+		background: #FFFFFF;
+		border-radius: 20rpx;
 		margin-bottom: 24rpx;
 		padding: 28rpx;
 		box-shadow: $card-shadow;
-		transition: transform 0.2s;
+		border: 1rpx solid $border-color;
+		transition: all 0.22s ease;
+		position: relative;
+		overflow: hidden;
+
+		/* 左侧墨绿装饰条 */
+		&::before {
+			content: '';
+			position: absolute;
+			left: 0;
+			top: 0;
+			bottom: 0;
+			width: 5rpx;
+			background: $theme-color;
+		}
 
 		&:active {
-			transform: scale(0.99);
+			background: #FFFEFB;
+			transform: translateY(2rpx);
+			box-shadow: 0 14rpx 36rpx rgba(45, 80, 62, 0.10);
 		}
 
 		&__header {
@@ -462,9 +488,10 @@
 			display: flex;
 			align-items: center;
 			gap: 8rpx;
-			background: #f0f7ff;
+			background: #E8F0EC;
 			padding: 8rpx 20rpx;
 			border-radius: 30rpx;
+			border: 1rpx solid rgba(184, 157, 106, 0.4);
 		}
 
 		&__time {
@@ -478,30 +505,36 @@
 			padding: 6rpx 20rpx;
 			border-radius: 30rpx;
 			font-weight: 500;
+			border: 1rpx solid;
 
 			&.type-work {
-				background: #e8f5e9;
-				color: #4caf50;
+				background: #E8F0EC;
+				color: $theme-color;
+				border-color: $theme-color;
 			}
 
 			&.type-offwork {
-				background: #fff3e0;
-				color: #ff9800;
+				background: $color-gold-light;
+				color: $color-gold;
+				border-color: $color-gold;
 			}
 
 			&.type-overtime {
-				background: #fce4ec;
-				color: #f44336;
+				background: #FFF1F1;
+				color: #E74C3C;
+				border-color: #E74C3C;
 			}
 
 			&.type-outside {
-				background: #e3f2fd;
-				color: #2196f3;
+				background: #F0F4F8;
+				color: #4A6B58;
+				border-color: #4A6B58;
 			}
 
 			&.type-default {
-				background: #f5f5f5;
-				color: #9e9e9e;
+				background: #F5F5F5;
+				color: $text-weak;
+				border-color: $border-color;
 			}
 		}
 
@@ -514,16 +547,8 @@
 			flex-shrink: 0;
 
 			::v-deep .uni-file-picker {
-				.uni-file-picker__container {
-					width: 140rpx !important;
-					height: 140rpx !important;
-				}
-
-				.uni-file-picker__files {
-					width: 140rpx !important;
-					height: 140rpx !important;
-				}
-
+				.uni-file-picker__container,
+				.uni-file-picker__files,
 				.uni-file-picker__files-list {
 					width: 140rpx !important;
 					height: 140rpx !important;
@@ -597,7 +622,7 @@
 		bottom: 0;
 		left: 0;
 		right: 0;
-		background: rgba(255, 255, 255, 0.96);
+		background: rgba(248, 246, 241, 0.96);
 		backdrop-filter: blur(20rpx);
 		display: flex;
 		align-items: center;
@@ -605,7 +630,7 @@
 		padding: 16rpx 30rpx;
 		padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
 		border-top: 1rpx solid $border-color;
-		box-shadow: 0 -4rpx 20rpx 0 rgba(0, 0, 0, 0.04);
+		box-shadow: 0 -4rpx 20rpx 0 rgba(45, 80, 62, 0.06);
 		z-index: 10;
 
 		&__left {
@@ -628,7 +653,7 @@
 		transition: all 0.2s;
 
 		&:active {
-			background: $bg-gray;
+			background: $color-gold-light;
 		}
 
 		&__text {
@@ -644,12 +669,13 @@
 		gap: 12rpx;
 		padding: 16rpx 36rpx;
 		border-radius: 60rpx;
-		box-shadow: 0 8rpx 20rpx 0 rgba(45, 140, 255, 0.25);
+		box-shadow: 0 8rpx 20rpx 0 rgba(45, 80, 62, 0.25);
+		border: 1rpx solid $color-gold;
 		transition: all 0.2s;
 
 		&:active {
 			transform: scale(0.96);
-			box-shadow: 0 4rpx 12rpx 0 rgba(45, 140, 255, 0.3);
+			box-shadow: 0 4rpx 12rpx 0 rgba(45, 80, 62, 0.3);
 		}
 
 		&__text {

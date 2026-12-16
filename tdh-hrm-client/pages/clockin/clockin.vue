@@ -3,7 +3,7 @@
 		<!-- 顶部日期卡片 -->
 		<view class="date-header">
 			<view class="date-header__inner">
-				<u-icon name="calendar" size="36" color="#2d8cff"></u-icon>
+				<u-icon name="calendar" size="36" color="#B89D6A"></u-icon>
 				<text class="date-header__text">{{ today }}</text>
 			</view>
 		</view>
@@ -12,7 +12,7 @@
 		<scroll-view scroll-y class="main-scroll" enhanced :show-scrollbar="false">
 			<view class="hint-card" v-if="!is_range && !disableSubmit">
 				<view class="hint-card__inner">
-					<u-icon name="info-circle-fill" size="32" color="#ff9f43"></u-icon>
+					<u-icon name="info-circle-fill" size="32" color="#B89D6A"></u-icon>
 					<text class="hint-card__text">打卡前请确保 Wi-Fi 和手机定位已开启</text>
 				</view>
 			</view>
@@ -20,7 +20,7 @@
 				<!-- 网络信息卡片 -->
 				<view class="info-card">
 					<view class="info-card__title">
-						<u-icon name="wifi" size="32" color="#2d8cff"></u-icon>
+						<u-icon name="wifi" size="32" color="#2D503E"></u-icon>
 						<text>网络信息</text>
 					</view>
 					<view class="info-row">
@@ -52,13 +52,13 @@
 				<!-- 图片上传卡片 -->
 				<view class="upload-card">
 					<view class="upload-card__title">
-						<u-icon name="camera" size="32" color="#2d8cff"></u-icon>
+						<u-icon name="camera" size="32" color="#2D503E"></u-icon>
 						<text>打卡凭证</text>
 						<text class="upload-card__required" v-if="!is_range">* 出差打卡必填</text>
 					</view>
 					<view class="upload-card__area">
 						<view v-if="!formData.img" class="upload-placeholder" @click="chooseAndUploadImage">
-							<u-icon name="camera" size="48" color="#2979ff" />
+							<u-icon name="camera" size="48" color="#2D503E" />
 							<text class="upload-placeholder__text">点击拍照</text>
 							<text class="upload-placeholder__sub">出差打卡必须上传照片</text>
 						</view>
@@ -78,7 +78,7 @@
 				<!-- 备注卡片 -->
 				<view class="remark-card">
 					<view class="remark-card__title">
-						<u-icon name="compose" size="32" color="#2d8cff"></u-icon>
+						<u-icon name="compose" size="32" color="#2D503E"></u-icon>
 						<text>备注说明</text>
 					</view>
 					<input class="remark-card__input" type="text" v-model="formData.remark" placeholder="请输入备注（选填）"
@@ -88,7 +88,7 @@
 				<!-- 打卡状态卡片 -->
 				<view class="status-card">
 					<view class="status-card__icon">
-						<u-icon type="location-filled" size="48" :color="is_range ? '#4caf50' : '#f44336'"></u-icon>
+						<u-icon type="location-filled" size="48" :color="is_range ? '#2D503E' : '#E74C3C'"></u-icon>
 					</view>
 					<view class="status-card__text">
 						<text class="status-card__main" :class="is_range ? 'text-success' : 'text-danger'">
@@ -477,17 +477,30 @@
 </script>
 
 <style lang="scss" scoped>
-	$theme-color: #2d8cff;
-	$bg-gray: #f8f9fc;
-	$card-white: #ffffff;
-	$success-green: #4caf50;
-	$danger-red: #f44336;
-	$border-radius-card: 24rpx;
-	$box-shadow-card: 0 8rpx 24rpx rgba(0, 0, 0, 0.04), 0 2rpx 4rpx rgba(0, 0, 0, 0.02);
+	/* ============================================================
+	   高端餐饮 · Fine Dining 主题变量
+	============================================================ */
+	$theme-color: #2D503E;
+	$color-gold: #B89D6A;
+	$color-gold-light: #F6F1E8;
+	$color-primary-light: #E8F0EC;
+	$bg-gray: #F8F6F1;
+	$card-white: #FFFFFF;
+	$success-green: #2D503E;
+	$danger-red: #E74C3C;
+	$text-primary: #222222;
+	$text-secondary: #555555;
+	$text-weak: #949494;
+	$border-color: #E4E1D9;
+	$border-radius-card: 20rpx;
+	$box-shadow-card: 0 8rpx 24rpx rgba(45, 80, 62, 0.06);
 
 	.clockin-page {
 		min-height: 100vh;
-		background: $bg-gray;
+		background-color: $bg-gray;
+		background-image:
+			radial-gradient(circle at 12% 10%, rgba(45, 80, 62, 0.04) 0, transparent 30%),
+			radial-gradient(circle at 86% 20%, rgba(184, 157, 106, 0.05) 0, transparent 26%);
 		display: flex;
 		flex-direction: column;
 	}
@@ -503,12 +516,13 @@
 			align-items: center;
 			gap: 12rpx;
 			box-shadow: $box-shadow-card;
+			border: 1rpx solid $color-gold;
 		}
 
 		&__text {
 			font-size: 28rpx;
 			font-weight: 500;
-			color: #1f2f3a;
+			color: $text-primary;
 		}
 	}
 
@@ -532,15 +546,29 @@
 		border-radius: $border-radius-card;
 		padding: 28rpx;
 		box-shadow: $box-shadow-card;
+		border: 1rpx solid $border-color;
 		transition: transform 0.2s;
+		position: relative;
+		overflow: hidden;
+
+		&::before {
+			content: '';
+			position: absolute;
+			left: 0;
+			top: 0;
+			bottom: 0;
+			width: 5rpx;
+			background: $theme-color;
+		}
 	}
 
 	.hint-card {
 		margin-bottom: 24rpx;
-		background: #fff9e6;
-		border-radius: 20rpx;
-		border-left: 8rpx solid #ff9f43;
-		box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.02);
+		background: $color-gold-light;
+		border-radius: 16rpx;
+		border: 1rpx solid $color-gold;
+		border-left: 8rpx solid $color-gold;
+		box-shadow: $box-shadow-card;
 
 		&__inner {
 			display: flex;
@@ -552,7 +580,7 @@
 		&__text {
 			flex: 1;
 			font-size: 26rpx;
-			color: #b95f00;
+			color: #8B6C37;
 			line-height: 1.4;
 		}
 	}
@@ -565,10 +593,10 @@
 		gap: 12rpx;
 		font-size: 30rpx;
 		font-weight: 600;
-		color: #1f2f3a;
+		color: $text-primary;
 		margin-bottom: 24rpx;
 		padding-bottom: 16rpx;
-		border-bottom: 1rpx solid #eef2f6;
+		border-bottom: 1rpx solid $border-color;
 	}
 
 	.info-row {
@@ -583,14 +611,14 @@
 
 		&__label {
 			font-size: 28rpx;
-			color: #6c7a8a;
+			color: $text-secondary;
 			width: 160rpx;
 		}
 
 		&__value {
 			flex: 1;
 			font-size: 28rpx;
-			color: #1f2f3a;
+			color: $text-primary;
 			font-weight: 500;
 			word-break: break-all;
 			text-align: right;
@@ -617,24 +645,25 @@
 		justify-content: center;
 		width: 100%;
 		height: 280rpx;
-		background: #f8f9fa;
-		border: 2rpx dashed #dcdfe6;
+		background: #FFFEFB;
+		border: 2rpx dashed $color-gold;
 		border-radius: 16rpx;
 		gap: 12rpx;
+		transition: all 0.2s;
 
 		&__text {
 			font-size: 30rpx;
-			color: #2979ff;
+			color: $theme-color;
 			font-weight: 500;
 		}
 
 		&__sub {
 			font-size: 24rpx;
-			color: #99a9bf;
+			color: $text-weak;
 		}
 
 		&:active {
-			background: #eef2f6;
+			background: $color-primary-light;
 		}
 	}
 
@@ -650,7 +679,8 @@
 			width: 400rpx;
 			height: 400rpx;
 			border-radius: 16rpx;
-			background: #f5f7fa;
+			background: $bg-gray;
+			border: 1rpx solid $border-color;
 		}
 
 		&__delete {
@@ -664,7 +694,7 @@
 			display: flex;
 			align-items: center;
 			justify-content: center;
-			box-shadow: 0 4rpx 12rpx rgba(244, 67, 54, 0.3);
+			box-shadow: 0 4rpx 12rpx rgba(231, 76, 60, 0.3);
 			z-index: 2;
 		}
 
@@ -672,18 +702,19 @@
 			font-size: 26rpx;
 			color: $theme-color;
 			padding: 8rpx 24rpx;
-			background: rgba(45, 140, 255, 0.08);
+			background: $color-primary-light;
+			border: 1rpx solid $color-gold;
 			border-radius: 30rpx;
 		}
 	}
 
 	.remark-card__input {
-		background: #f5f7fa;
+		background: #FFFEFB;
 		border-radius: 16rpx;
 		padding: 20rpx 24rpx;
 		font-size: 28rpx;
-		color: #1f2f3a;
-		border: 1rpx solid #eef2f6;
+		color: $text-primary;
+		border: 1rpx solid $color-gold;
 		transition: all 0.2s;
 
 		&:focus {
@@ -693,7 +724,7 @@
 	}
 
 	.remark-card__placeholder {
-		color: #99a9bf;
+		color: $text-weak;
 		font-size: 28rpx;
 	}
 
@@ -701,7 +732,7 @@
 		display: flex;
 		align-items: center;
 		gap: 20rpx;
-		background: #ffffff;
+		background: $card-white;
 		border-left: 8rpx solid;
 
 		&:has(.text-success) {
@@ -731,7 +762,7 @@
 
 	.status-card__type {
 		font-size: 24rpx;
-		color: #6c7a8a;
+		color: $text-secondary;
 	}
 
 	.text-success {
@@ -753,8 +784,9 @@
 		width: 260rpx;
 		height: 260rpx;
 		border-radius: 50%;
-		background: linear-gradient(145deg, #2d8cff, #1a6ad0);
-		box-shadow: 0 12rpx 28rpx rgba(45, 140, 255, 0.35);
+		background: linear-gradient(145deg, #2D503E 0%, #4A6B58 100%);
+		box-shadow: 0 12rpx 28rpx rgba(45, 80, 62, 0.35);
+		border: 4rpx solid $color-gold;
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -762,8 +794,8 @@
 		cursor: pointer;
 
 		&--outrange {
-			background: linear-gradient(145deg, #ff9800, #f57c00);
-			box-shadow: 0 12rpx 28rpx rgba(255, 152, 0, 0.4);
+			background: linear-gradient(145deg, #B89D6A 0%, #D4B982 100%);
+			box-shadow: 0 12rpx 28rpx rgba(184, 157, 106, 0.4);
 		}
 
 		&--disabled {
@@ -801,7 +833,7 @@
 	.clockin-action__hint {
 		margin-top: 20rpx;
 		font-size: 26rpx;
-		color: #99a9bf;
+		color: $text-weak;
 	}
 
 	.bottom-placeholder {

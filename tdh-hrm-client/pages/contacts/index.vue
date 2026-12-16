@@ -1,9 +1,14 @@
 <template>
 	<view class="container">
-		<!-- 状态栏 -->
-		<u-status-bar bgColor="transparent"></u-status-bar>
+		<!-- 顶部安全占位（保证避开刘海和胶囊） -->
+		<view class="safe-top-placeholder" :style="{ height: statusBarHeight + 'px' }"></view>
 
-		<!-- 搜索栏 -->
+		<!-- 标题栏 -->
+		<view class="nav-title-bar">
+			<text class="nav-title">通讯录</text>
+		</view>
+
+		<!-- 搜索栏（利用右侧留白避开胶囊） -->
 		<view class="search-box">
 			<u-search placeholder="搜索姓名、部门、职位..." v-model="searchKeyword" shape="round" :showAction="false" height="70"
 				:clearabled="true" @search="handleSearch" @clear="handleClearSearch"></u-search>
@@ -34,7 +39,6 @@
 
 		<!-- 按字母排序视图 -->
 		<view class="content" v-if="filterType === 'letter'">
-			<!-- 字母索引（只显示已加载的字母） -->
 			<view class="letter-index" v-if="Object.keys(contactsByLetter).length > 0">
 				<scroll-view class="index-scroll" scroll-y="true" :scroll-into-view="currentLetter">
 					<view v-for="letter in availableLetters" :key="letter"
@@ -45,7 +49,6 @@
 				</scroll-view>
 			</view>
 
-			<!-- 联系人列表 -->
 			<scroll-view class="contacts-list" scroll-y="true" :scroll-into-view="currentLetter"
 				@scrolltolower="loadMoreContacts" @scroll="handleScroll">
 				<view v-for="(group, letter) in contactsByLetter" :key="letter" :id="letter">
@@ -66,7 +69,7 @@
 							<view class="contact-info">
 								<view class="contact-main">
 									<text class="contact-name">{{ contact.name }}</text>
-									<u-icon v-if="contact.star" name="star" size="20" color="#ff9900"
+									<u-icon v-if="contact.star" name="star" size="20" color="#B89D6A"
 										class="star-icon"></u-icon>
 									<text class="contact-position" v-if="contact.position">{{ contact.position }}</text>
 								</view>
@@ -79,16 +82,15 @@
 							<view class="contact-actions">
 								<view class="action-btn phone" @click.stop="makeCall(contact.phone)"
 									v-if="contact.phone">
-									<u-icon name="phone" size="28" color="#2979ff"></u-icon>
+									<u-icon name="phone" size="28" color="#2D503E"></u-icon>
 								</view>
 							</view>
 						</view>
 					</view>
 				</view>
 
-				<!-- 加载更多提示 -->
 				<view class="load-more" v-if="isLoadingMore">
-					<u-loading mode="circle" size="40" text="加载中..."></u-loading>
+					<u-loading mode="circle" size="40" text="加载中..." color="#B89D6A"></u-loading>
 				</view>
 				<view class="load-more" v-else-if="!hasMore && totalCount > 0">
 					<text class="no-more">没有更多了</text>
@@ -120,13 +122,13 @@
 								</view>
 								<view class="member-actions">
 									<view class="action-btn" @click.stop="makeCall(member.phone)" v-if="member.phone">
-										<u-icon name="phone" size="24" color="#2979ff"></u-icon>
+										<u-icon name="phone" size="24" color="#2D503E"></u-icon>
 									</view>
 								</view>
 							</view>
 						</view>
 						<view class="dept-members-loading" v-else>
-							<u-loading mode="circle" size="40" text="加载成员中..."></u-loading>
+							<u-loading mode="circle" size="40" text="加载成员中..." color="#B89D6A"></u-loading>
 						</view>
 					</u-collapse-item>
 				</u-collapse>
@@ -146,7 +148,7 @@
 					<view class="contact-info">
 						<view class="contact-main">
 							<text class="contact-name">{{ contact.name }}</text>
-							<u-icon v-if="contact.star" name="star" size="20" color="#ff9900"
+							<u-icon v-if="contact.star" name="star" size="20" color="#B89D6A"
 								class="star-icon"></u-icon>
 						</view>
 						<view class="contact-detail">
@@ -157,14 +159,13 @@
 
 					<view class="contact-actions">
 						<view class="action-btn phone" @click.stop="makeCall(contact.phone)" v-if="contact.phone">
-							<u-icon name="phone" size="28" color="#2979ff"></u-icon>
+							<u-icon name="phone" size="28" color="#2D503E"></u-icon>
 						</view>
 					</view>
 				</view>
 
-				<!-- 加载更多提示 -->
 				<view class="load-more" v-if="isLoadingMore">
-					<u-loading-icon mode="circle" size="40" text="加载中..."></u-loading-icon>
+					<u-loading-icon mode="circle" size="40" text="加载中..." color="#B89D6A"></u-loading-icon>
 				</view>
 				<view class="load-more" v-else-if="!hasMore && totalCount > 0">
 					<text class="no-more">没有更多了</text>
@@ -176,8 +177,10 @@
 		<view class="letter-tip" v-if="showLetterTip && filterType === 'letter'">
 			<text class="letter-tip-text">{{ currentLetter }}</text>
 		</view>
+		
 		<!-- 底部导航栏 -->
-		<u-tabbar :list="tabbar" :before-switch="beforeTabSwitch" icon-size="50" border-top hide-tab-bar></u-tabbar>
+		<u-tabbar :list="tabbar" :before-switch="beforeTabSwitch" icon-size="48" font-size="20" border-top
+			active-color="#B89D6A" inactive-color="#999" bg-color="#F8F6F1" hide-tab-bar></u-tabbar>
 	</view>
 </template>
 
@@ -189,36 +192,27 @@
 	export default {
 		data() {
 			return {
-				// 搜索关键词
+				statusBarHeight: 20, // 状态栏高度
 				searchKeyword: '',
-				// 筛选类型
 				filterType: 'letter',
-				// 当前选中的字母
 				currentLetter: 'A',
-				// 是否显示字母提示
 				showLetterTip: false,
-				// 完整字母表
 				fullLetters: ['#', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q',
 					'R',
 					'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z'
 				],
-				// 所有已加载的联系人（分页累积）
 				allContacts: [],
-				// 部门列表（仅基本信息）
 				departments: [],
-				// 普通模式分页
 				currentPage: 1,
 				pageSize: 20,
 				totalCount: 0,
 				isLoadingMore: false,
 				hasMore: true,
-				// 搜索模式相关
 				isSearchMode: false,
-				searchResults: [], // 所有搜索到的联系人（分页累积）
+				searchResults: [], 
 				searchPage: 1,
 				searchHasMore: true,
 				searchTotal: 0,
-				// 底部导航
 				tabbar: [{
 						iconPath: "/static/icon_home.png",
 						selectedIconPath: "/static/icon_home_sel.png",
@@ -247,19 +241,16 @@
 			}
 		},
 		computed: {
-			// 当前实际显示的联系人列表（根据模式决定）
 			displayContacts() {
 				if (this.isSearchMode) {
 					return this.searchResults;
 				}
-				// 非搜索模式：按筛选类型处理
 				let list = [...this.allContacts];
 				if (this.filterType === 'recent') {
 					list.sort((a, b) => new Date(b.lastContact) - new Date(a.lastContact));
 				}
 				return list;
 			},
-			// 可用的字母索引（基于已加载的联系人）
 			availableLetters() {
 				const letters = new Set();
 				this.displayContacts.forEach(contact => {
@@ -270,7 +261,6 @@
 				});
 				return Array.from(letters).sort();
 			},
-			// 按字母分组
 			contactsByLetter() {
 				const groups = {};
 				this.displayContacts.forEach(contact => {
@@ -284,22 +274,20 @@
 			}
 		},
 		onLoad() {
+			const sysInfo = uni.getSystemInfoSync();
+			this.statusBarHeight = sysInfo.statusBarHeight || 20;
 			this.loadFirstPage();
 		},
 		onShow() {
 			this.loadUnreadCount();
 		},
 		methods: {
-			// 加载未读数量
 			async loadUnreadCount() {
 				try {
 					const res = await this.vk.callFunction({
 						url: 'admin/bpmn/notification/pub/getUnreadCount',
-						data: {
-							userInfo: this.vk.getVuex('$user.userInfo')
-						}
+						data: { userInfo: this.vk.getVuex('$user.userInfo') }
 					});
-
 					if (res.code === 0) {
 						this.tabbar[1].count = res.data.count || 0;
 					}
@@ -307,69 +295,45 @@
 					console.error('加载未读数量失败:', error);
 				}
 			},
-			// 切换tab拦截
 			beforeTabSwitch(index) {
 				return true;
 			},
-
-			// 加载第一页联系人
 			async loadFirstPage() {
 				this.currentPage = 1;
 				this.allContacts = [];
 				this.hasMore = true;
 				await this.loadContactsPage(1);
 			},
-
-			// 加载指定页码的联系人（普通模式）
 			async loadContactsPage(page) {
 				if (this.isLoadingMore) return;
 				this.isLoadingMore = true;
-
 				try {
 					const res = await vk.callFunction({
 						url: 'admin/hrm/employees/sys/getPhoneList',
 						title: '加载中...',
-						data: {
-							pageIndex: page,
-							pageSize: this.pageSize
-						}
+						data: { pageIndex: page, pageSize: this.pageSize }
 					});
-
 					if (res.code === 0) {
-						const {
-							contacts,
-							departments,
-							total
-						} = this.processEmployeeData(res);
-
-						// 累积联系人
+						const { contacts, departments, total } = this.processEmployeeData(res);
 						if (page === 1) {
 							this.allContacts = contacts;
-							// 首次加载时初始化部门列表
 							this.initDepartments(departments);
 						} else {
 							this.allContacts = [...this.allContacts, ...contacts];
 						}
-
 						this.totalCount = total;
 						this.hasMore = this.allContacts.length < total;
 						this.currentPage = page;
 					}
 				} catch (e) {
 					console.error('加载联系人失败', e);
-					uni.showToast({
-						title: '加载失败',
-						icon: 'none'
-					});
+					uni.showToast({ title: '加载失败', icon: 'none' });
 				} finally {
 					this.isLoadingMore = false;
 				}
 			},
-
-			// 加载更多（滚动触发）
 			async loadMoreContacts() {
 				if (this.isLoadingMore) return;
-
 				if (this.isSearchMode) {
 					if (!this.searchHasMore) return;
 					await this.loadSearchPage(this.searchPage + 1);
@@ -378,8 +342,6 @@
 					await this.loadContactsPage(this.currentPage + 1);
 				}
 			},
-
-			// 初始化部门列表（仅存储基本信息，成员懒加载）
 			initDepartments(deptList) {
 				this.departments = deptList.map(dept => ({
 					id: dept.id,
@@ -392,37 +354,25 @@
 					loading: false
 				}));
 			},
-
-			// 部门展开时加载成员
 			async onDepartmentOpen(panelId) {
 				const dept = this.departments.find(d => d.id === panelId);
 				if (!dept || dept.membersLoaded || dept.loading) return;
 				dept.loading = true;
 				try {
-					// 请求该部门下的成员（第一页，可一次性加载全部）
 					const res = await vk.callFunction({
 						url: 'admin/hrm/employees/sys/getPhoneList',
-						data: {
-							keyword: dept.name,
-							pageIndex: 1,
-							pageSize: 100 // 部门成员通常不会太多，一次加载完
-						}
+						data: { keyword: dept.name, pageIndex: 1, pageSize: 100 }
 					});
 					if (res.code === 0) {
-						const {
-							contacts
-						} = this.processEmployeeData(res);
+						const { contacts } = this.processEmployeeData(res);
 						this.$set(dept, "members", contacts);
 						this.$set(dept, "memberCount", res.total);
 						dept.membersLoaded = true;
-
-						// 等待 DOM 更新后重新计算 collapse 高度
 						this.$nextTick(() => {
 							if (this.$refs.collapse && this.$refs.collapse.init) {
 								this.$refs.collapse.init();
 							}
 						});
-
 					}
 				} catch (e) {
 					console.error('加载部门成员失败', e);
@@ -430,29 +380,17 @@
 					dept.loading = false;
 				}
 			},
-
-			// 处理员工数据（转换格式、添加拼音等）
 			processEmployeeData(response) {
-				const result = {
-					contacts: [],
-					departments: []
-				};
-
+				const result = { contacts: [], departments: [] };
 				if (!response || !response.rows || response.rows.length === 0) {
-					return {
-						...result,
-						total: response.total || 0
-					};
+					return { ...result, total: response.total || 0 };
 				}
-
 				const departmentMap = new Map();
 				const contactMap = new Map();
-
 				response.rows.forEach(employee => {
 					const employeeId = employee.employee_id;
 					const department = employee.departments || {};
 					const position = employee.positions || {};
-
 					const contact = {
 						id: employeeId,
 						name: employee.employee_name || '未知姓名',
@@ -473,13 +411,10 @@
 						online: false,
 						lastContact: new Date()
 					};
-
 					if (!contactMap.has(employeeId)) {
 						result.contacts.push(contact);
 						contactMap.set(employeeId, true);
 					}
-
-					// 统计部门人数
 					const deptId = department.department_id || 0;
 					const deptName = department.department_name || '未分配部门';
 					if (!departmentMap.has(deptId)) {
@@ -493,59 +428,35 @@
 					}
 					departmentMap.get(deptId).memberCount++;
 				});
-
 				result.departments = Array.from(departmentMap.values());
 				result.departments.sort((a, b) => {
 					if (a.sort !== b.sort) return a.sort - b.sort;
 					return a.name.localeCompare(b.name);
 				});
-
-				return {
-					contacts: result.contacts,
-					departments: result.departments,
-					total: response.total || 0
-				};
+				return { contacts: result.contacts, departments: result.departments, total: response.total || 0 };
 			},
-
-			// 搜索处理
 			async handleSearch(value) {
 				if (!value.trim()) {
 					this.handleClearSearch();
 					return;
 				}
-
 				this.isSearchMode = true;
 				this.searchKeyword = value;
 				this.searchPage = 1;
 				this.searchResults = [];
 				this.searchHasMore = true;
-
 				await this.loadSearchPage(1);
 			},
-
-			// 加载搜索结果的指定页
 			async loadSearchPage(page) {
 				if (this.isLoadingMore) return;
 				this.isLoadingMore = true;
-
 				try {
-					// 假设后端有专门的搜索接口，或者用同一个接口加 keyword 参数
 					const res = await vk.callFunction({
 						url: 'admin/hrm/employees/sys/getPhoneList',
-						data: {
-							keyword: this.searchKeyword,
-							pageIndex: page,
-							pageSize: this.pageSize
-						}
+						data: { keyword: this.searchKeyword, pageIndex: page, pageSize: this.pageSize }
 					});
-
 					if (res.code === 0) {
-						const {
-							contacts,
-							departments,
-							total
-						} = this.processEmployeeData(res);
-
+						const { contacts, departments, total } = this.processEmployeeData(res);
 						if (page === 1) {
 							this.searchResults = contacts;
 							this.initDepartments(departments);
@@ -553,7 +464,6 @@
 							this.searchResults = [...this.searchResults, ...contacts];
 							this.initDepartments(departments);
 						}
-
 						this.searchTotal = total;
 						this.searchHasMore = this.searchResults.length < total;
 						this.searchPage = page;
@@ -564,30 +474,21 @@
 					this.isLoadingMore = false;
 				}
 			},
-
-			// 清除搜索
 			handleClearSearch() {
 				this.searchKeyword = '';
 				this.isSearchMode = false;
 				this.searchResults = [];
 				this.searchPage = 1;
 				this.searchHasMore = false;
-				// 恢复普通模式的分页状态（保留已加载的 allContacts）
 			},
-
-			// 切换筛选类型
 			changeFilter(type) {
 				this.filterType = type;
-				// 非搜索模式下，切换视图不需要重新请求数据（数据已在 allContacts 中）
 				if (!this.isSearchMode) {
-					// 如果切换到全部或最近联系，确保至少有一页数据
 					if (this.allContacts.length === 0) {
 						this.loadFirstPage();
 					}
 				}
 			},
-
-			// 滚动到指定字母
 			scrollToLetter(letter) {
 				this.currentLetter = letter;
 				this.showLetterTip = true;
@@ -595,46 +496,28 @@
 					this.showLetterTip = false;
 				}, 1000);
 			},
-
-			handleScroll(e) {
-				// 可添加滚动更新当前字母逻辑（可选）
-			},
-
+			handleScroll(e) {},
 			viewContactDetail(contact) {
 				console.log('查看详情:', contact);
-				// uni.navigateTo({ url: `/pages/contacts/detail?id=${contact.id}` });
 			},
-
 			makeCall(phone) {
 				if (!phone) {
-					uni.showToast({
-						title: '暂无号码',
-						icon: 'none'
-					});
+					uni.showToast({ title: '暂无号码', icon: 'none' });
 					return;
 				}
 				if (phone.includes('*')) {
-					uni.showToast({
-						title: '无权限拨打该号码',
-						icon: 'none'
-					});
+					uni.showToast({ title: '无权限拨打该号码', icon: 'none' });
 					return;
 				}
-				// 原有拨打逻辑保持不变
 				uni.showActionSheet({
 					itemList: [`拨打 ${phone}`, '复制号码'],
 					success: (res) => {
 						if (res.tapIndex === 0) {
-							uni.makePhoneCall({
-								phoneNumber: phone
-							});
+							uni.makePhoneCall({ phoneNumber: phone });
 						} else if (res.tapIndex === 1) {
 							uni.setClipboardData({
 								data: phone,
-								success: () => uni.showToast({
-									title: '号码已复制',
-									icon: 'success'
-								})
+								success: () => uni.showToast({ title: '号码已复制', icon: 'success' })
 							});
 						}
 					}
@@ -643,15 +526,65 @@
 		}
 	}
 </script>
+
 <style lang="scss" scoped>
+	:root {
+	  --color-primary: #2D503E;
+	  --color-primary-light: #E8F0EC;
+	  --color-gold: #B89D6A;
+	  --color-gold-light: #F6F1E8;
+	  --color-bg: #F8F6F1;
+	  --color-card: #FFFFFF;
+	  --color-title: #222222;
+	  --color-body: #555555;
+	  --color-placeholder: #949494;
+	  --color-line: #E4E1D9;
+	  --shadow-card: 0 8rpx 24rpx rgba(45, 80, 62, 0.06);
+	  --shadow-hover: 0 14rpx 36rpx rgba(45, 80, 62, 0.10);
+	  --radius-lg: 20rpx;
+	  --radius-md: 16rpx;
+	  --radius-sm: 12rpx;
+	  --gap-xs: 8rpx;
+	  --gap-sm: 12rpx;
+	  --gap-md: 16rpx;
+	  --gap-lg: 24rpx;
+	  --gap-xl: 32rpx;
+	}
+
 	.container {
 		min-height: 100vh;
-		background: linear-gradient(180deg, #f5f7fa 0%, #ffffff 100%);
+		background-color: var(--color-bg);
+		background-image:
+			radial-gradient(circle at 12% 10%, rgba(45, 80, 62, 0.04) 0, transparent 30%),
+			radial-gradient(circle at 86% 20%, rgba(184, 157, 106, 0.05) 0, transparent 26%);
 		padding-bottom: 120rpx;
 		box-sizing: border-box;
 	}
 
-	/* 隐藏滚动条 */
+	/* 顶部纯透明占位 */
+	.safe-top-placeholder {
+		width: 100%;
+		background: transparent;
+	}
+
+	/* 导航栏标题 */
+	.nav-title-bar {
+		width: 100%;
+		height: 88rpx;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding-right: 190rpx; /* 给右侧胶囊让位，防止标题偏移 */
+		box-sizing: border-box;
+	}
+
+	.nav-title {
+		font-size: 34rpx;
+		font-weight: 600;
+		color: var(--color-title);
+		letter-spacing: 2rpx;
+	}
+
 	scroll-view ::-webkit-scrollbar {
 		display: none;
 		width: 0;
@@ -659,7 +592,6 @@
 		background: transparent;
 	}
 
-	/* 确保滚动容器隐藏滚动条 */
 	.filter-scroll,
 	.contacts-list,
 	.index-scroll {
@@ -668,10 +600,29 @@
 		-ms-overflow-style: none;
 	}
 
+	/* 搜索框：极简金框 */
 	.search-box {
-		padding: 0 40rpx 30rpx;
+		margin: 10rpx 40rpx 30rpx;
+		border-radius: 38rpx !important;					
+		border: 1rpx solid var(--color-gold) !important;
+		background: transparent;
+		overflow: hidden;
+		
+		::v-deep .u-search {
+			background: transparent !important;
+			padding: 0 !important;
+			margin: 0 !important;
+		}
+		::v-deep .u-search__content {
+			background: transparent !important;
+			border: none !important;
+		}
+		::v-deep .u-search__content__input {
+			background: transparent !important;
+		}
 	}
 
+	/* 快速筛选 */
 	.filter-section {
 		padding: 0 40rpx 30rpx;
 
@@ -684,28 +635,28 @@
 
 				.filter-tag {
 					padding: 16rpx 32rpx;
-					background-color: #f8f9fa;
+					background-color: var(--color-gold-light);
+					border: 1rpx solid var(--color-line);
 					border-radius: 40rpx;
 					display: inline-flex;
 					align-items: center;
 					justify-content: center;
 					gap: 8rpx;
+					transition: all 0.2s;
 
 					text {
 						font-size: 26rpx;
-						color: #666666;
+						color: var(--color-gold);
 						white-space: nowrap;
 					}
 
 					&.active {
-						background: linear-gradient(135deg, #2979ff, #4dabff);
+						background: var(--color-primary);
+						border-color: var(--color-primary);
+						box-shadow: 0 4rpx 12rpx rgba(45, 80, 62, 0.20);
 
 						text {
 							color: #ffffff;
-						}
-
-						.u-icon {
-							color: #ffffff !important;
 						}
 					}
 				}
@@ -718,6 +669,7 @@
 		height: calc(100vh - 400rpx);
 		padding: 0 40rpx;
 		box-sizing: border-box;
+		background: transparent;
 
 		.letter-index {
 			width: 60rpx;
@@ -736,12 +688,12 @@
 
 					text {
 						font-size: 24rpx;
-						color: #999999;
+						color: var(--color-placeholder);
 					}
 
 					&.active {
 						text {
-							color: #2979ff;
+							color: var(--color-primary);
 							font-weight: bold;
 						}
 					}
@@ -752,13 +704,14 @@
 		.contacts-list {
 			flex: 1;
 			height: 100%;
+			background: transparent;
 
 			.letter-header {
 				display: flex;
 				justify-content: space-between;
 				align-items: center;
 				padding: 20rpx 0;
-				background-color: #ffffff;
+				background-color: transparent;
 				position: sticky;
 				top: 0;
 				z-index: 10;
@@ -766,12 +719,12 @@
 				.letter-title {
 					font-size: 28rpx;
 					font-weight: bold;
-					color: #333333;
+					color: var(--color-title);
 				}
 
 				.letter-count {
 					font-size: 24rpx;
-					color: #999999;
+					color: var(--color-placeholder);
 				}
 			}
 
@@ -780,8 +733,8 @@
 					display: flex;
 					align-items: center;
 					padding: 30rpx 0;
-					border-bottom: 1rpx solid #f0f0f0;
-					background-color: #ffffff;
+					border-bottom: 1rpx solid var(--color-line);
+					background-color: transparent;
 
 					&:last-child {
 						border-bottom: none;
@@ -798,10 +751,10 @@
 							width: 16rpx;
 							height: 16rpx;
 							border-radius: 50%;
-							border: 2rpx solid #ffffff;
+							border: 2rpx solid var(--color-bg);
 
 							&.online {
-								background-color: #19be6b;
+								background-color: var(--color-primary);
 							}
 						}
 					}
@@ -818,7 +771,7 @@
 							.contact-name {
 								font-size: 32rpx;
 								font-weight: 500;
-								color: #333333;
+								color: var(--color-title);
 								margin-right: 8rpx;
 							}
 
@@ -828,7 +781,7 @@
 
 							.contact-position {
 								font-size: 24rpx;
-								color: #999999;
+								color: var(--color-placeholder);
 							}
 						}
 
@@ -838,13 +791,13 @@
 
 							.contact-department {
 								font-size: 26rpx;
-								color: #666666;
+								color: var(--color-body);
 								margin-bottom: 4rpx;
 							}
 
 							.contact-phone {
 								font-size: 24rpx;
-								color: #999999;
+								color: var(--color-placeholder);
 							}
 						}
 					}
@@ -861,15 +814,12 @@
 							display: flex;
 							align-items: center;
 							justify-content: center;
-							background-color: #f8f9fa;
+							background-color: var(--color-primary-light);
+							border: 1rpx solid var(--color-gold);
 							transition: all 0.3s;
 
 							&:active {
 								transform: scale(0.95);
-							}
-
-							&.phone {
-								background-color: #f0f7ff;
 							}
 						}
 					}
@@ -882,7 +832,7 @@
 
 				.no-more {
 					font-size: 24rpx;
-					color: #999999;
+					color: var(--color-placeholder);
 				}
 			}
 		}
@@ -894,13 +844,14 @@
 			::v-deep .u-collapse {
 				.u-collapse-item {
 					margin-bottom: 20rpx;
-					border-radius: 16rpx;
+					border-radius: var(--radius-lg);
 					overflow: hidden;
-					box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.05);
+					box-shadow: var(--shadow-card);
+					border: 1rpx solid var(--color-line);
 
 					.u-collapse-head {
 						padding: 30rpx;
-						background-color: #ffffff;
+						background-color: var(--color-card);
 
 						.dept-title {
 							display: flex;
@@ -910,26 +861,26 @@
 
 							.dept-name {
 								font-size: 30rpx;
-								font-weight: 500;
-								color: #333333;
+								font-weight: 600;
+								color: var(--color-title);
 							}
 
 							.dept-count {
 								font-size: 26rpx;
-								color: #999999;
+								color: var(--color-placeholder);
 							}
 						}
 					}
 
 					.u-collapse-body {
-						background-color: #fafbfc;
+						background-color: #FFFEFB;
 
 						.dept-members {
 							.member-item {
 								display: flex;
 								align-items: center;
 								padding: 24rpx 30rpx;
-								border-bottom: 1rpx solid #f0f0f0;
+								border-bottom: 1rpx solid var(--color-line);
 
 								&:last-child {
 									border-bottom: none;
@@ -946,13 +897,13 @@
 
 									.member-name {
 										font-size: 28rpx;
-										color: #333333;
+										color: var(--color-title);
 										margin-bottom: 4rpx;
 									}
 
 									.member-position {
 										font-size: 24rpx;
-										color: #999999;
+										color: var(--color-placeholder);
 									}
 								}
 
@@ -964,7 +915,8 @@
 										display: flex;
 										align-items: center;
 										justify-content: center;
-										background-color: #f0f7ff;
+										background-color: var(--color-primary-light);
+										border: 1rpx solid var(--color-gold);
 									}
 								}
 							}
@@ -986,8 +938,8 @@
 			display: flex;
 			align-items: center;
 			padding: 30rpx 0;
-			border-bottom: 1rpx solid #f0f0f0;
-			background-color: #ffffff;
+			border-bottom: 1rpx solid var(--color-line);
+			background-color: transparent;
 
 			&:last-child {
 				border-bottom: none;
@@ -1004,10 +956,10 @@
 					width: 16rpx;
 					height: 16rpx;
 					border-radius: 50%;
-					border: 2rpx solid #ffffff;
+					border: 2rpx solid var(--color-bg);
 
 					&.online {
-						background-color: #19be6b;
+						background-color: var(--color-primary);
 					}
 				}
 			}
@@ -1024,7 +976,7 @@
 					.contact-name {
 						font-size: 32rpx;
 						font-weight: 500;
-						color: #333333;
+						color: var(--color-title);
 						margin-right: 8rpx;
 					}
 
@@ -1039,13 +991,13 @@
 
 					.contact-department {
 						font-size: 26rpx;
-						color: #666666;
+						color: var(--color-body);
 						margin-bottom: 4rpx;
 					}
 
 					.contact-position {
 						font-size: 24rpx;
-						color: #999999;
+						color: var(--color-placeholder);
 					}
 				}
 			}
@@ -1062,7 +1014,8 @@
 					display: flex;
 					align-items: center;
 					justify-content: center;
-					background-color: #f8f9fa;
+					background-color: var(--color-primary-light);
+					border: 1rpx solid var(--color-gold);
 					transition: all 0.3s;
 
 					&:active {
@@ -1070,7 +1023,7 @@
 					}
 
 					&.phone {
-						background-color: #f0f7ff;
+						background-color: var(--color-primary-light);
 					}
 				}
 			}
@@ -1085,7 +1038,7 @@
 		width: 120rpx;
 		height: 120rpx;
 		border-radius: 50%;
-		background-color: rgba(0, 0, 0, 0.7);
+		background-color: rgba(45, 80, 62, 0.85);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -1100,37 +1053,18 @@
 
 	/* 响应式调整 */
 	@media (max-width: 750px) {
-		.header {
-			padding: 60rpx 30rpx 20rpx;
-
-			.header-title {
-				font-size: 40rpx;
-			}
+		.search-box {
+			margin: 10rpx 30rpx 30rpx;
 		}
 
-		.search-box,
 		.filter-section,
 		.content {
 			padding-left: 30rpx;
 			padding-right: 30rpx;
 		}
 
-		.filter-section {
-			.filter-scroll {
-				.filter-tags {
-					.filter-tag {
-						padding: 14rpx 28rpx;
-
-						text {
-							font-size: 24rpx;
-						}
-					}
-				}
-			}
-		}
-
 		.content {
-			height: calc(100vh - 380rpx);
+			height: calc(100vh - 420rpx);
 
 			.letter-index {
 				width: 50rpx;

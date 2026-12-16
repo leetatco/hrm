@@ -16,7 +16,12 @@
 				<el-button type="warning" size="small" icon="el-icon-s-operation"
 					v-if="($hasRole('admin') || $hasPermission('hrm-attendance-add')) && table1.multipleSelection.length > 0"
 					@click="batchTransferToPaid">
-					批量转为计薪 ({{ table1.multipleSelection.length }})
+					批量加班转为计薪 ({{ table1.multipleSelection.length }})
+				</el-button>
+				<el-button type="success" size="small" icon="el-icon-s-check"
+					v-if="($hasRole('admin') || $hasPermission('hrm-attendance-add')) && table1.multipleSelection.length > 0"
+					@click="batchTransferToAttendance">
+					批量加班转为出勤 ({{ table1.multipleSelection.length }})
 				</el-button>
 
 				<el-button type="primary" size="small" icon="el-icon-download"
@@ -180,7 +185,7 @@
 				</el-card>
 			</view>
 			<template v-slot:footer>
-				<el-button type="primary" plain size="small" @click="editFromDetail">编辑汇总</el-button>
+				<el-button type="primary" plain @click="editFromDetail">编辑汇总</el-button>
 				<el-button @click="detailDialog.show = false">关闭</el-button>
 			</template>
 		</vk-data-dialog>
@@ -228,7 +233,7 @@
 							}
 						},
 						{
-							title: '转为计薪',
+							title: '加班转为计薪',
 							type: 'warning',
 							icon: 'el-icon-money',
 							show: (item) => {
@@ -238,6 +243,23 @@
 							},
 							onClick: (item) => {
 								this.transferToPaid(item);
+							}
+						},
+						{
+							title: '加班转为出勤',
+							type: 'success', // 用绿色区分于计薪的黄色
+							icon: 'el-icon-s-check',
+							show: (item) => {
+								const hasPermission = this.$hasRole('admin') || this.$hasPermission(
+									'hrm-attendance-add');
+								// 只有当有加班，且还没全转成调休/计薪时才显示
+								const totalOt = Number(item.overtime_minutes) || 0;
+								const compOt = Number(item.overtime_compensatory_minutes) || 0;
+								const paidOt = Number(item.overtime_paid_minutes) || 0;
+								return hasPermission && (totalOt - compOt - paidOt > 0);
+							},
+							onClick: (item) => {
+								this.transferToAttendance(item);
 							}
 						}
 					],
@@ -749,17 +771,154 @@
 			},
 
 			/**
-			 * 单条转换为计薪加班
+			 * 单条转为实际出勤
 			 */
-			async transferToPaid(item) {
-				if (!item || item.overtime_minutes <= 0) {
-					return vk.toast('该员工没有可转换的加班时长');
+			async transferToAttendance(item) {
+				if (!item) return;
+
+				const totalOt = Number(item.overtime_minutes) || 0;
+				const compOt = Number(item.overtime_compensatory_minutes) || 0;
+				const paidOt = Number(item.overtime_paid_minutes) || 0;
+				const availableOt = totalOt - compOt - paidOt;
+
+				const shouldMin = Number(item.should_minutes) || 0;
+				const actualMin = Number(item.actual_minutes) || 0;
+				const gapMin = shouldMin - actualMin;
+
+				if (availableOt <= 0) return vk.toast('该员工无剩余可转的加班时长');
+				if (gapMin <= 0) return vk.toast('实际出勤已达到应出勤，无法再补出勤');
+
+				const transferMin = Math.min(availableOt, gapMin);
+
+				const confirm = await new Promise(resolve => {
+					let msg =
+						`该员工应出勤 ${vk.myfn.formatMinutes(shouldMin)}，当前实际出勤 ${vk.myfn.formatMinutes(actualMin)}。\n`;
+					msg += `本次将提取 ${vk.myfn.formatMinutes(transferMin)} 加班时长补为实际出勤，是否继续？`;
+					vk.confirm(msg, '转换确认', '确定', '取消', (res) => resolve(res.confirm));
+				});
+				if (!confirm) return;
+
+				try {
+					vk.showLoading('处理中...');
+
+					const newActualMinutes = actualMin + transferMin;
+					const newOvertimeMinutes = totalOt - transferMin;
+
+					// ★ 重新计算实际出勤天数：每日标准工时按480分钟算（8小时），可根据你系统的配置调整
+					const standardWorkMinutes = Number(item.standard_minutes) || 480;
+					const newActualDays = Math.round((newActualMinutes / standardWorkMinutes) * 100) / 100;
+
+					await vk.callFunction({
+						url: 'admin/hrm/attendance/sys/monthlyAttendance/updateMonth',
+						data: {
+							_id: item._id,
+							actual_minutes: newActualMinutes,
+							actual_days: newActualDays, // 更新天数
+							overtime_minutes: newOvertimeMinutes
+						}
+					});
+					vk.toast('转换出勤成功');
+					this.refresh();
+				} catch (e) {
+					vk.alert('转换失败：' + e.message);
+				} finally {
+					vk.hideLoading();
+				}
+			},
+
+			/**
+			 * 批量转为实际出勤
+			 */
+			async batchTransferToAttendance() {
+				const items = this.table1.multipleSelection;
+				if (items.length === 0) return vk.toast('请先选择记录');
+
+				const validItems = items.filter(it => {
+					const totalOt = Number(it.overtime_minutes) || 0;
+					const compOt = Number(it.overtime_compensatory_minutes) || 0;
+					const paidOt = Number(it.overtime_paid_minutes) || 0;
+					const availableOt = totalOt - compOt - paidOt;
+					const gapMin = (Number(it.should_minutes) || 0) - (Number(it.actual_minutes) || 0);
+					return availableOt > 0 && gapMin > 0;
+				});
+
+				if (validItems.length === 0) {
+					return vk.toast('选中的员工要么没有剩余加班，要么实际出勤已满');
 				}
 
 				const confirm = await new Promise(resolve => {
 					vk.confirm(
-						`确认将 ${item.employee_name || item.employee_id} 的总加班时长（${vk.myfn.formatMinutes(item.overtime_minutes)}）转为计薪加班吗？`,
-						'提示', '确定', '取消',
+						`选中的 ${items.length} 人中，有 ${validItems.length} 人存在出勤缺口。\n确定要批量填补他们的实际出勤吗？（只会补足到应出勤上限）`,
+						'批量转换', '确定', '取消', (res) => resolve(res.confirm)
+					);
+				});
+				if (!confirm) return;
+
+				try {
+					vk.showLoading('批量处理中...');
+					let successCount = 0;
+
+					for (let item of validItems) {
+						const totalOt = Number(item.overtime_minutes) || 0;
+						const compOt = Number(item.overtime_compensatory_minutes) || 0;
+						const paidOt = Number(item.overtime_paid_minutes) || 0;
+						const availableOt = totalOt - compOt - paidOt;
+
+						const shouldMin = Number(item.should_minutes) || 0;
+						const actualMin = Number(item.actual_minutes) || 0;
+						const gapMin = shouldMin - actualMin;
+
+						const transferMin = Math.min(availableOt, gapMin);
+						const newActualMinutes = actualMin + transferMin;
+						const newOvertimeMinutes = totalOt - transferMin;
+
+						// ★ 重新计算实际出勤天数
+						const standardWorkMinutes = Number(item.standard_minutes) || 480;
+						const newActualDays = Math.round((newActualMinutes / standardWorkMinutes) * 100) / 100;
+
+						const res = await vk.callFunction({
+							url: 'admin/hrm/attendance/sys/monthlyAttendance/updateMonth',
+							data: {
+								_id: item._id,
+								actual_minutes: newActualMinutes,
+								actual_days: newActualDays, // 更新天数
+								overtime_minutes: newOvertimeMinutes
+							}
+						});
+						if (res.code === 0) successCount++;
+					}
+
+					vk.alert(`成功处理 ${successCount} 条记录，已封顶至应出勤。`);
+					this.table1.multipleSelection = [];
+					this.refresh();
+				} catch (e) {
+					vk.alert('批量转换失败：' + e.message);
+				} finally {
+					vk.hideLoading();
+				}
+			},
+
+			/**
+			 * 单条转换为计薪加班
+			 */
+			async transferToPaid(item) {
+				if (!item) return;
+
+				const totalOt = Number(item.overtime_minutes) || 0;
+				const compOt = Number(item.overtime_compensatory_minutes) || 0;
+				const paidOt = Number(item.overtime_paid_minutes) || 0;
+
+				// 计算还可以转为计薪的时长 = 实际总加班 - 已调休 - 已计薪
+				const availableToPaid = totalOt - compOt - paidOt;
+
+				if (availableToPaid <= 0) {
+					return vk.toast('该员工的实际加班时长已全部转换为调休或计薪，无需重复转换');
+				}
+
+				const confirm = await new Promise(resolve => {
+					vk.confirm(
+						`该员工实际加班 ${vk.myfn.formatMinutes(totalOt)}，已调休 ${vk.myfn.formatMinutes(compOt)}。\n本次将把剩余的 ${vk.myfn.formatMinutes(availableToPaid)} 转为计薪加班，是否继续？`,
+						'转换确认', '确定', '取消',
 						(res) => resolve(res.confirm)
 					);
 				});
@@ -768,12 +927,14 @@
 				try {
 					vk.showLoading('处理中...');
 
-					// 按照要求，overtime_paid_minutes 直接等于 overtime_minutes
+					// 在原有的计薪基础上，加上本次可转的额度
+					const newPaidMinutes = paidOt + availableToPaid;
+
 					await vk.callFunction({
 						url: 'admin/hrm/attendance/sys/monthlyAttendance/updateMonth',
 						data: {
 							_id: item._id,
-							overtime_paid_minutes: item.overtime_minutes
+							overtime_paid_minutes: newPaidMinutes
 						}
 					});
 					vk.toast('转换成功');
@@ -794,15 +955,22 @@
 					return vk.toast('请先选择要转换的员工');
 				}
 
-				const validItems = items.filter(it => it.overtime_minutes > 0);
+				// 筛选出真正“还有剩余额度”可转的员工
+				const validItems = items.filter(it => {
+					const totalOt = Number(it.overtime_minutes) || 0;
+					const compOt = Number(it.overtime_compensatory_minutes) || 0;
+					const paidOt = Number(it.overtime_paid_minutes) || 0;
+					return (totalOt - compOt - paidOt) > 0;
+				});
+
 				if (validItems.length === 0) {
-					return vk.toast('选中的员工没有可转换的加班时长');
+					return vk.toast('选中的员工均无剩余可转换的加班时长（已全部为调休或计薪）');
 				}
 
 				const confirm = await new Promise(resolve => {
 					vk.confirm(
-						`确定要将选中的 ${validItems.length} 名员工的总加班时长全部转为计薪加班吗？`,
-						'提示', '确定', '取消',
+						`选中的 ${items.length} 人中，有 ${validItems.length} 人存在剩余可转的加班时长。\n确定要批量将他们的剩余加班时长转为计薪加班吗？`,
+						'批量转换', '确定', '取消',
 						(res) => resolve(res.confirm)
 					);
 				});
@@ -811,23 +979,30 @@
 				try {
 					vk.showLoading('批量处理中...');
 
-					// 只传 _id 数组给后台即可，后台自己去查对应的 overtime_minutes 来计算
-					const ids = validItems.map(it => it._id);
+					let successCount = 0;
+					for (let item of validItems) {
+						const totalOt = Number(item.overtime_minutes) || 0;
+						const compOt = Number(item.overtime_compensatory_minutes) || 0;
+						const paidOt = Number(item.overtime_paid_minutes) || 0;
 
-					const res = await vk.callFunction({
-						url: 'admin/hrm/attendance/sys/monthlyAttendance/batchUpdateToPaid',
-						data: {
-							ids: ids
+						const availableToPaid = totalOt - compOt - paidOt;
+						const newPaidMinutes = paidOt + availableToPaid;
+
+						const res = await vk.callFunction({
+							url: 'admin/hrm/attendance/sys/monthlyAttendance/updateMonth',
+							data: {
+								_id: item._id,
+								overtime_paid_minutes: newPaidMinutes
+							}
+						});
+						if (res.code === 0) {
+							successCount++;
 						}
-					});
-
-					if (res.code === 0) {
-						vk.alert(res.msg || `成功转换 ${validItems.length} 条记录`);
-						this.table1.multipleSelection = [];
-						this.refresh();
-					} else {
-						vk.toast(res.msg || '批量转换失败');
 					}
+
+					vk.alert(`成功处理 ${successCount} 条记录`);
+					this.table1.multipleSelection = [];
+					this.refresh();
 				} catch (e) {
 					vk.alert('批量转换失败：' + e.message);
 				} finally {
