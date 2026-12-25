@@ -467,17 +467,17 @@
 				// ========== 查询 ==========
 				queryForm1: {
 					formData: {
-						attendance_ym: nowym
+						attendance_ym: [nowym]
 					},
 					columns: [{
 							key: "attendance_ym",
 							title: "考勤月份",
 							type: "date",
-							dateType: "month",
+							dateType: "months",
 							valueFormat: "yyyy-MM",
 							format: "yyyy-MM",
 							width: colWidth,
-							mode: "="
+							mode: "[]"
 						},
 						{
 							key: "employee_id",
@@ -755,6 +755,9 @@
 				originalForms["form1"] = vk.pubfn.copyObject(this.form1);
 			},
 			search() {
+				if (this.queryForm1.formData.attendance_ym && this.queryForm1.formData.attendance_ym.length > 0) {
+					this.queryForm1.formData.attendance_ym = [...this.queryForm1.formData.attendance_ym].sort()
+				}
 				this.$refs.table1.search();
 			},
 			refresh() {

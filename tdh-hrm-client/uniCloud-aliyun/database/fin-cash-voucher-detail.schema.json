@@ -1,0 +1,63 @@
+{
+	"bsonType": "object",
+	"required": ["voucher_id", "source_type", "source_id", "record_id", "amount"],
+	"permission": {
+		"read": false,
+		"create": false,
+		"update": false,
+		"delete": false
+	},
+	"properties": {
+		"_id": {
+			"description": "存储文档 ID，系统自动生成"
+		},
+		"voucher_id": {
+			"title": "凭证ID",
+			"bsonType": "string",
+			"foreignKey": "fin-cash-voucher._id",
+			"trim": "both"
+		},
+		"source_type": {
+			"title": "来源类型",
+			"bsonType": "string",
+			"trim": "both"
+		},
+		"source_id": {
+			"title": "应收/应付主表ID",
+			"bsonType": "string",
+			"trim": "both"
+		},
+		"record_id": {
+			"title": "收付款记录ID",
+			"bsonType": "string",
+			"trim": "both"
+		},
+		"party_id": {
+			"title": "客户/供应商ID",
+			"bsonType": "string",
+			"trim": "both"
+		},
+		"party_name": {
+			"title": "客户/供应商名称",
+			"bsonType": "string",
+			"trim": "both"
+		},
+		"amount": {
+			"title": "金额",
+			"bsonType": "double"
+		},
+		"remark": {
+			"title": "备注",
+			"bsonType": "string",
+			"trim": "both"
+		},
+		"create_date": {
+			"title": "创建时间",
+			"bsonType": "timestamp",
+			"forceDefaultValue": {
+				"$env": "now"
+			}
+		}
+	},
+	"version": "0.0.1"
+}

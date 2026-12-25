@@ -75,7 +75,7 @@
 				},
 				{
 					"path": "salary/cost/listsocialtax"
-				},				
+				},
 				{
 					"path": "salary/cost/listfree"
 				},
@@ -84,10 +84,10 @@
 				},
 				{
 					"path": "salary/cost/listclothes"
-				},	
+				},
 				{
 					"path": "salary/cost/listclotheset"
-				},				
+				},
 				{
 					"path": "salary/cost/listloan"
 				},
@@ -162,7 +162,7 @@
 				},
 				{
 					"path": "attendance/attendance-abnormalrule/list"
-				},				
+				},
 				{
 					"path": "attendance/attendance-clockin-set/list"
 				},
@@ -192,7 +192,7 @@
 				},
 				{
 					"path": "attendance/daily/list"
-				},				
+				},
 				{
 					"path": "attendance/month/list"
 				},
@@ -304,6 +304,35 @@
 				},
 				{
 					"path": "outing/index"
+				}
+			]
+		}, {
+			"root": "pages/finance",
+			"pages": [
+				//财务管理
+				{
+					"path": "receivable/list",
+					"style": {
+						"navigationBarTitleText": "应收帐款"
+					}
+				},
+				{
+					"path": "payable/list",
+					"style": {
+						"navigationBarTitleText": "应付帐款"
+					}
+				},
+				{
+					"path": "voucher/list",
+					"style": {
+						"navigationBarTitleText": "出纳凭证"
+					}
+				},
+				{
+					"path": "dictionary/list",
+					"style": {
+						"navigationBarTitleText": "财务字典"
+					}
 				}
 			]
 		},

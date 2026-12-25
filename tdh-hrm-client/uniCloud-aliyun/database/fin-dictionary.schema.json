@@ -1,0 +1,79 @@
+{
+	"bsonType": "object",
+	"required": ["type", "code", "name"],
+	"permission": {
+		"read": false,
+		"create": false,
+		"update": false,
+		"delete": false
+	},
+	"properties": {
+		"_id": {
+			"description": "存储文档 ID，系统自动生成"
+		},
+		"type": {
+			"title": "字典类型",
+			"bsonType": "string",
+			"trim": "both",
+			"description": "customer/supplier/company/receivable_category/invoice_type/payment_way"
+		},
+		"code": {
+			"title": "字典编码",
+			"bsonType": "string",
+			"trim": "both",
+			"description": "同一 type 下唯一"
+		},
+		"name": {
+			"title": "名称",
+			"bsonType": "string",
+			"trim": "both"
+		},
+		"status": {
+			"title": "状态",
+			"bsonType": "int",
+			"defaultValue": 1,
+			"enum": [{
+					"text": "启用",
+					"value": 1
+				},
+				{
+					"text": "停用",
+					"value": 2
+				}
+			]
+		},
+		"sort": {
+			"title": "排序",
+			"bsonType": "int",
+			"defaultValue": 0
+		},
+		"remark": {
+			"title": "备注",
+			"bsonType": "string",
+			"trim": "both"
+		},
+		"create_date": {
+			"title": "创建时间",
+			"bsonType": "timestamp",
+			"forceDefaultValue": {
+				"$env": "now"
+			}
+		},
+		"update_date": {
+			"title": "更新时间",
+			"bsonType": "timestamp",
+			"forceDefaultValue": {
+				"$env": "now"
+			}
+		},
+		"update_id": {
+			"title": "更新人",
+			"bsonType": "string",
+			"foreignKey": "uni-id-users._id",
+			"forceDefaultValue": {
+				"$env": "uid"
+			}
+		}
+	},
+	"version": "0.0.1"
+}

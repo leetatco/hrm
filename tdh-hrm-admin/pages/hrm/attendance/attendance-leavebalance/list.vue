@@ -8,15 +8,17 @@
 		<view class="btn-group">
 			<el-row>
 				<el-button type="success" size="small" icon="el-icon-circle-plus-outline"
-					v-if="$hasRole('admin') || $hasPermission('hrm-attendance-add')"
-					@click="addBtn">添加</el-button>
+					v-if="$hasRole('admin') || $hasPermission('hrm-attendance-add')" @click="addBtn">添加</el-button>
 				<el-button type="warning" size="small" icon="el-icon-magic-stick"
 					v-if="$hasRole('admin') || $hasPermission('hrm-attendance-add')"
 					@click="generateByRule">按年假规则生成额度</el-button>
+				<el-button type="warning" size="small" icon="el-icon-refresh-right"
+					v-if="$hasRole('admin') || $hasPermission('hrm-attendance-add')"
+					@click="openCopyNextYear">自动带入下一年</el-button>
 				<el-upload style="display: inline-block; margin-left: 10px;margin-right: 10px;" accept=".xlsx, .xls"
 					:auto-upload="false" :limit="1" :show-file-list="false"
-					v-if="$hasRole('admin') || $hasPermission('hrm-attendance-add')"
-					:on-change="handleChange" action="">
+					v-if="$hasRole('admin') || $hasPermission('hrm-attendance-add')" :on-change="handleChange"
+					action="">
 					<el-button type="primary" size="small" icon="el-icon-upload2">导入Excel</el-button>
 				</el-upload>
 				<el-button type="primary" size="small" icon="el-icon-download"
@@ -67,6 +69,25 @@
 				<el-button type="primary" @click="doGenerate" :loading="generateLoading">开始生成</el-button>
 			</template>
 		</vk-data-dialog>
+		
+		<!-- 自动带入下一年弹窗 -->
+		<vk-data-dialog v-model="copyYearDialog.show" title="自动带入下一年" width="500px" top="10vh"
+			:close-on-click-modal="false">
+			<el-form :model="copyYearForm" :rules="copyYearRules" ref="copyYearFormRef" label-width="100px">
+				<el-form-item label="源年度" prop="from_year" required>
+					<el-input-number v-model="copyYearForm.from_year" :min="2000" :max="2100"></el-input-number>
+				</el-form-item>
+				<el-form-item label="目标年度" prop="to_year" required>
+					<el-input-number v-model="copyYearForm.to_year" :min="2000" :max="2100"></el-input-number>
+				</el-form-item>
+				<el-alert type="info" :closable="false"
+					title="将把源年度的员工假期额度复制到目标年度，并自动带入剩余额度（总额度 - 已用额度）。目标年度已存在的记录将被跳过，不会覆盖。"></el-alert>
+			</el-form>
+			<template v-slot:footer>
+				<el-button @click="copyYearDialog.show = false">取消</el-button>
+				<el-button type="primary" @click="doCopyNextYear" :loading="copyYearLoading">确认更新年度</el-button>
+			</template>
+		</vk-data-dialog>
 	</view>
 </template>
 
@@ -78,6 +99,27 @@
 	export default {
 		data() {
 			return {
+				// 自动带入下一年
+				copyYearDialog: {
+					show: false
+				},
+				copyYearForm: {
+					from_year: new Date().getFullYear(),
+					to_year: new Date().getFullYear() + 1
+				},
+				copyYearRules: {
+					from_year: [{
+						required: true,
+						message: '请选择源年度',
+						trigger: 'blur'
+					}],
+					to_year: [{
+						required: true,
+						message: '请选择目标年度',
+						trigger: 'blur'
+					}]
+				},
+				copyYearLoading: false,
 				leaveTypeOptions: [],
 				table1: {
 					action: "admin/hrm/attendance/sys/leavebalance/getList",
@@ -143,7 +185,8 @@
 							title: "剩余",
 							type: "text",
 							width: colWidth - 40,
-							formatter: (val, row) => vk.myfn.formatMinutes((row.total_minutes || 0) - (row.used_minutes || 0))
+							formatter: (val, row) => vk.myfn.formatMinutes((row.total_minutes || 0) - (row
+								.used_minutes || 0))
 						},
 						{
 							key: "adjust_reason",
@@ -423,7 +466,11 @@
 					employee_ids: ''
 				},
 				generateRules: {
-					year: [{ required: true, message: '请选择年度', trigger: 'blur' }]
+					year: [{
+						required: true,
+						message: '请选择年度',
+						trigger: 'blur'
+					}]
 				},
 				generateLoading: false
 			};
@@ -509,9 +556,9 @@
 						url: 'admin/hrm/attendance/sys/leavebalance/generateByRule',
 						data: {
 							year: this.generateForm.year,
-							employee_ids: this.generateForm.employee_ids && this.generateForm.employee_ids.length > 0 
-							      ? this.generateForm.employee_ids 
-							      : undefined
+							employee_ids: this.generateForm.employee_ids && this.generateForm.employee_ids
+								.length > 0 ?
+								this.generateForm.employee_ids : undefined
 						}
 					});
 					if (res.code === 0) {
@@ -641,6 +688,52 @@
 					pageIndex: 1,
 					pageSize: 1
 				});
+			},
+			// ========== 自动带入下一年 ==========
+			openCopyNextYear() {
+				const nowYear = new Date().getFullYear();
+				this.copyYearForm.from_year = nowYear;
+				this.copyYearForm.to_year = nowYear + 1;
+				this.copyYearDialog.show = true;
+				this.$nextTick(() => {
+					if (this.$refs.copyYearFormRef) this.$refs.copyYearFormRef.clearValidate();
+				});
+			},
+			async doCopyNextYear() {
+				const valid = await this.$refs.copyYearFormRef.validate().catch(() => false);
+				if (!valid) return;
+				const {
+					from_year,
+					to_year
+				} = this.copyYearForm;
+				if (from_year === to_year) {
+					vk.alert('源年度和目标年度不能相同', '提示');
+					return;
+				}
+				this.copyYearLoading = true;
+				try {
+					const res = await vk.callFunction({
+						url: 'admin/hrm/attendance/sys/leavebalance/updateYear',
+						title: '正在带入下一年数据...',
+						data: {
+							from_year,
+							to_year
+						}
+					});
+					if (res.code === 0) {
+						vk.alert(res.msg || `成功带入 ${res.total || 0} 条记录`, '提示', () => {
+							this.copyYearDialog.show = false;
+							this.refresh();
+						});
+					} else {
+						vk.alert(res.msg || '带入失败', '提示');
+					}
+				} catch (e) {
+					console.error(e);
+					vk.alert('请求异常：' + (e.message || '未知错误'), '提示');
+				} finally {
+					this.copyYearLoading = false;
+				}
 			}
 		}
 	};

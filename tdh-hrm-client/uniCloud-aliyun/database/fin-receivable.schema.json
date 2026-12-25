@@ -1,0 +1,193 @@
+{
+	"bsonType": "object",
+	"required": ["owner_id", "year", "month", "customer_id", "category_id", "reconcile_amount"],
+	"permission": {
+		"read": false,
+		"create": false,
+		"update": false,
+		"delete": false
+	},
+	"properties": {
+		"_id": {
+			"description": "存储文档 ID，系统自动生成"
+		},
+		"owner_id": {
+			"title": "负责人",
+			"bsonType": "string",
+			"foreignKey": "hrm-employees.employee_id",
+			"trim": "both",
+			"description": "负责人工号"
+		},
+		"year": {
+			"title": "年份",
+			"bsonType": "int"
+		},
+		"month": {
+			"title": "月份",
+			"bsonType": "int",
+			"minimum": 1,
+			"maximum": 12
+		},
+		"customer_id": {
+			"title": "客户名称",
+			"bsonType": "string",
+			"foreignKey": "fin-dictionary._id",
+			"trim": "both"
+		},
+		"customer_name": {
+			"title": "客户名称冗余",
+			"bsonType": "string",
+			"trim": "both"
+		},
+		"company_id": {
+			"title": "合作公司",
+			"bsonType": "string",
+			"foreignKey": "hrm-companys.company_id",
+			"trim": "both"
+		},
+		"company_name": {
+			"title": "合作公司冗余",
+			"bsonType": "string",
+			"trim": "both"
+		},
+		"category_id": {
+			"title": "款项分类",
+			"bsonType": "string",
+			"foreignKey": "fin-dictionary._id",
+			"trim": "both"
+		},
+		"category_name": {
+			"title": "款项分类冗余",
+			"bsonType": "string",
+			"trim": "both"
+		},
+		"detail": {
+			"title": "款项明细",
+			"bsonType": "string",
+			"trim": "both"
+		},
+		"reconcile_amount": {
+			"title": "对帐原数",
+			"bsonType": "double"
+		},
+		"add_order_amount": {
+			"title": "加单",
+			"bsonType": "double",
+			"defaultValue": 0
+		},
+		"tax_amount": {
+			"title": "税点",
+			"bsonType": "double",
+			"defaultValue": 0
+		},
+		"add_order_repay": {
+			"title": "加单还款",
+			"bsonType": "double",
+			"defaultValue": 0,
+			"description": "可为负数"
+		},
+		"other_amount": {
+			"title": "其它",
+			"bsonType": "double",
+			"defaultValue": 0
+		},
+		"receivable_amount": {
+			"title": "应收金额",
+			"bsonType": "double",
+			"description": "对帐原数+加单+税点+加单还款+其它"
+		},
+		"status": {
+			"title": "状态",
+			"bsonType": "int",
+			"defaultValue": 1,
+			"enum": [{
+					"text": "未开票",
+					"value": 1
+				},
+				{
+					"text": "未收款",
+					"value": 2
+				},
+				{
+					"text": "未收齐",
+					"value": 3
+				},
+				{
+					"text": "已收款",
+					"value": 4
+				}
+			]
+		},
+		"invoice_date": {
+			"title": "开票日期",
+			"bsonType": "timestamp"
+		},
+		"receipt_date": {
+			"title": "收款日期",
+			"bsonType": "timestamp"
+		},
+		"received_amount": {
+			"title": "已收金额",
+			"bsonType": "double",
+			"defaultValue": 0
+		},
+		"unreceived_amount": {
+			"title": "未收金额",
+			"bsonType": "double"
+		},
+		"receipt_way_id": {
+			"title": "收款途径",
+			"bsonType": "string",
+			"foreignKey": "fin-dictionary._id",
+			"trim": "both"
+		},
+		"receipt_way_name": {
+			"title": "收款途径冗余",
+			"bsonType": "string",
+			"trim": "both"
+		},
+		"remark": {
+			"title": "备注",
+			"bsonType": "string",
+			"trim": "both"
+		},
+		"voucher_id": {
+			"title": "凭证ID",
+			"bsonType": "string",
+			"trim": "both"
+		},
+		"voucher_no": {
+			"title": "凭证号",
+			"bsonType": "string",
+			"trim": "both"
+		},
+		"locked": {
+			"title": "是否锁定",
+			"bsonType": "int",
+			"defaultValue": 0
+		},
+		"create_date": {
+			"title": "创建时间",
+			"bsonType": "timestamp",
+			"forceDefaultValue": {
+				"$env": "now"
+			}
+		},
+		"update_date": {
+			"title": "更新时间",
+			"bsonType": "timestamp",
+			"forceDefaultValue": {
+				"$env": "now"
+			}
+		},
+		"update_id": {
+			"title": "更新人",
+			"bsonType": "string",
+			"foreignKey": "uni-id-users._id",
+			"forceDefaultValue": {
+				"$env": "uid"
+			}
+		}
+	},
+	"version": "0.0.1"
+}

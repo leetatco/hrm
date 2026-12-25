@@ -9,17 +9,40 @@ const forge = require('node-forge');
 // ==================== 配置区 ====================
 const HIK_CONFIG = {
 	baseUrl: 'https://open-api.hikiot.com',
-	appKey: '1904368878272925711',
-	// appSecret：PKCS#8 私钥内容（不带 PEM 头尾）
-	appSecret: 'MIICdgIBADANBgkqhkiG9w0BAQEFAASCAmAwggJcAgEAAoGBAKBosU0QAaiZCTyv8X+h/vcKAdG85yRXnR14LLoxo0JLMBecPHR0JaZozo/B+q1HgWWkzZlaqWtpjzoR5MEFKV7evSoAWTVEbYs9eGmpSxPXyKk7B82t28jqrla5kDfKFIeL0DAjgrfdaiwm6WooOLonf8CiDIJFrnS3aWUcXYGdAgMBAAECgYAr0m4dj3HkjWpomehv5eGxu5ojomfDFexmUJ5nf4gKZGAPEy+w4MooXBmSTHwfOpmvGwbQDmSaY4wtYRYNZUuXnrowX4zLnPKD5R+BVI3pKaCIBppf9TadbXACZOJHBJZnglmrUgHVIsq3RNTvBlGpD0nvvHZCFsod1NDt+evwQQJBAPQ5ywOo8yH/U11/ZNtJSTyIJHwM6VX9cE/CMIhTwH8xoSbUgynkBWuINNFvWAx7+LvY9hkreM7UyWlY9igdvHMCQQCoJHEmXb1OJ0knEsc0vPZscXPxgVF5oiPtxqHj19z/4n+Mi2FP6LfejaIBzJqGy2f0pTQjN4jvPZP8LiJjStWvAkBL6NKzFoZLoOK2guxERGkhCWfdrt2vvpB0GfWfyfhhEHn4acFC+f69R56zIhqJ9tZ+/JaxiBOKphTcS6xnF6cFAkBnHKH/AzFaQiFMQunC37bG3fRaQBG048fgwxT4YqJ2kXHiwH7WwEIxyu106QJCc262yrDkf+QLwtmDps8T0QqlAkEAkS529N6XND4umiKl4begOZNjC4Qf/0ACEuedDkzQ6MeYyhg3g9ZnHRzLuuMd8fvxEqgzVpGDs5Szgf35HYL5vA==',
+	// 支持多账号：appKey 与 appSecret 一一对应，下标相同即同一账号
+	appKey: [
+		'1904368878272925711',
+		'2133503136424640529',
+	],
+	appSecret: [
+		'MIICdgIBADANBgkqhkiG9w0BAQEFAASCAmAwggJcAgEAAoGBAKBosU0QAaiZCTyv8X+h/vcKAdG85yRXnR14LLoxo0JLMBecPHR0JaZozo/B+q1HgWWkzZlaqWtpjzoR5MEFKV7evSoAWTVEbYs9eGmpSxPXyKk7B82t28jqrla5kDfKFIeL0DAjgrfdaiwm6WooOLonf8CiDIJFrnS3aWUcXYGdAgMBAAECgYAr0m4dj3HkjWpomehv5eGxu5ojomfDFexmUJ5nf4gKZGAPEy+w4MooXBmSTHwfOpmvGwbQDmSaY4wtYRYNZUuXnrowX4zLnPKD5R+BVI3pKaCIBppf9TadbXACZOJHBJZnglmrUgHVIsq3RNTvBlGpD0nvvHZCFsod1NDt+evwQQJBAPQ5ywOo8yH/U11/ZNtJSTyIJHwM6VX9cE/CMIhTwH8xoSbUgynkBWuINNFvWAx7+LvY9hkreM7UyWlY9igdvHMCQQCoJHEmXb1OJ0knEsc0vPZscXPxgVF5oiPtxqHj19z/4n+Mi2FP6LfejaIBzJqGy2f0pTQjN4jvPZP8LiJjStWvAkBL6NKzFoZLoOK2guxERGkhCWfdrt2vvpB0GfWfyfhhEHn4acFC+f69R56zIhqJ9tZ+/JaxiBOKphTcS6xnF6cFAkBnHKH/AzFaQiFMQunC37bG3fRaQBG048fgwxT4YqJ2kXHiwH7WwEIxyu106QJCc262yrDkf+QLwtmDps8T0QqlAkEAkS529N6XND4umiKl4begOZNjC4Qf/0ACEuedDkzQ6MeYyhg3g9ZnHRzLuuMd8fvxEqgzVpGDs5Szgf35HYL5vA==',
+		'MIICdwIBADANBgkqhkiG9w0BAQEFAASCAmEwggJdAgEAAoGBALXIWEtcPvLkS/JSce394uVDAae95M3KBo9i+OSqxa7ty3kWwRoTDCQl+/qKcLWaelwyfnmRxQdjNQG90nW5TC7PqxJ9OZS1wvMIhuZpXdxA1DOvYX/F9iqeMcV6INs/3SwAr3lI8aKHYsZaCtWn+csZZlQfBIQZ5GuLPSKyALTnAgMBAAECgYEAhEEzw/hkMBFbE/1ZuH4r0wMSNDlbO0HNzgqC7NM2KhQGIp4kddT/01jzYA/S+r1eYq+2BrrAb6SFDzRM56uduYBcr+70rlDLF2BiS0RcN/jU7V8l4KPtSmgHLoDf/zT/SDXyW9u/axZtvPGxzHJw1+aGnRc0BxMLxnptKq/Ei1ECQQD2bGiGn3HlsM3qk5rxbM9RJCusRBR23jbJXci/lLq8hvcMP2Bpk5uetYB6oRAQs5fSm+A6M0pkmh9ZNCePDWdZAkEAvNjYJkPRHuQl0Vo3Hy8ONV4DXLjxzyfajAVlObyU+O0g9ZryxJ9sJzoQB6fDAHOgLf0URyvwVbY6ZsV967O2PwJACKq9bmazOdHjHCn+3BjoncD47EEkux2Lrb9nrR1NCA5zJ/IesPfpFEbr8uQxTXUTlOu4kjN1nV4yVg/YiFZ/WQJAHNyHLFHxA+eaYASJqBpo8X8MxH7/dcmBfSTV85z+p4yWHPMxZxt2TAhzqrfY9Zi2QlELaFUuxeqzwkEsnXk5wQJBANersO8GSlkKOoTg3zzffQRltAxWcQWfJP346/kmeqkjThgeR5L4Tu+ZDx2v3q2hhUysQxtNChVbPxIVEeuRzww=',
+	],
 	userAccessToken: '', // 若接口需要用户授权，在此填入；不需要则留空
 	enableSecret: true, // 应用是否开启了数据加密
 	tokenExpireBuffer: 300 // Token 提前过期缓冲(秒)
 };
 
+// 校验数组长度一致，并组装成 [{ index, appKey, appSecret }] 列表
+function getAccounts() {
+	const keys = Array.isArray(HIK_CONFIG.appKey) ? HIK_CONFIG.appKey : [HIK_CONFIG.appKey];
+	const secrets = Array.isArray(HIK_CONFIG.appSecret) ? HIK_CONFIG.appSecret : [HIK_CONFIG.appSecret];
+	if (keys.length !== secrets.length) {
+		throw new Error(`appKey(${keys.length}) 与 appSecret(${secrets.length}) 数量不一致`);
+	}
+	if (keys.length === 0) {
+		throw new Error('未配置任何海康账号');
+	}
+	return keys.map((k, i) => ({
+		index: i,
+		appKey: k,
+		appSecret: secrets[i]
+	}));
+}
+
 // 拼接 PKCS#8 PEM 格式私钥（node-forge 支持 PKCS#8）
-function getPrivateKeyPem() {
-	const raw = HIK_CONFIG.appSecret.replace(/\s/g, '');
+function getPrivateKeyPem(appSecret) {
+	const raw = String(appSecret).replace(/\s/g, '');
 	if (raw.includes('BEGIN')) return raw;
 	return `-----BEGIN PRIVATE KEY-----\n${raw}\n-----END PRIVATE KEY-----`;
 }
@@ -71,10 +94,11 @@ function decryptByPrivateKey(data, privateKeyPem) {
 // ==================== 内部方法 ====================
 
 /**
- * 获取 App Access Token（带简单缓存）
+ * 获取 App Access Token（带简单缓存，按账号下标区分）
+ * @param {Object} account - { index, appKey, appSecret }
  */
-async function getAppAccessToken() {
-	const cacheKey = 'hik_app_access_token';
+async function getAppAccessToken(account) {
+	const cacheKey = `hik_app_access_token_${account.index}`;
 	const now = Math.floor(Date.now() / 1000);
 
 	// 尝试从缓存读取
@@ -85,7 +109,7 @@ async function getAppAccessToken() {
 		});
 		const cache = cacheRes && (cacheRes.data || cacheRes.rows || cacheRes);
 		if (cache && cache.expires_at > now + HIK_CONFIG.tokenExpireBuffer) {
-			console.log('[hikOpenApi] 使用缓存的 Token');
+			console.log(`[hikOpenApi] 使用缓存的 Token(账号${account.index})`);
 			return {
 				appAccessToken: cache.app_access_token,
 				refreshAppToken: cache.refresh_app_token,
@@ -101,15 +125,15 @@ async function getAppAccessToken() {
 		method: 'POST',
 		url: `${HIK_CONFIG.baseUrl}/auth/exchangeAppToken`,
 		data: {
-			appKey: HIK_CONFIG.appKey,
-			appSecret: HIK_CONFIG.appSecret
+			appKey: account.appKey,
+			appSecret: account.appSecret
 		},
 		contentType: 'json',
 		dataType: 'json'
 	});
 
 	if (resp.code !== 0 || !resp.data || !resp.data.appAccessToken) {
-		throw new Error(`获取 Token 失败: ${resp.msg || JSON.stringify(resp)}`);
+		throw new Error(`获取 Token 失败(账号${account.index}): ${resp.msg || JSON.stringify(resp)}`);
 	}
 
 	const tokenData = resp.data;
@@ -126,7 +150,9 @@ async function getAppAccessToken() {
 				app_access_token: tokenData.appAccessToken,
 				refresh_app_token: tokenData.refreshAppToken,
 				expires_at: expiresAt,
-				update_time: now
+				update_time: now,
+				account_index: account.index,
+				app_key: account.appKey
 			},
 			addDataJson: {
 				_id: cacheKey
@@ -141,15 +167,19 @@ async function getAppAccessToken() {
 
 /**
  * 拉取原始打卡记录（自动处理分页，取全量数据）
+ * @param {Object} account   - 账号对象 { index, appKey, appSecret }
+ * @param {String} beginDate - 开始日期 "YYYY-MM-DD"
+ * @param {String} endDate   - 结束日期 "YYYY-MM-DD"
+ * @param {Array}  personNos - 工号列表，空数组表示全部
  */
-async function getOriginRecords(beginDate, endDate, personNos = []) {
+async function getOriginRecords(account, beginDate, endDate, personNos = []) {
 	if (!beginDate || !endDate) {
 		throw new Error('beginDate 和 endDate 不能为空，格式为 "YYYY-MM-DD"');
 	}
 
-	const tokenInfo = await getAppAccessToken();
+	const tokenInfo = await getAppAccessToken(account);
 	const appAccessToken = tokenInfo.appAccessToken;
-	const privateKeyPem = getPrivateKeyPem();
+	const privateKeyPem = getPrivateKeyPem(account.appSecret);
 
 	const url = `${HIK_CONFIG.baseUrl}/attendance/v1/origin-record/page`;
 	const size = 100; // 每页条数，接口最大 100
@@ -160,7 +190,7 @@ async function getOriginRecords(beginDate, endDate, personNos = []) {
 	let hasMore = true;
 
 	while (hasMore && page <= maxPage) {
-		console.log(`[hikOpenApi] 拉取第 ${page} 页...`);
+		console.log(`[hikOpenApi][账号${account.index}] 拉取第 ${page} 页...`);
 
 		// 构造业务参数
 		const bodyParams = {
@@ -204,7 +234,7 @@ async function getOriginRecords(beginDate, endDate, personNos = []) {
 		});
 
 		if (resp.code !== 0) {
-			throw new Error(`拉取打卡记录失败: ${resp.msg || JSON.stringify(resp)}`);
+			throw new Error(`拉取打卡记录失败(账号${account.index}): ${resp.msg || JSON.stringify(resp)}`);
 		}
 
 		// 解密响应
@@ -229,7 +259,7 @@ async function getOriginRecords(beginDate, endDate, personNos = []) {
 			records = pageData.list;
 		}
 
-		console.log(`[hikOpenApi] 第 ${page} 页取到 ${records.length} 条`);
+		console.log(`[hikOpenApi][账号${account.index}] 第 ${page} 页取到 ${records.length} 条`);
 		allRecords = allRecords.concat(records);
 
 		// 用返回条数是否等于 size 来判断是否还有下一页
@@ -243,7 +273,7 @@ async function getOriginRecords(beginDate, endDate, personNos = []) {
 	}
 
 	if (page > maxPage) {
-		console.warn(`[hikOpenApi] 已达到最大页数限制 ${maxPage}，停止拉取`);
+		console.warn(`[hikOpenApi][账号${account.index}] 已达到最大页数限制 ${maxPage}，停止拉取`);
 	}
 
 	// ========== 批量查询员工 company_id ==========
@@ -284,6 +314,8 @@ async function getOriginRecords(beginDate, endDate, personNos = []) {
 		return {
 			// ========== 主表字段 ==========
 			employee_id: employeeId,
+			employee_name: e.personName || '',
+			personNo: e.personNo || '',
 			company_id: employeeCompanyMap[employeeId],
 			department_id: employeeDeptMap[employeeId],
 			position: e.deviceName || '',
@@ -318,7 +350,7 @@ async function getOriginRecords(beginDate, endDate, personNos = []) {
 		};
 	});
 
-	console.log(`[hikOpenApi] 共拉取 ${allRecords.length} 条原始打卡记录`);
+	console.log(`[hikOpenApi][账号${account.index}] 共拉取 ${allRecords.length} 条原始打卡记录`);
 	return allRecords;
 }
 
@@ -389,20 +421,49 @@ module.exports = async function(event) {
 	console.log('timeerHikOpenApi定时任务本轮触发时间：', vk.pubfn.timeFormat(triggerTime));
 
 	try {
+		// 0. 获取所有账号
+		const accounts = getAccounts();
+
 		// 计算前一天日期（格式 YYYY-MM-DD）
 		const yesterday = new Date(triggerTime - 24 * 60 * 60 * 1000);
 		const dateStr = vk.pubfn.timeFormat(yesterday, 'yyyy-MM-dd');
 		console.log('抓取日期（前一天）：', dateStr);
 
-		// 1. 只传前一天的开始和结束日期（同一天），不传 personNos 则拉取所有人员
-		// const personNos = ['CY048645147'];
+		// 1. 依次拉取每个账号的打卡记录（单账号失败不影响其他账号）
+		//    不传 personNos 则拉取所有人员
 		const personNos = [];
-		const records = await getOriginRecords(dateStr, dateStr, personNos);
-		console.log(`拉取到 ${records.length} 条打卡记录`);
+		let allRecords = [];
+		const accountResults = [];
 
-		// 2. 写入 hrm-clockin 表（按时间段先删后插）
-		if (records.length > 0) {
-			const addRes = await batchAddClockin(records, dateStr, dateStr);
+		for (const account of accounts) {
+			try {
+				console.log(`[定时任务] 开始处理账号 ${account.index}`);
+				const records = await getOriginRecords(account, dateStr, dateStr, personNos);
+				allRecords = allRecords.concat(records);
+				accountResults.push({
+					index: account.index,
+					appKey: account.appKey,
+					count: records.length,
+					success: true
+				});
+				console.log(`[定时任务][账号${account.index}] 拉取到 ${records.length} 条打卡记录`);
+			} catch (e) {
+				console.error(`[定时任务][账号${account.index}] 拉取失败:`, e);
+				accountResults.push({
+					index: account.index,
+					appKey: account.appKey,
+					count: 0,
+					success: false,
+					msg: e.message || '拉取失败'
+				});
+			}
+		}
+
+		console.log(`拉取完成，共 ${allRecords.length} 条打卡记录`);
+
+		// 2. 写入 hrm-clockin 表（按时间段先删后插，所有账号数据汇总后统一写入）
+		if (allRecords.length > 0) {
+			const addRes = await batchAddClockin(allRecords, dateStr, dateStr);
 			res.addCount = addRes.addCount;
 			res.delCount = addRes.delCount;
 			res.msg = addRes.msg;
@@ -412,8 +473,16 @@ module.exports = async function(event) {
 			console.log(res.msg);
 		}
 
-		res.rows = records;
-		res.total = records.length;
+		res.rows = allRecords;
+		res.total = allRecords.length;
+		res.accountResults = accountResults;
+
+		// 若所有账号都失败，则整体标记为失败
+		const allFailed = accountResults.length > 0 && accountResults.every(r => !r.success);
+		if (allFailed) {
+			res.code = -1;
+			res.msg = '所有账号拉取打卡记录均失败';
+		}
 	} catch (e) {
 		console.error('海康开放平台调用失败:', e);
 		res.code = -1;

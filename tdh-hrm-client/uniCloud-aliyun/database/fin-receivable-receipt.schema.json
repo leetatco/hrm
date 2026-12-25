@@ -1,0 +1,71 @@
+{
+	"bsonType": "object",
+	"required": ["receivable_id", "receipt_amount", "receipt_date"],
+	"permission": {
+		"read": false,
+		"create": false,
+		"update": false,
+		"delete": false
+	},
+	"properties": {
+		"_id": {
+			"description": "存储文档 ID，系统自动生成"
+		},
+		"receivable_id": {
+			"title": "应收ID",
+			"bsonType": "string",
+			"foreignKey": "fin-receivable._id",
+			"trim": "both"
+		},
+		"receipt_amount": {
+			"title": "收款金额",
+			"bsonType": "double"
+		},
+		"receipt_date": {
+			"title": "收款日期",
+			"bsonType": "timestamp"
+		},
+		"receipt_way_id": {
+			"title": "收款途径",
+			"bsonType": "string",
+			"foreignKey": "fin-dictionary._id",
+			"trim": "both"
+		},
+		"receipt_way_name": {
+			"title": "收款途径冗余",
+			"bsonType": "string",
+			"trim": "both"
+		},		
+		"remark": {
+			"title": "备注",
+			"bsonType": "string",
+			"trim": "both"
+		},
+		"voucher_id": {
+			"title": "凭证ID",
+			"bsonType": "string",
+			"trim": "both"
+		},
+		"locked": {
+			"title": "是否锁定",
+			"bsonType": "int",
+			"defaultValue": 0
+		},
+		"create_date": {
+			"title": "创建时间",
+			"bsonType": "timestamp",
+			"forceDefaultValue": {
+				"$env": "now"
+			}
+		},
+		"create_id": {
+			"title": "创建人",
+			"bsonType": "string",
+			"foreignKey": "uni-id-users._id",
+			"forceDefaultValue": {
+				"$env": "uid"
+			}
+		}
+	},
+	"version": "0.0.1"
+}

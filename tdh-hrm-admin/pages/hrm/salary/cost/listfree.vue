@@ -144,7 +144,7 @@
 						},
 						{
 							"key": "standard",
-							"title": "放假标准",
+							"title": "标准(元)",
 							"type": "html",
 							"width": colWidth - 100,
 							formatter: function(val, row, column, index) {
@@ -224,7 +224,7 @@
 							title: "姓名",
 							type: "table-select",
 							placeholder: "选择员工",
-							action: "admin/hrm/employees/sys/getList",							
+							action: "admin/hrm/employees/sys/getList",
 							multiple: false,
 							columns: [{
 									key: "employee_name",
@@ -266,7 +266,8 @@
 				form1: {
 					// 表单请求数据，此处可以设置默认值
 					data: {
-						attendance_ym: nowym
+						attendance_ym: nowym,
+						standard_type: 2
 					},
 					// 表单属性
 					props: {
@@ -292,7 +293,7 @@
 								title: "姓名",
 								type: "table-select",
 								placeholder: "选择员工",
-								action: "admin/hrm/employees/sys/getList",								
+								action: "admin/hrm/employees/sys/getList",
 								multiple: false,
 								columns: [{
 										key: "employee_name",
@@ -332,7 +333,7 @@
 								"width": colWidth,
 								"data": [{
 									"value": 1,
-									"label": "月薪"
+									"label": "月薪(26天)"
 								}, {
 									"value": 2,
 									"label": "日薪"
@@ -340,7 +341,7 @@
 							},
 							{
 								"key": "standard",
-								"title": "放假标准",
+								"title": "标准(元)",
 								"precision": 0,
 								"type": "number",
 								"width": colWidth
@@ -418,6 +419,7 @@
 								{
 									validator: async (rule, value, callback) => {
 										this.computerAmount();
+										callback();
 									},
 									trigger: ['blur', 'change']
 								}
@@ -425,6 +427,7 @@
 							second_month: [{
 								validator: async (rule, value, callback) => {
 									this.computerAmount();
+									callback();
 								},
 								trigger: ['blur', 'change']
 							}]
@@ -443,7 +446,7 @@
 			};
 		},
 		// 监听 - 页面每次【加载时】执行(如：前进)
-		onLoad(options = {}) {			
+		onLoad(options = {}) {
 			this.options = options;
 			this.init(options);
 		},
@@ -597,13 +600,13 @@
 					card: {
 						"title": "身份证号码",
 						"type": "text"
-					},					
+					},
 					standard_type: {
 						"title": "标准类型",
 						"type": "text"
 					},
 					standard: {
-						"title": "放假标准",
+						"title": "标准(元)",
 						"type": "number"
 					},
 					first_month: {
@@ -628,6 +631,12 @@
 					}
 				};
 				try {
+
+					if (vk.pubfn.isNull(this.queryForm1.formData.attendance_ym)) {
+						return vk.alert(`考勤日期不能为空！`);
+					}
+					const attendance_ym = this.queryForm1.formData.attendance_ym;
+
 					this.$iexcel.importExcel(file.raw, typeObj, async (res) => {
 						if (!res || res.length === 0) {
 							return vk.alert('Excel中没有数据！');
@@ -638,12 +647,12 @@
 							url: 'admin/hrm/salary/sys/free/deleteAll',
 							title: '删除中...',
 							data: {
-								attendance_ym: nowym
+								attendance_ym: attendance_ym
 							}
 						})
 
 						if (delRes.code != 0) {
-							return vk.alert(`${nowym}月员工放个补助明细删除失败！`);
+							return vk.alert(`${attendance_ym}月员工放个补助明细删除失败！`);
 						}
 
 						// 2. 提取所有身份证号码
@@ -690,6 +699,15 @@
 								});
 								continue;
 							}
+
+							if (attendance_ym !== item.attendance_ym) {
+								errorData.push({
+									item,
+									reason: `导入的考勤日期(${item.attendance_ym})和表单的考勤日期(${attendance_ym})不相同！`
+								});
+								continue;
+							}
+
 							if (!item.card) {
 								errorData.push({
 									item,
@@ -709,7 +727,7 @@
 							}
 
 							// 1： 月薪 2： 日薪
-							item.standard_type === "月薪" ? 1 : 2;
+							item.standard_type = "月薪" ? 1 : 2;
 
 							//修改新增人员和时间									
 							item.update_date = new Date().getTime();
@@ -752,7 +770,7 @@
 					})
 				} catch (error) {
 					console.error('导入Excel失败:', error);
-					vk.alert(`导入Excel失败: ${error.message}`, "系统错误", "确定");					
+					vk.alert(`导入Excel失败: ${error.message}`, "系统错误", "确定");
 				} finally {
 					this.fileList = [];
 				}
@@ -765,6 +783,11 @@
 					columns: [{
 							"key": "attendance_ym",
 							"title": "考勤日期",
+							"type": "text"
+						},
+						{
+							"key": "employees.employee_name",
+							"title": "员工姓名",
 							"type": "text"
 						},
 						{
@@ -783,7 +806,7 @@
 						},
 						{
 							"key": "standard",
-							"title": "放假标准",
+							"title": "标准(元)",
 							"type": "number"
 						},
 						{
@@ -826,7 +849,7 @@
 							"key": "attendance_ym",
 							"title": "考勤日期",
 							"type": "text"
-						}, 
+						},
 						{
 							"key": "employees.employee_name",
 							"title": "员工姓名",
@@ -866,7 +889,7 @@
 						},
 						{
 							"key": "standard",
-							"title": "放假标准",
+							"title": "标准(元)",
 							"type": "number",
 						},
 						{

@@ -1,0 +1,157 @@
+{
+	"bsonType": "object",
+	"required": ["year", "month", "supplier_id", "reconcile_amount"],
+	"permission": {
+		"read": false,
+		"create": false,
+		"update": false,
+		"delete": false
+	},
+	"properties": {
+		"_id": {
+			"description": "存储文档 ID，系统自动生成"
+		},
+		"year": {
+			"title": "年份",
+			"bsonType": "int"
+		},
+		"month": {
+			"title": "月份",
+			"bsonType": "int",
+			"minimum": 1,
+			"maximum": 12
+		},
+		"supplier_id": {
+			"title": "供应商",
+			"bsonType": "string",
+			"foreignKey": "fin-dictionary._id",
+			"trim": "both"
+		},
+		"supplier_name": {
+			"title": "供应商冗余",
+			"bsonType": "string",
+			"trim": "both"
+		},
+		"original_8011": {
+			"title": "8011原数",
+			"bsonType": "double",
+			"defaultValue": 0
+		},
+		"reconcile_amount": {
+			"title": "对帐金额",
+			"bsonType": "double"
+		},
+		"sponsor_amount": {
+			"title": "赞助费",
+			"bsonType": "double",
+			"defaultValue": 0
+		},
+		"fine_amount": {
+			"title": "罚款",
+			"bsonType": "double",
+			"defaultValue": 0
+		},
+		"payable_amount": {
+			"title": "应付金额",
+			"bsonType": "double",
+			"description": "对帐金额-赞助费-罚款"
+		},
+		"status": {
+			"title": "状态",
+			"bsonType": "int",
+			"defaultValue": 1,
+			"enum": [{
+					"text": "未付款",
+					"value": 1
+				},
+				{
+					"text": "未付完",
+					"value": 2
+				},
+				{
+					"text": "已付款",
+					"value": 3
+				}
+			]
+		},
+		"payment_date": {
+			"title": "付款日期",
+			"bsonType": "timestamp"
+		},
+		"paid_amount": {
+			"title": "已付金额",
+			"bsonType": "double",
+			"defaultValue": 0
+		},
+		"unpaid_amount": {
+			"title": "未付金额",
+			"bsonType": "double",
+			"description": "应付金额-已付金额"
+		},
+		"invoice_type_id": {
+			"title": "开票类型",
+			"bsonType": "string",
+			"foreignKey": "fin-dictionary._id",
+			"trim": "both"
+		},
+		"invoice_type_name": {
+			"title": "开票类型冗余",
+			"bsonType": "string",
+			"trim": "both"
+		},
+		"payment_way_id": {
+			"title": "付款途径",
+			"bsonType": "string",
+			"foreignKey": "fin-dictionary._id",
+			"trim": "both"
+		},
+		"payment_way_name": {
+			"title": "付款途径冗余",
+			"bsonType": "string",
+			"trim": "both"
+		},
+		"remark": {
+			"title": "备注",
+			"bsonType": "string",
+			"trim": "both"
+		},
+		"voucher_id": {
+			"title": "凭证ID",
+			"bsonType": "string",
+			"trim": "both"
+		},
+		"voucher_no": {
+			"title": "凭证号",
+			"bsonType": "string",
+			"trim": "both"
+		},
+		"locked": {
+			"title": "是否锁定",
+			"bsonType": "int",
+			"defaultValue": 0
+		},
+		"create_date": {
+			"title": "创建时间",
+			"bsonType": "timestamp",
+			"forceDefaultValue": {
+				"$env": "now"
+			}
+		},
+		"update_date": {
+			"title": "更新时间",
+			"bsonType": "timestamp",
+			"forceDefaultValue": {
+				"$env": "now"
+			}
+		},
+		"update_id": {
+			"title": "更新人",
+			"bsonType": "string",
+			"foreignKey": "uni-id-users._id",
+			"forceDefaultValue": {
+				"$env": "uid"
+			}
+		}
+	},
+	"version": "0.0.1"
+}

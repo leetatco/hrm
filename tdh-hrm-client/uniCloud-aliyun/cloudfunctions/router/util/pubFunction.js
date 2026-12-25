@@ -202,4 +202,36 @@ pubFun.selectAll = async (util, dbName, whereJson, options = {}) => {
 	};
 }
 
+//去掉时间，只留日期（2026.2.6 18：00->2026.2.6 00：00)
+pubFun.toDayStartTs = (v) => {
+	if (vk.pubfn.isNull(v)) return null;
+	
+		// 已经是时间戳
+		if (typeof v === "number") {
+			let d = new Date(v);
+			if (isNaN(d.getTime())) return null;
+			return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0).getTime();
+		}
+	
+		if (v instanceof Date) {
+			if (isNaN(v.getTime())) return null;
+			return new Date(v.getFullYear(), v.getMonth(), v.getDate(), 0, 0, 0, 0).getTime();
+		}
+	
+		let s = String(v).trim();
+	
+		// 兼容 2026-12-23、2026.12.23、2026/12/23、2026-12-23 17:58、2026年12月23日
+		let m = s.match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
+		if (m) {
+			let year = Number(m[1]);
+			let month = Number(m[2]);
+			let day = Number(m[3]);
+			let d = new Date(year, month - 1, day, 0, 0, 0, 0);
+			if (isNaN(d.getTime())) return null;
+			return d.getTime();
+		}
+	
+		return null;
+}
+
 module.exports = pubFun;

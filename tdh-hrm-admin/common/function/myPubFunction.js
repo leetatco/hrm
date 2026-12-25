@@ -77,6 +77,71 @@ function formatWithStringTemplate(item, template) {
 	});
 }
 
+// 把任意日期值转成“本地当天 00:00:00”或“23:59:59.999”时间戳
+function toTs(v, isEnd) {
+	if (v === null || v === undefined || v === "") return null;
+
+	let d = null;
+	if (typeof v === "number") {
+		d = new Date(v);
+	} else if (v instanceof Date) {
+		d = v;
+	} else {
+		const s = String(v).trim();
+		const m = s.match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
+		if (m) {
+			d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+		} else {
+			d = new Date(s);
+		}
+	}
+
+	if (!d || isNaN(d.getTime())) return null;
+
+	const y = d.getFullYear();
+	const mth = d.getMonth();
+	const day = d.getDate();
+
+	return isEnd
+		? new Date(y, mth, day, 23, 59, 59, 999).getTime()
+		: new Date(y, mth, day, 0, 0, 0, 0).getTime();
+}
+
+myfn.toTs = toTs;
+
+// 日期范围转时间戳区间，空值/非法值返回 []
+myfn.getDaterangeFull = (val) => {
+	if (!val || !Array.isArray(val) || val.length !== 2) return [];
+	const start = toTs(val[0], false);
+	const end = toTs(val[1], true);
+	if (start === null || end === null) return [];
+	return [start, end];
+};
+
+/**
+ * 日期范围 change 通用处理
+ * @param {Object} vm 当前页面实例
+ * @param {Array} val 组件 change 传入的值
+ * @param {String} field 写入 queryForm1.formData 的字段名
+ */
+myfn.onDaterangeChange = (vm, val, field) => {
+	if (!vm || !vm.queryForm1 || !vm.queryForm1.formData) return [];
+
+	// 有些组件 change 不传值，兜底取 v-model 当前值
+	if (val === undefined) {
+		val = vm.queryForm1.formData[field];
+	}
+
+	const range = myfn.getDaterangeFull(val);
+
+	if (vm.$set) {
+		vm.$set(vm.queryForm1.formData, field, range);
+	} else {
+		vm.queryForm1.formData[field] = range;
+	}
+	return range;
+};
+
 myfn.test1 = function(card) {
 	// 逻辑	  
 	let num = card;
@@ -459,5 +524,6 @@ myfn.formatMinutes = (min) => {
 	if (h > 0) return `${h}小时`;
 	return `${m}分钟`;
 }
+
 
 export default myfn;

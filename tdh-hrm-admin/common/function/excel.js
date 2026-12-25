@@ -155,8 +155,8 @@ class IExcel {
 
 		const raw = dateStr.trim()
 
-		// ✅ 新增：纯数字字符串（整数，可选前后空格）直接转数字返回
-		if (/^\d+$/.test(raw)) {
+		// ✅ 纯数字字符串（整数或小数，可选前后空格）直接转数字返回
+		if (/^-?\d+(\.\d+)?$/.test(raw)) {
 			return Number(raw)
 		}
 

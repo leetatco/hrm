@@ -16,6 +16,8 @@ const tableName = "hrm-attendance-monthly";
 
 // const tableName = "hrm-attendance-calendar";
 
+// const tableName = "hrm-clockin";
+
 const dbCmd = db.command;
 
 db.collection(tableName).where({

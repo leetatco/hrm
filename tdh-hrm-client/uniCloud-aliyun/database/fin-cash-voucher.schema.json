@@ -1,0 +1,104 @@
+{
+	"bsonType": "object",
+	"required": ["voucher_no", "voucher_date", "account_id", "biz_type", "total_amount"],
+	"permission": {
+		"read": false,
+		"create": false,
+		"update": false,
+		"delete": false
+	},
+	"properties": {
+		"_id": {
+			"description": "存储文档 ID，系统自动生成"
+		},
+		"voucher_no": {
+			"title": "凭证号",
+			"bsonType": "string",
+			"trim": "both"
+		},
+		"voucher_date": {
+			"title": "凭证日期",
+			"bsonType": "timestamp"
+		},
+		"account_id": {
+			"title": "日记账账户",
+			"bsonType": "string",
+			"foreignKey": "fin-dictionary._id"
+		},
+		"account_name": {
+			"title": "账户名称冗余",
+			"bsonType": "string"
+		},		
+		"biz_type": {
+			"title": "收付款类型",
+			"bsonType": "int",
+			"enum": [{
+					"text": "收款",
+					"value": 1
+				},
+				{
+					"text": "付款",
+					"value": 2
+				}
+			]
+		},
+		"source_type": {
+			"title": "来源类型",
+			"bsonType": "string",
+			"description": "ar 应收 / ap 应付"
+		},
+		"source_count": {
+			"title": "来源记录数",
+			"bsonType": "int"
+		},
+		"total_amount": {
+			"title": "总金额",
+			"bsonType": "double"
+		},
+		"summary": {
+			"title": "摘要",
+			"bsonType": "string",
+			"trim": "both"
+		},
+		"from_ar_ap": {
+			"title": "是否应收应付生成",
+			"bsonType": "int",
+			"defaultValue": 1
+		},
+		"voucher_color": {
+			"title": "凭证底色",
+			"bsonType": "string",
+			"defaultValue": "lightyellow"
+		},
+		"status": {
+			"title": "状态",
+			"bsonType": "int",
+			"defaultValue": 1,
+			"enum": [{
+					"text": "草稿",
+					"value": 1
+				},
+				{
+					"text": "已保存",
+					"value": 2
+				}
+			]
+		},
+		"update_date": {
+			"title": "更新时间",
+			"bsonType": "timestamp",
+			"forceDefaultValue": {
+				"$env": "now"
+			}
+		},
+		"update_id": {
+			"title": "更新人",
+			"bsonType": "string",
+			"foreignKey": "uni-id-users._id",
+			"forceDefaultValue": {
+				"$env": "uid"
+			}
+		}
+	},
+	"version": "0.0.1"
+}

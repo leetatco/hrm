@@ -43,7 +43,7 @@ module.exports = {
     const uniqueCards = [...new Set(cards)];
     
     // 业务逻辑开始
-    let dbName = "hrm-attendance-approve";
+    let dbName = "hrm-employees";
     
     try {
       // 使用$in操作符批量查询
