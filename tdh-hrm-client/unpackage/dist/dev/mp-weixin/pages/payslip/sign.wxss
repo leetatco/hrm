@@ -162,11 +162,8 @@ page.data-v-6b50e336 {
 
 /* 签名按钮包装器 */
 .btn-sign-wrapper.data-v-6b50e336 {
-  flex-shrink: 0;
   padding: var(--gap-lg) 32rpx 40rpx;
   background: transparent;
-  display: flex;
-  justify-content: center;
 }
 .btn-sign.data-v-6b50e336 {
   width: 100%;

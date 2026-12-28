@@ -168,6 +168,7 @@
 						columns: [{
 								"key": "uniform_id",
 								"title": "代码",
+								"disabled": true,
 								"type": "text",
 								"width": 400
 							},
@@ -291,11 +292,23 @@
 				this.table1.multipleSelection = list;
 			},
 			// 显示添加页面
-			addBtn() {
+			async addBtn() {
 				this.resetForm();
 				this.form1.props.action = 'admin/hrm/salary/sys/clothes/setting/sys/add';
 				this.form1.props.formType = 'add';
 				this.form1.props.title = '添加';
+				const res = await vk.callFunction({
+					url: "common/sys/nextCode/index",
+					title: "生成编码...",
+					data: {
+						dbName: "hrm-salary-clothes-set",
+						fieldName: "uniform_id",
+						digits: 2
+					}
+				});
+				if (res.code === 0 && res.nextCode) {
+					this.$set(this.form1.data, "uniform_id", res.nextCode);
+				}
 				this.form1.props.show = true;
 			},
 			// 显示修改页面

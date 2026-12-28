@@ -5,7 +5,8 @@
 			<!-- 可滚动区域 -->
 			<scroll-view class="detail-scroll" scroll-y :refresher-enabled="true" :refresher-triggered="refreshing"
 				@refresherrefresh="onRefresh">
-				<u-refresh slot="refresher" :refresher-triggered="refreshing" @refresh="onRefresh" color="#B89D6A"></u-refresh>
+				<u-refresh slot="refresher" :refresher-triggered="refreshing" @refresh="onRefresh"
+					color="#B89D6A"></u-refresh>
 
 				<!-- 薪资卡片 -->
 				<view class="detail-card" v-if="salaryData">
@@ -42,11 +43,11 @@
 						<text class="real-salary-value">{{ salaryData.real_salary }}</text>
 					</view>
 				</view>
-				
+
 				<view v-else class="loading-detail">
 					<u-loading-icon mode="circle" text="加载明细中..." color="#B89D6A"></u-loading-icon>
 				</view>
-				
+
 				<!-- 温馨提醒 -->
 				<view class="reminder" v-if="salaryData">
 					<text class="reminder-icon">💡</text>
@@ -65,7 +66,7 @@
 				              border: 'none'
 				            }">
 					签 名
-				</u-button>				
+				</u-button>
 			</view>
 		</view>
 
@@ -357,7 +358,7 @@
 					this.$refs.toast.showToast('请先签名');
 					return;
 				}
-			
+
 				try {
 					// ================= 如果已有签名，直接使用已有签名地址，不再重新上传 =================
 					if (this.lastSignatureUrl) {
@@ -381,7 +382,7 @@
 						}
 						return;
 					}
-			
+
 					this.$refs.toast.showLoading('正在生成并提交...');
 					const tempPath = await this.getTempFilePath();
 					const imgInfo = await new Promise((resolve, reject) => {
@@ -395,7 +396,7 @@
 						width,
 						height
 					} = imgInfo;
-			
+
 					const nodeInfo = await new Promise((resolve, reject) => {
 						const query = uni.createSelectorQuery().in(this);
 						query.select('#rotateCanvas').node().exec((res) => {
@@ -406,23 +407,23 @@
 							}
 						});
 					});
-			
+
 					const canvas = nodeInfo.node;
 					const ctx = canvas.getContext('2d');
 					canvas.width = height;
 					canvas.height = width;
-			
+
 					const img = canvas.createImage();
 					img.src = tempPath;
 					await new Promise((resolve, reject) => {
 						img.onload = resolve;
 						img.onerror = reject;
 					});
-			
+
 					ctx.translate(height / 2, width / 2);
 					ctx.rotate(-90 * Math.PI / 180);
 					ctx.drawImage(img, -width / 2, -height / 2);
-			
+
 					const rotatedFilePath = await new Promise((resolve, reject) => {
 						uni.canvasToTempFilePath({
 							canvas: canvas,
@@ -432,10 +433,10 @@
 							fail: reject
 						});
 					});
-			
+
 					// ================= 使用 uni-cloud-ext-storage 上传到七牛云 =================
 					const cloudPath = `public/signature/${this.attendance_ym}_${Date.now()}.png`;
-			
+
 					// 1. 获取上传参数
 					const uploadOptionsRes = await vk.callFunction({
 						url: 'common/pub/getUploadFileOptions/index', // 根据你的云函数路径调整
@@ -443,13 +444,13 @@
 							cloudPath: cloudPath
 						}
 					});
-			
+
 					if (uploadOptionsRes.code !== 0) {
 						throw new Error(uploadOptionsRes.msg || '获取上传参数失败');
 					}
-			
+
 					const uploadOptions = uploadOptionsRes.rows;
-			
+
 					// 2. 使用 uni.uploadFile 上传到七牛云
 					const uploadResult = await new Promise((resolve, reject) => {
 						uni.uploadFile({
@@ -465,11 +466,11 @@
 							fail: reject
 						});
 					});
-			
+
 					// 3. 构建文件访问URL
 					const fileUrl = `https://tdhstorage.cntdh.net/${cloudPath}`;
 					const fileID = cloudPath;
-			
+
 					// 4. 保存签名信息到数据库
 					const saveRes = await vk.callFunction({
 						url: 'admin/hrm/salary/sys/payslip/update',
@@ -480,7 +481,7 @@
 							status: 1
 						},
 					});
-			
+
 					this.$refs.toast.hide();
 					if (saveRes.code === 0) {
 						this.$refs.toast.showToast('签名成功');
@@ -897,26 +898,32 @@
 	   高端餐饮 · Fine Dining 主题变量
 	============================================================ */
 	:root {
-	  --color-primary: #2D503E;           /* 主色：深墨绿 */
-	  --color-primary-light: #E8F0EC;     /* 浅墨绿底色 */
-	  --color-gold: #B89D6A;              /* 哑金 */
-	  --color-gold-light: #F6F1E8;        /* 米金底色 */
-	  --color-bg: #F8F6F1;                /* 象牙米背景 */
-	  --color-card: #FFFFFF;
-	  --color-title: #222222;
-	  --color-body: #555555;
-	  --color-placeholder: #949494;
-	  --color-line: #E4E1D9;              /* 浅茶灰分割线 */
-	  --shadow-card: 0 8rpx 24rpx rgba(45, 80, 62, 0.06);
-	  --shadow-hover: 0 14rpx 36rpx rgba(45, 80, 62, 0.10);
-	  --radius-lg: 20rpx;
-	  --radius-md: 16rpx;
-	  --radius-sm: 12rpx;
-	  --gap-xs: 8rpx;
-	  --gap-sm: 12rpx;
-	  --gap-md: 16rpx;
-	  --gap-lg: 24rpx;
-	  --gap-xl: 32rpx;
+		--color-primary: #2D503E;
+		/* 主色：深墨绿 */
+		--color-primary-light: #E8F0EC;
+		/* 浅墨绿底色 */
+		--color-gold: #B89D6A;
+		/* 哑金 */
+		--color-gold-light: #F6F1E8;
+		/* 米金底色 */
+		--color-bg: #F8F6F1;
+		/* 象牙米背景 */
+		--color-card: #FFFFFF;
+		--color-title: #222222;
+		--color-body: #555555;
+		--color-placeholder: #949494;
+		--color-line: #E4E1D9;
+		/* 浅茶灰分割线 */
+		--shadow-card: 0 8rpx 24rpx rgba(45, 80, 62, 0.06);
+		--shadow-hover: 0 14rpx 36rpx rgba(45, 80, 62, 0.10);
+		--radius-lg: 20rpx;
+		--radius-md: 16rpx;
+		--radius-sm: 12rpx;
+		--gap-xs: 8rpx;
+		--gap-sm: 12rpx;
+		--gap-md: 16rpx;
+		--gap-lg: 24rpx;
+		--gap-xl: 32rpx;
 	}
 
 	/* 全局基础 */
@@ -1061,11 +1068,8 @@
 
 	/* 签名按钮包装器 */
 	.btn-sign-wrapper {
-		flex-shrink: 0;
 		padding: var(--gap-lg) 32rpx 40rpx;
 		background: transparent;
-		display: flex;
-		justify-content: center;
 	}
 
 	.btn-sign {

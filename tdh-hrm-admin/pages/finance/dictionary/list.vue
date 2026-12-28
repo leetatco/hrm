@@ -179,12 +179,35 @@
 								title: "字典类型",
 								type: "select",
 								width: 300,
-								data: typeOptions
+								data: typeOptions,
+								watch: async ({
+									value
+								}) => {
+									// 只在新增时自动生成，编辑不覆盖已有编码
+									if (this.form1.props.formType !== "add") return;
+									if (vk.pubfn.isNull(value)) return;
+									const res = await vk.callFunction({
+										url: "common/sys/nextCode/index",
+										title: "生成编码...",
+										data: {
+											dbName: "fin-dictionary",
+											fieldName: "code",
+											digits: 3,
+											whereJson: {
+												type: value
+											}
+										}
+									});
+									if (res.code === 0 && res.nextCode) {
+										this.$set(this.form1.data, "code", res.nextCode);
+									}
+								}
 							},
 							{
 								key: "code",
 								title: "编码",
 								type: "text",
+								disabled: true,
 								width: 300
 							},
 							{

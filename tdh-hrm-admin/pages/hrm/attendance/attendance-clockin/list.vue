@@ -21,12 +21,10 @@
 					@click="exportExcel">导出全部</el-button>
 				<el-button type="danger" size="small" icon="el-icon-delete"
 					v-if="$hasRole('admin') || $hasPermission('hrm-attendance-delete')"
-					:disabled="table1.multipleSelection.length === 0"
-					@click="batchDelete">批量删除</el-button>
-				<!-- ★ 新增：同步海康工号 -->
-				<el-button type="warning" size="small" icon="el-icon-refresh"
-					v-if="$hasRole('admin')"
-					@click="openSyncJobNumberDialog">同步海康工号</el-button>
+					:disabled="table1.multipleSelection.length === 0" @click="batchDelete">批量删除</el-button>
+				<!-- ★ 同步海康人员编号 -->
+				<el-button type="warning" size="small" icon="el-icon-refresh" v-if="$hasRole('admin')"
+					@click="openSyncJobNumberDialog">同步海康人员编号</el-button>
 			</el-row>
 		</view>
 
@@ -63,33 +61,29 @@
 			</view>
 		</vk-data-dialog>
 
-		<!-- ★ 新增：同步海康工号弹窗 -->
-		<vk-data-dialog v-model="syncJobForm.props.show" title="同步海康工号" width="620px" mode="form"
+		<!-- ★ 同步海康人员编号弹窗 -->
+		<vk-data-dialog v-model="syncJobForm.props.show" title="同步海康人员编号" width="640px" mode="form"
 			:close-on-click-modal="false">
 			<el-form label-width="120px">
+				<el-form-item label="同步说明">
+					<view style="color:#909399;font-size:12px;line-height:1.6;">
+						从海康拉取指定日期的打卡记录，按 personName 匹配人事员工，把打卡记录中的 personNo 写入 hrm-employees.personHKNo。
+						重名或冲突会跳过并提示，留空日期默认取前一天。
+					</view>
+				</el-form-item>
+				<el-form-item label="打卡日期">
+					<vk-data-input-date-time v-model="syncJobForm.data.clockintime"
+						type="daterange"></vk-data-input-date-time>
+				</el-form-item>
 				<el-form-item label="人员姓名">
-					<el-input v-model="syncJobForm.data.personNames"
-						placeholder="请输入人员姓名（多个用英文逗号分隔，留空表示全体）" clearable></el-input>
+					<el-input v-model="syncJobForm.data.personNames" placeholder="请输入人员姓名（多个用英文逗号分隔，留空表示全体）"
+						clearable></el-input>
 				</el-form-item>
 				<el-form-item label="预演模式">
 					<el-switch v-model="syncJobForm.data.dryRun"></el-switch>
 					<view style="color:#909399;font-size:12px;line-height:1.5;margin-top:4px;">
 						开启后只预演不实际更新，用于核对匹配结果
 					</view>
-				</el-form-item>
-				<el-form-item label="授权账号">
-					<el-select v-model="syncJobForm.data.appKey" placeholder="请选择要授权的账号" style="width:100%">
-						<el-option v-for="item in accountList" :key="item.appKey"
-							:label="`${item.label}（${item.appKey}）${item.hasToken ? ' ✅已授权' : ' ❌未授权'}`"
-							:value="item.appKey"></el-option>
-					</el-select>
-					<view style="color:#909399;font-size:12px;line-height:1.5;margin-top:4px;">
-						选择账号后点击“获取/更新用户授权”打开海康授权页
-					</view>
-				</el-form-item>
-				<el-form-item label="用户授权">
-					<el-button type="primary" size="mini" @click="openAuthUrl">获取/更新用户授权</el-button>
-					<el-button size="mini" @click="checkAuthStatus">刷新授权状态</el-button>
 				</el-form-item>
 			</el-form>
 			<view slot="footer" class="dialog-footer">
@@ -98,16 +92,17 @@
 			</view>
 		</vk-data-dialog>
 
-		<!-- ★ 新增：同步结果弹窗（跳过明细展示） -->
-		<vk-data-dialog v-model="syncResultForm.props.show" title="同步结果" width="900px" mode="form"
+		<!-- ★ 同步结果弹窗（跳过明细展示） -->
+		<vk-data-dialog v-model="syncResultForm.props.show" title="同步结果" width="960px" mode="form"
 			:close-on-click-modal="false">
 			<el-alert :title="syncResultForm.summary.title" type="info" :closable="false"
 				style="margin-bottom:12px;"></el-alert>
 			<el-table :data="syncResultForm.skipped" border size="mini" max-height="400">
-				<el-table-column prop="accountIndex" label="账号appKey" width="180"></el-table-column>
-				<el-table-column prop="personName" label="姓名" width="120"></el-table-column>
-				<el-table-column prop="personNo" label="人员编号" width="150"></el-table-column>
-				<el-table-column prop="oldJobNumber" label="原工号" width="140"></el-table-column>
+				<el-table-column prop="accountIndex" label="海康账号" width="160"></el-table-column>
+				<el-table-column prop="personName" label="姓名" width="110"></el-table-column>
+				<el-table-column prop="personNo" label="海康personNo" width="150"></el-table-column>
+				<el-table-column prop="employeeId" label="员工工号" width="120"></el-table-column>
+				<el-table-column prop="oldPersonHKNo" label="原personHKNo" width="150"></el-table-column>
 				<el-table-column prop="reason" label="跳过原因" min-width="260"></el-table-column>
 			</el-table>
 			<view slot="footer" class="dialog-footer">
@@ -173,7 +168,7 @@
 							width: colWidth - 60,
 							data: [{
 									value: "公司卡",
-										label: "公司卡",
+									label: "公司卡",
 									tagType: "success"
 								},
 								{
@@ -275,7 +270,9 @@
 						employee_id: '',
 						clockintime: '',
 						type: "公司卡",
-						wifis: { address: '' },
+						wifis: {
+							address: ''
+						},
 						img: '',
 						remark: ''
 					},
@@ -370,10 +367,26 @@
 							}
 						],
 						rules: {
-							employee_id: [{ required: true, message: "员工工号不能为空", trigger: "blur" }],
-							employee_name: [{ required: true, message: "员工姓名不能为空", trigger: "blur" }],
-							clockintime: [{ required: true, message: "打卡时间不能为空", trigger: "change" }],
-							type: [{ required: true, message: "打卡类型不能为空", trigger: "change" }]
+							employee_id: [{
+								required: true,
+								message: "员工工号不能为空",
+								trigger: "blur"
+							}],
+							employee_name: [{
+								required: true,
+								message: "员工姓名不能为空",
+								trigger: "blur"
+							}],
+							clockintime: [{
+								required: true,
+								message: "打卡时间不能为空",
+								trigger: "change"
+							}],
+							type: [{
+								required: true,
+								message: "打卡类型不能为空",
+								trigger: "change"
+							}]
 						},
 						formType: "",
 						title: "",
@@ -381,15 +394,21 @@
 					}
 				},
 				importForm: {
-					data: { clockintime: [], personNo: "" },
-					props: { show: false, loading: false }
+					data: {
+						clockintime: [],
+						personNo: ""
+					},
+					props: {
+						show: false,
+						loading: false
+					}
 				},
-				// ★ 同步海康工号弹窗
+				// ★ 同步海康人员编号弹窗
 				syncJobForm: {
 					data: {
+						clockintime: [],
 						personNames: "",
-						dryRun: false,
-						appKey: "" 
+						dryRun: false
 					},
 					props: {
 						show: false,
@@ -398,23 +417,37 @@
 				},
 				// ★ 同步结果弹窗
 				syncResultForm: {
-					summary: { title: "" },
+					summary: {
+						title: ""
+					},
 					skipped: [],
-					props: { show: false }
-				},
-				// 账号列表 + 授权状态
-				accountList: []
+					props: {
+						show: false
+					}
+				}
 			};
 		},
 		onLoad() {
-			originalForms = { form1: vk.pubfn.copyObject(this.form1) };
+			originalForms = {
+				form1: vk.pubfn.copyObject(this.form1)
+			};
 		},
 		methods: {
-			pageTo(path) { vk.navigateTo(path); },
-			resetForm() { vk.pubfn.resetForm(originalForms, this); },
-			search() { this.$refs.table1.search(); },
-			refresh() { this.$refs.table1.refresh(); },
-			selectionChange(list) { this.table1.multipleSelection = list; },
+			pageTo(path) {
+				vk.navigateTo(path);
+			},
+			resetForm() {
+				vk.pubfn.resetForm(originalForms, this);
+			},
+			search() {
+				this.$refs.table1.search();
+			},
+			refresh() {
+				this.$refs.table1.refresh();
+			},
+			selectionChange(list) {
+				this.table1.multipleSelection = list;
+			},
 			addBtn() {
 				this.resetForm();
 				this.form1.props.action = 'admin/hrm/clockin/sys/add';
@@ -422,8 +455,12 @@
 				this.form1.props.title = '添加打卡记录';
 				this.form1.props.show = true;
 			},
-			updateBtn({ item }) {
-				const formData = { ...item };
+			updateBtn({
+				item
+			}) {
+				const formData = {
+					...item
+				};
 				if (formData.clockintime && typeof formData.clockintime !== 'string') {
 					formData.clockintime = this.formatDate(new Date(formData.clockintime));
 				}
@@ -433,8 +470,16 @@
 				this.form1.props.show = true;
 				this.form1.data = formData;
 			},
-			deleteBtn({ item, deleteFn }) {
-				deleteFn({ action: "admin/hrm/clockin/sys/delete", data: { _id: item._id } });
+			deleteBtn({
+				item,
+				deleteFn
+			}) {
+				deleteFn({
+					action: "admin/hrm/clockin/sys/delete",
+					data: {
+						_id: item._id
+					}
+				});
 			},
 			batchDelete() {
 				const list = this.table1.multipleSelection;
@@ -445,7 +490,9 @@
 						const delRes = await vk.callFunction({
 							url: "admin/hrm/clockin/sys/batchDelet",
 							title: "删除中...",
-							data: { ids }
+							data: {
+								ids
+							}
 						});
 						if (delRes.code === 0) {
 							vk.alert(`${delRes.total}条打卡记录，批量删除成功`);
@@ -506,7 +553,8 @@
 							data: {
 								items: hikRes.rows,
 								beginDate: vk.pubfn.timeFormat(new Date(clockintime[0]), 'yyyy-MM-dd'),
-								endDate: vk.pubfn.timeFormat(new Date(clockintime[1]), 'yyyy-MM-dd')
+								endDate: vk.pubfn.timeFormat(new Date(clockintime[1]), 'yyyy-MM-dd'),
+								personNos
 							}
 						});
 						if (addRes.code === 0) {
@@ -523,33 +571,22 @@
 				}
 			},
 
-			// ==================== ★ 同步海康工号相关 ====================
-			async loadAccountList() {
-				try {
-					const res = await vk.callFunction({
-						url: 'admin/hrm/clockin/pub/hikSyncJobNumber',
-						data: { action: 'getAccountTokenStatus' }
-					});
-					if (res.code === 0) {
-						this.accountList = res.rows || [];
-					}
-				} catch (e) {
-					console.error('加载账号列表失败:', e);
-				}
-			},
-			async openSyncJobNumberDialog() {
+			// ==================== ★ 同步海康人员编号相关 ====================
+			openSyncJobNumberDialog() {
+				// 默认前一天（时间戳区间）
+				const now = new Date();
+				const yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1).getTime();
+				this.syncJobForm.data.clockintime = [yest, yest];
 				this.syncJobForm.data.personNames = "";
 				this.syncJobForm.data.dryRun = false;
-				this.syncJobForm.data.appKey = "";
 				this.syncJobForm.props.loading = false;
 				this.syncJobForm.props.show = true;
-				await this.loadAccountList();
-				// 默认选中第一个账号
-				if (!this.syncJobForm.data.appKey && this.accountList.length > 0) {
-					this.syncJobForm.data.appKey = this.accountList[0].appKey;
-				}
 			},
 			async doSyncJobNumber() {
+				const clockintime = this.syncJobForm.data.clockintime || [];
+				if (vk.pubfn.isNull(clockintime) || clockintime.length < 2) {
+					return vk.alert('打卡日期不能为空！');
+				}
 				let personNames = [];
 				const nameStr = (this.syncJobForm.data.personNames || '').trim();
 				if (nameStr) personNames = nameStr.split(',').map(s => s.trim()).filter(Boolean);
@@ -557,16 +594,21 @@
 					this.syncJobForm.props.loading = true;
 					const res = await vk.callFunction({
 						url: 'admin/hrm/clockin/pub/hikSyncJobNumber',
-						title: "正在同步海康工号...",
+						title: "正在同步海康人员编号...",
 						data: {
-							action: 'syncJobNumber',
+							action: 'syncPersonHKNo',
 							dryRun: this.syncJobForm.data.dryRun,
-							personNames
+							personNames,
+							beginDate: vk.pubfn.timeFormat(new Date(clockintime[0]), 'yyyy-MM-dd'),
+							endDate: vk.pubfn.timeFormat(new Date(clockintime[1]), 'yyyy-MM-dd')
 						}
 					});
 					if (res.code === 0) {
 						this.syncJobForm.props.show = false;
-						const { skipped = [], summary = {} } = res.rows || {};
+						const {
+							skipped = [],
+							summary = {}
+						} = res.rows || {};
 						if (skipped.length > 0) {
 							this.syncResultForm.skipped = skipped;
 							this.syncResultForm.summary.title =
@@ -582,33 +624,26 @@
 						vk.alert(res.msg || '同步失败');
 					}
 				} catch (error) {
-					console.error('同步海康工号失败:', error);
+					console.error('同步海康人员编号失败:', error);
 					vk.alert(`同步失败: ${error.message}`);
 				} finally {
 					this.syncJobForm.props.loading = false;
 				}
-			},
-			// 拼授权链接并新窗口打开
-			openAuthUrl() {
-				const appKey = this.syncJobForm.data.appKey;
-				if (!appKey) return vk.alert('请先选择要授权的账号');
-				// 重定向URL取云函数配置，这里与海康后台审核通过的保持一致
-				const redirectUrl = 'https://fc-mp-172c1e9f-d637-4510-916b-3f73d0c2de3c.next.bspapp.com/api/hik/pub/callback';
-				const url = `https://open.hikiot.com/oauth/authenticate?state=${encodeURIComponent(appKey)}&appKey=${encodeURIComponent(appKey)}&redirectUrl=${encodeURIComponent(redirectUrl)}`;
-				window.open(url, '_blank');
-			},
-			// 检查授权状态
-			async checkAuthStatus() {
-				await this.loadAccountList();
-				const okList = this.accountList.filter(i => i.hasToken).map(i => i.label);
-				vk.alert(`已授权账号：${okList.length ? okList.join('、') : '无'}`);
 			}
 		}
 	};
 </script>
 
 <style lang="scss" scoped>
-	.page-body { padding: 20rpx; }
-	.btn-group { margin: 20rpx 0; }
-	.dialog-footer { text-align: right; }
+	.page-body {
+		padding: 20rpx;
+	}
+
+	.btn-group {
+		margin: 20rpx 0;
+	}
+
+	.dialog-footer {
+		text-align: right;
+	}
 </style>

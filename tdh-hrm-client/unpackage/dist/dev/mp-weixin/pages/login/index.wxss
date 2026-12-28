@@ -207,6 +207,7 @@
   transition: transform 0.2s, box-shadow 0.2s;
 }
 .third-login .third-item .third-icon.wechat.data-v-d08ef7d4 {
+  border: 2rpx solid var(--color-gold);
   background: #2D503E;
 }
 .third-login .third-item .third-icon.data-v-d08ef7d4:active {

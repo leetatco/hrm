@@ -1,16 +1,22 @@
 /**
- * 海康人员工号自动同步云函数
- * 同时支持：
- * 1. 普通云函数调用（vk.callFunction）：syncJobNumber / exchangeUserToken / checkUserToken
- * 2. URL 化回调：海康授权重定向到本云函数，收到 authCode 后立即换取 User-Access-Token
+ * 海康人员 personNo 同步到 hrm-employees.personHKNo
  *
- * URL 化配置：uniCloud 控制台 → 云函数 → 详情 → 访问路径填 /hikCallback
- * 海康重定向URL填：https://${云函数Url化域名}/hikCallback （需审核通过）
+ * 数据来源：海康原始打卡记录 /attendance/v1/origin-record/page
+ * 默认取前一天；可通过 beginDate / endDate 覆盖
+ *
+ * 匹配规则：打卡记录 personName === hrm-employees.employee_name
+ * 重名处理：
+ *   1. 打卡数据中同名但出现多个不同 personNo → 跳过
+ *   2. hrm-employees 中同名多个员工 → 跳过
+ *
+ * 优化点：
+ *   - 多账号并发拉取打卡记录
+ *   - 分页 sleep 降至 30ms
+ *   - hrm-employees 批量并发更新（每批 20 条）
  */
 
 const crypto = require('crypto');
 const forge = require('node-forge');
-const vk = uniCloud.vk; // 若你项目 vk 初始化方式不同，请按项目实际引入
 
 // ==================== 配置区 ====================
 const HIK_CONFIG = {
@@ -23,11 +29,10 @@ const HIK_CONFIG = {
 		'MIICdgIBADANBgkqhkiG9w0BAQEFAASCAmAwggJcAgEAAoGBAKBosU0QAaiZCTyv8X+h/vcKAdG85yRXnR14LLoxo0JLMBecPHR0JaZozo/B+q1HgWWkzZlaqWtpjzoR5MEFKV7evSoAWTVEbYs9eGmpSxPXyKk7B82t28jqrla5kDfKFIeL0DAjgrfdaiwm6WooOLonf8CiDIJFrnS3aWUcXYGdAgMBAAECgYAr0m4dj3HkjWpomehv5eGxu5ojomfDFexmUJ5nf4gKZGAPEy+w4MooXBmSTHwfOpmvGwbQDmSaY4wtYRYNZUuXnrowX4zLnPKD5R+BVI3pKaCIBppf9TadbXACZOJHBJZnglmrUgHVIsq3RNTvBlGpD0nvvHZCFsod1NDt+evwQQJBAPQ5ywOo8yH/U11/ZNtJSTyIJHwM6VX9cE/CMIhTwH8xoSbUgynkBWuINNFvWAx7+LvY9hkreM7UyWlY9igdvHMCQQCoJHEmXb1OJ0knEsc0vPZscXPxgVF5oiPtxqHj19z/4n+Mi2FP6LfejaIBzJqGy2f0pTQjN4jvPZP8LiJjStWvAkBL6NKzFoZLoOK2guxERGkhCWfdrt2vvpB0GfWfyfhhEHn4acFC+f69R56zIhqJ9tZ+/JaxiBOKphTcS6xnF6cFAkBnHKH/AzFaQiFMQunC37bG3fRaQBG048fgwxT4YqJ2kXHiwH7WwEIxyu106QJCc262yrDkf+QLwtmDps8T0QqlAkEAkS529N6XND4umiKl4begOZNjC4Qf/0ACEuedDkzQ6MeYyhg3g9ZnHRzLuuMd8fvxEqgzVpGDs5Szgf35HYL5vA==',
 		'MIICdwIBADANBgkqhkiG9w0BAQEFAASCAmEwggJdAgEAAoGBALXIWEtcPvLkS/JSce394uVDAae95M3KBo9i+OSqxa7ty3kWwRoTDCQl+/qKcLWaelwyfnmRxQdjNQG90nW5TC7PqxJ9OZS1wvMIhuZpXdxA1DOvYX/F9iqeMcV6INs/3SwAr3lI8aKHYsZaCtWn+csZZlQfBIQZ5GuLPSKyALTnAgMBAAECgYEAhEEzw/hkMBFbE/1ZuH4r0wMSNDlbO0HNzgqC7NM2KhQGIp4kddT/01jzYA/S+r1eYq+2BrrAb6SFDzRM56uduYBcr+70rlDLF2BiS0RcN/jU7V8l4KPtSmgHLoDf/zT/SDXyW9u/axZtvPGxzHJw1+aGnRc0BxMLxnptKq/Ei1ECQQD2bGiGn3HlsM3qk5rxbM9RJCusRBR23jbJXci/lLq8hvcMP2Bpk5uetYB6oRAQs5fSm+A6M0pkmh9ZNCePDWdZAkEAvNjYJkPRHuQl0Vo3Hy8ONV4DXLjxzyfajAVlObyU+O0g9ZryxJ9sJzoQB6fDAHOgLf0URyvwVbY6ZsV967O2PwJACKq9bmazOdHjHCn+3BjoncD47EEkux2Lrb9nrR1NCA5zJ/IesPfpFEbr8uQxTXUTlOu4kjN1nV4yVg/YiFZ/WQJAHNyHLFHxA+eaYASJqBpo8X8MxH7/dcmBfSTV85z+p4yWHPMxZxt2TAhzqrfY9Zi2QlELaFUuxeqzwkEsnXk5wQJBANersO8GSlkKOoTg3zzffQRltAxWcQWfJP346/kmeqkjThgeR5L4Tu+ZDx2v3q2hhUysQxtNChVbPxIVEeuRzww=',
 	],
-	accountLabels: ['天地和考勤', '盛世考勤'],
+	accountLabels: ['盛世考勤', '账号2'],
+	userAccessToken: '', // 打卡接口一般只需要 App-Access-Token
 	enableSecret: true,
-	tokenExpireBuffer: 300,
-	// 前端拼授权链接时用的重定向URL（必须与海康后台审核通过的完全一致）
-	redirectUrl: 'https://hrm.cntdh.net/api/hik/callback'
+	tokenExpireBuffer: 300
 };
 
 // ==================== 通用工具 ====================
@@ -35,7 +40,9 @@ const HIK_CONFIG = {
 function getAccounts() {
 	const keys = Array.isArray(HIK_CONFIG.appKey) ? HIK_CONFIG.appKey : [HIK_CONFIG.appKey];
 	const secrets = Array.isArray(HIK_CONFIG.appSecret) ? HIK_CONFIG.appSecret : [HIK_CONFIG.appSecret];
-	if (keys.length !== secrets.length) throw new Error(`appKey(${keys.length}) 与 appSecret(${secrets.length}) 数量不一致`);
+	if (keys.length !== secrets.length) {
+		throw new Error(`appKey(${keys.length}) 与 appSecret(${secrets.length}) 数量不一致`);
+	}
 	if (keys.length === 0) throw new Error('未配置任何海康账号');
 	return keys.map((k, i) => ({
 		index: i,
@@ -82,113 +89,71 @@ function decryptByPrivateKey(data, privateKeyPem) {
 	}
 }
 
+// 获取前一天日期字符串 YYYY-MM-DD（北京时间）
+function getYesterdayStr() {
+	const now = new Date(Date.now() + 8 * 3600 * 1000);
+	now.setUTCDate(now.getUTCDate() - 1);
+	return now.toISOString().slice(0, 10);
+}
+
 // ==================== 主函数 ====================
 
 module.exports = {
 	main: async (event) => {
-		// ===== 1. URL 化回调（海康授权重定向） =====
-		if (event.httpMethod) {
-			return await handleHikCallback(event);
-		}
+		const { data = {}, util } = event;
+		const { vk, _ } = util;
+		const { uid } = data;
 
-		// ===== 2. 普通云函数调用 =====
-		const {
-			data = {}, util
-		} = event;
-		const {
-			vk,
-			_
-		} = util;
-		const {
-			uid
-		} = data;
-
-		let res = {
-			code: 0,
-			msg: 'ok'
-		};
+		let res = { code: 0, msg: 'ok' };
 
 		try {
-			const action = data.action || 'syncJobNumber';
+			const action = data.action || 'syncPersonHKNo';
 			const dryRun = data.dryRun === true;
 
 			switch (action) {
-				case 'exchangeUserToken': {
-					const authCode = data.authCode;
-					if (!authCode) throw new Error('authCode 不能为空');
-					const result = await exchangeUserToken(vk, authCode, data.appKey);
-					res.rows = result;
-					res.msg = '用户授权凭证获取成功';
+				// 兼容旧前端：返回账号列表（打卡接口不需要 User-Token，统一标记已授权）
+				case 'getAccountTokenStatus': {
+					const accounts = getAccounts();
+					res.rows = accounts.map(a => ({
+						appKey: a.appKey,
+						index: a.index,
+						label: a.label,
+						hasToken: true
+					}));
+					res.msg = 'ok';
 					break;
 				}
+
+				case 'syncPersonHKNo':
 				case 'syncJobNumber': {
-					const result = await syncJobNumber(vk, uid, {
+					const result = await syncPersonHKNo(vk, _, uid, {
 						dryRun,
-						personNames: data.personNames || []
+						personNames: data.personNames || [],
+						beginDate: data.beginDate,
+						endDate: data.endDate
 					});
 					res.rows = {
 						updated: result.updated,
 						skipped: result.skipped,
 						summary: result.summary
 					};
-					res.msg =
-						`更新成功 ${result.updated.length} 人，跳过 ${result.skipped.length} 人${dryRun ? '（预演模式）' : ''}`;
+					res.msg = `更新成功 ${result.updated.length} 人，跳过 ${result.skipped.length} 人${dryRun ? '（预演模式）' : ''}`;
 					break;
 				}
-				case 'getAccountTokenStatus': {
-					const accounts = getAccounts();
-					const list = [];
-					for (const account of accounts) {
-						const token = await getCachedUserToken(vk, account);
-						list.push({
-							appKey: account.appKey,
-							index: account.index,
-							label: account.label,
-							hasToken: !!token
-						});
-					}
-					res.rows = list;
-					res.msg = 'ok';
-					break;
-				}
+
 				default:
 					res.code = -1;
 					res.msg = `未知的 action: ${action}`;
 			}
 		} catch (e) {
-			console.error('海康工号同步失败:', e);
+			console.error('同步 personHKNo 失败:', e);
 			res.code = -1;
 			res.msg = e.message || '调用失败';
 		}
+
 		return res;
 	}
 };
-
-// ==================== URL 化回调处理 ====================
-
-async function handleHikCallback(event) {
-	const q = event.queryStringParameters || {};
-	const authCode = q.authCode || q.code || '';
-	const state = q.state || '';
-
-	const html = (msg, ok) => ({
-		mpserverlessComposedResponse: true,
-		statusCode: ok ? 200 : 400,
-		headers: {
-			'content-type': 'text/html; charset=utf-8'
-		},
-		body: `<html><head><meta charset="utf-8"><title>海康授权</title></head><body style="font-family:sans-serif;padding:40px;"><h3>${msg}</h3></body></html>`
-	});
-
-	if (!authCode) return html('缺少 authCode，授权失败', false);
-
-	try {
-		await exchangeUserToken(vk, authCode, state);
-		return html('授权成功，User-Access-Token 已缓存，可关闭此页面', true);
-	} catch (e) {
-		return html(`授权失败：${e.message}`, false);
-	}
-}
 
 // ==================== 内部方法 ====================
 
@@ -209,16 +174,12 @@ async function getAppAccessToken(vk, account) {
 				expiresIn: cache.expires_at - now
 			};
 		}
-	} catch (e) {
-		/* 忽略 */ }
+	} catch (e) { /* 忽略缓存错误 */ }
 
 	const resp = await vk.request({
 		method: 'POST',
 		url: `${HIK_CONFIG.baseUrl}/auth/exchangeAppToken`,
-		data: {
-			appKey: account.appKey,
-			appSecret: account.appSecret
-		},
+		data: { appKey: account.appKey, appSecret: account.appSecret },
 		contentType: 'json',
 		dataType: 'json'
 	});
@@ -233,9 +194,7 @@ async function getAppAccessToken(vk, account) {
 	try {
 		await vk.baseDao.updateAndReturn({
 			dbName: 'hrm-attendance-hik-token',
-			whereJson: {
-				_id: cacheKey
-			},
+			whereJson: { _id: cacheKey },
 			dataJson: {
 				app_access_token: tokenData.appAccessToken,
 				refresh_app_token: tokenData.refreshAppToken,
@@ -244,9 +203,7 @@ async function getAppAccessToken(vk, account) {
 				account_index: account.index,
 				app_key: account.appKey
 			},
-			addDataJson: {
-				_id: cacheKey
-			}
+			addDataJson: { _id: cacheKey }
 		});
 	} catch (e) {
 		console.log('[getAppAccessToken] 缓存写入失败(可忽略):', e.message);
@@ -255,159 +212,63 @@ async function getAppAccessToken(vk, account) {
 	return tokenData;
 }
 
-async function exchangeUserToken(vk, authCode, appKey) {
-	const accounts = getAccounts();
-	const account = accounts.find(a => String(a.appKey) === String(appKey)) || accounts[0];
-	if (!account) throw new Error(`未找到 appKey=${appKey} 对应的账号`);
-
+/**
+ * 拉取单个账号的原始打卡记录（自动分页）
+ */
+async function getOriginRecordsByAccount(vk, account, { beginDate, endDate, personNos = [], delayMs = 30 }) {
 	const tokenInfo = await getAppAccessToken(vk, account);
+	const appAccessToken = tokenInfo.appAccessToken;
 	const privateKeyPem = getPrivateKeyPem(account.appSecret);
 
-	const rawQuery = `authCode=${encodeURIComponent(authCode)}`;
-	let finalUrl;
-	if (HIK_CONFIG.enableSecret) {
-		const encryptParam = encryptByPrivateKey(rawQuery, privateKeyPem);
-		finalUrl = `${HIK_CONFIG.baseUrl}/auth/third/code2Token?querySecret=${encodeURIComponent(encryptParam)}`;
-	} else {
-		finalUrl = `${HIK_CONFIG.baseUrl}/auth/third/code2Token?${rawQuery}`;
-	}
-
-	const resp = await vk.request({
-		method: 'GET',
-		url: finalUrl,
-		header: {
-			'Content-Type': 'application/json',
-			'App-Access-Token': tokenInfo.appAccessToken
-		},
-		data: {},
-		dataType: 'json'
-	});
-
-	if (resp.code !== 0) {
-		throw new Error(`换取用户凭证失败: ${resp.msg || JSON.stringify(resp)}`);
-	}
-
-	let userData = resp.data;
-	if (typeof userData === 'string' && HIK_CONFIG.enableSecret) {
-		userData = JSON.parse(decryptByPrivateKey(userData, privateKeyPem));
-	} else if (userData && userData.bodySecret && HIK_CONFIG.enableSecret) {
-		userData = JSON.parse(decryptByPrivateKey(userData.bodySecret, privateKeyPem));
-	}
-
-	if (!userData || !userData.userAccessToken) {
-		throw new Error(`换取用户凭证失败: 返回数据异常 ${JSON.stringify(resp)}`);
-	}
-
-	const now = Math.floor(Date.now() / 1000);
-	const expiresDays = parseInt(userData.expiresIn || '7', 10);
-	const expiresAt = now + expiresDays * 86400;
-
-	const cacheKey = `hik_user_access_token_${account.appKey}`;
-	try {
-		await vk.baseDao.updateAndReturn({
-			dbName: 'hrm-attendance-hik-token',
-			whereJson: {
-				_id: cacheKey
-			},
-			dataJson: {
-				user_access_token: userData.userAccessToken,
-				refresh_user_token: userData.refreshUserToken || '',
-				expires_at: expiresAt,
-				update_time: now,
-				account_index: account.index,
-				app_key: account.appKey,
-				team_no: userData.teamNo || '',
-				person_no: userData.personNo || '',
-				account_no: userData.accountNo || ''
-			},
-			addDataJson: {
-				_id: cacheKey
-			}
-		});
-	} catch (e) {
-		console.log('[exchangeUserToken] 缓存写入失败(可忽略):', e.message);
-	}
-
-	return {
-		userAccessToken: userData.userAccessToken,
-		refreshUserToken: userData.refreshUserToken || '',
-		expiresIn: expiresDays,
-		teamNo: userData.teamNo || ''
-	};
-}
-
-async function getCachedUserToken(vk, account) {
-	const cacheKey = `hik_user_access_token_${account.appKey}`;
-	const now = Math.floor(Date.now() / 1000);
-	try {
-		const cacheRes = await vk.baseDao.findById({
-			dbName: 'hrm-attendance-hik-token',
-			id: cacheKey
-		});
-		const cache = cacheRes && (cacheRes.data || cacheRes.rows || cacheRes);
-		if (cache && cache.expires_at > now + HIK_CONFIG.tokenExpireBuffer) {
-			return cache.user_access_token;
-		}
-	} catch (e) {
-		/* 忽略 */ }
-	return '';
-}
-
-async function hikPost(vk, account, tokenInfo, path, bodyParams) {
-	const privateKeyPem = getPrivateKeyPem(account.appSecret);
-	const url = `${HIK_CONFIG.baseUrl}${path}`;
-
-	const userToken = await getCachedUserToken(vk, account);
-	if (!userToken) {
-		throw new Error(`缺少 User-Access-Token(账号${account.appKey})，请先通过授权链接完成授权`);
-	}
-
-	let requestBody = JSON.stringify(bodyParams);
-	if (HIK_CONFIG.enableSecret) {
-		requestBody = {
-			bodySecret: encryptByPrivateKey(requestBody, privateKeyPem)
-		};
-	}
-
-	const headers = {
-		'App-Access-Token': tokenInfo.appAccessToken,
-		'User-Access-Token': userToken
-	};
-
-	const resp = await vk.request({
-		method: 'POST',
-		url,
-		header: headers,
-		data: requestBody,
-		contentType: 'json',
-		dataType: 'json'
-	});
-
-	if (resp.code !== 0) {
-		throw new Error(`请求 ${path} 失败: ${resp.msg || JSON.stringify(resp)}`);
-	}
-
-	let pageData = resp.data;
-	if (typeof pageData === 'string' && HIK_CONFIG.enableSecret) {
-		pageData = JSON.parse(decryptByPrivateKey(pageData, privateKeyPem));
-	} else if (pageData && pageData.bodySecret && HIK_CONFIG.enableSecret) {
-		pageData = JSON.parse(decryptByPrivateKey(pageData.bodySecret, privateKeyPem));
-	}
-	return pageData;
-}
-
-async function fetchAllPersons(vk, account, tokenInfo) {
+	const url = `${HIK_CONFIG.baseUrl}/attendance/v1/origin-record/page`;
 	const size = 100;
-	const maxPage = 500;
-	let allPersons = [];
+	const maxPage = 300;
+
+	let allRecords = [];
 	let page = 1;
 	let hasMore = true;
 
 	while (hasMore && page <= maxPage) {
-		const pageData = await hikPost(vk, account, tokenInfo, '/team/v1/person/page', {
+		const bodyParams = {
+			beginDate,
+			endDate,
+			containsDeletedPerson: true,
 			page,
 			size
+		};
+		if (personNos && personNos.length > 0) {
+			bodyParams.personNos = personNos;
+		}
+
+		let requestBody = JSON.stringify(bodyParams);
+		if (HIK_CONFIG.enableSecret) {
+			requestBody = { bodySecret: encryptByPrivateKey(requestBody, privateKeyPem) };
+		}
+
+		const headers = { 'App-Access-Token': appAccessToken };
+		if (HIK_CONFIG.userAccessToken) {
+			headers['User-Access-Token'] = HIK_CONFIG.userAccessToken;
+		}
+
+		const resp = await vk.request({
+			method: 'POST',
+			url,
+			header: headers,
+			data: requestBody,
+			contentType: 'json',
+			dataType: 'json'
 		});
+
+		if (resp.code !== 0) {
+			throw new Error(`拉取打卡记录失败(账号${account.appKey}): ${resp.msg || JSON.stringify(resp)}`);
+		}
+
+		let pageData = resp.data;
+		if (typeof pageData === 'string' && HIK_CONFIG.enableSecret) {
+			pageData = JSON.parse(decryptByPrivateKey(pageData, privateKeyPem));
+		} else if (pageData && pageData.bodySecret && HIK_CONFIG.enableSecret) {
+			pageData = JSON.parse(decryptByPrivateKey(pageData.bodySecret, privateKeyPem));
+		}
 
 		let records = [];
 		if (Array.isArray(pageData)) records = pageData;
@@ -415,28 +276,127 @@ async function fetchAllPersons(vk, account, tokenInfo) {
 		else if (pageData && Array.isArray(pageData.rows)) records = pageData.rows;
 		else if (pageData && Array.isArray(pageData.list)) records = pageData.list;
 
-		allPersons = allPersons.concat(records);
-		if (records.length < size) hasMore = false;
-		else {
+		allRecords = allRecords.concat(records);
+
+		if (records.length < size) {
+			hasMore = false;
+		} else {
 			page++;
-			await new Promise(r => setTimeout(r, 250));
+			if (delayMs > 0) {
+				await new Promise(r => setTimeout(r, delayMs));
+			}
 		}
 	}
-	return allPersons;
+
+	if (page > maxPage) {
+		console.warn(`[hik] 账号${account.appKey} 达到最大页数 ${maxPage}，已停止`);
+	}
+
+	return allRecords;
 }
 
-async function syncJobNumber(vk, uid, {
-	dryRun = false,
-	personNames = []
-} = {}) {
-	const accounts = getAccounts();
+/**
+ * 核心逻辑：打卡记录 personName → hrm-employees.personHKNo
+ */
+async function syncPersonHKNo(vk, _, uid, { dryRun = false, personNames = [], beginDate, endDate } = {}) {
+	const dateStr = getYesterdayStr();
+	const begin = beginDate || dateStr;
+	const end = endDate || dateStr;
 
+	const accounts = getAccounts();
+	const updated = [];
+	const skipped = [];
+
+	// ========== 1. 多账号并发拉取打卡记录 ==========
+	const accountResults = await Promise.all(accounts.map(async (account) => {
+		try {
+			const records = await getOriginRecordsByAccount(vk, account, {
+				beginDate: begin,
+				endDate: end,
+				delayMs: 30
+			});
+			return { account, records, error: null };
+		} catch (e) {
+			return { account, records: [], error: e };
+		}
+	}));
+
+	let allRecords = [];
+	for (const r of accountResults) {
+		if (r.error) {
+			skipped.push({
+				accountIndex: r.account.appKey,
+				personName: '(账号级)',
+				personNo: '-',
+				employeeId: '',
+				oldPersonHKNo: '',
+				reason: `拉取打卡记录失败: ${r.error.message}`
+			});
+		} else {
+			allRecords = allRecords.concat(
+				r.records.map(x => ({ ...x, _accountIndex: r.account.appKey }))
+			);
+		}
+	}
+
+	if (allRecords.length === 0) {
+		return {
+			updated: [],
+			skipped,
+			summary: {
+				totalUpdated: 0,
+				totalSkipped: skipped.length,
+				skipByReason: {},
+				dateRange: `${begin} ~ ${end}`
+			}
+		};
+	}
+
+	// 姓名过滤（可选）
+	const nameFilter = personNames && personNames.length > 0
+		? new Set(personNames.map(n => String(n).trim()).filter(Boolean))
+		: null;
+
+	// ========== 2. 按姓名聚合 personNo ==========
+	const hikByName = {};           // name -> Set(personNo)
+	const nameFirstAccount = {};    // name -> 首次出现的账号 appKey
+
+	for (const r of allRecords) {
+		const name = (r.personName || '').trim();
+		const personNo = (r.personNo || '').trim();
+		if (!name || !personNo) continue;
+		if (nameFilter && !nameFilter.has(name)) continue;
+
+		if (!hikByName[name]) hikByName[name] = new Set();
+		hikByName[name].add(personNo);
+		if (!nameFirstAccount[name]) nameFirstAccount[name] = r._accountIndex || '';
+	}
+
+	const names = Object.keys(hikByName);
+	if (names.length === 0) {
+		return {
+			updated: [],
+			skipped,
+			summary: {
+				totalUpdated: 0,
+				totalSkipped: skipped.length,
+				skipByReason: {},
+				dateRange: `${begin} ~ ${end}`
+			}
+		};
+	}
+
+	// ========== 3. 查询 hrm-employees（按姓名 in） ==========
 	const empRes = await vk.baseDao.select({
 		dbName: 'hrm-employees',
-		whereJson: {},
+		whereJson: {
+			employee_name: _.in(names)
+		},
 		fieldJson: {
+			_id: 1,
 			employee_id: 1,
-			employee_name: 1
+			employee_name: 1,
+			personHKNo: 1
 		},
 		pageSize: 10000
 	});
@@ -449,169 +409,137 @@ async function syncJobNumber(vk, uid, {
 		if (!empByName[name]) empByName[name] = [];
 		empByName[name].push(emp);
 	});
-	const dupNamesInEmp = new Set(Object.keys(empByName).filter(name => empByName[name].length > 1));
 
-	const nameFilter = personNames && personNames.length > 0 ?
-		new Set(personNames.map(n => String(n).trim()).filter(Boolean)) :
-		null;
+	// ========== 4. 匹配，收集待更新列表 ==========
+	const toUpdate = [];
 
-	const updated = [];
-	const skipped = [];
+	for (const name of names) {
+		const personNoList = [...hikByName[name]];
+		const acc = nameFirstAccount[name] || '';
 
-	for (const account of accounts) {
-		let tokenInfo;
-		try {
-			tokenInfo = await getAppAccessToken(vk, account);
-		} catch (e) {
+		// 4.1 打卡数据同名不同 personNo → 跳过
+		if (personNoList.length > 1) {
 			skipped.push({
-				accountIndex: account.appKey,
-				personName: '(账号级)',
-				personNo: '-',
-				oldJobNumber: '',
-				reason: `获取 Token 失败: ${e.message}`
+				accountIndex: acc,
+				personName: name,
+				personNo: personNoList.join(','),
+				employeeId: '',
+				oldPersonHKNo: '',
+				reason: `打卡数据中存在同名但不同 personNo（共 ${personNoList.length} 个），无法确定匹配对象`
 			});
 			continue;
 		}
 
-		let persons;
-		try {
-			persons = await fetchAllPersons(vk, account, tokenInfo);
-		} catch (e) {
+		const personNo = personNoList[0];
+		const empList = empByName[name] || [];
+
+		// 4.2 人事系统未找到 / 重名 → 跳过
+		if (empList.length === 0) {
 			skipped.push({
-				accountIndex: account.appKey,
-				personName: '(账号级)',
-				personNo: '-',
-				oldJobNumber: '',
-				reason: `拉取人员列表失败: ${e.message}`
+				accountIndex: acc,
+				personName: name,
+				personNo,
+				employeeId: '',
+				oldPersonHKNo: '',
+				reason: '人事系统未找到同名员工'
+			});
+			continue;
+		}
+		if (empList.length > 1) {
+			skipped.push({
+				accountIndex: acc,
+				personName: name,
+				personNo,
+				employeeId: '',
+				oldPersonHKNo: '',
+				reason: `人事系统存在重名（共 ${empList.length} 人），无法确定匹配对象`
 			});
 			continue;
 		}
 
-		const hikByName = {};
-		persons.forEach(p => {
-			const name = (p.personName || '').trim();
-			if (!name) return;
-			if (!hikByName[name]) hikByName[name] = [];
-			hikByName[name].push(p);
+		const emp = empList[0];
+		const oldPersonHKNo = emp.personHKNo || '';
+
+		// 4.3 已一致 → 无需更新
+		if (oldPersonHKNo === personNo) continue;
+
+		// 4.4 预演模式
+		if (dryRun) {
+			updated.push({
+				accountIndex: acc,
+				personName: name,
+				personNo,
+				employeeId: emp.employee_id || '',
+				employeeDocId: emp._id,
+				oldPersonHKNo,
+				newPersonHKNo: personNo,
+				dryRun: true
+			});
+			continue;
+		}
+
+		toUpdate.push({
+			accountIndex: acc,
+			personName: name,
+			personNo,
+			employeeId: emp.employee_id || '',
+			employeeDocId: emp._id,
+			oldPersonHKNo
 		});
-		const dupNamesInHik = new Set(Object.keys(hikByName).filter(name => hikByName[name].length > 1));
-
-		for (const person of persons) {
-			const name = (person.personName || '').trim();
-			const personNo = person.personNo || '';
-			const oldJobNumber = person.jobNumber || '';
-
-			if (nameFilter && !nameFilter.has(name)) continue;
-
-			if (!name) {
-				skipped.push({
-					accountIndex: account.appKey,
-					personName: '(无姓名)',
-					personNo,
-					oldJobNumber,
-					reason: '海康侧人员无姓名'
-				});
-				continue;
-			}
-			if (dupNamesInHik.has(name)) {
-				skipped.push({
-					accountIndex: account.appKey,
-					personName: name,
-					personNo,
-					oldJobNumber,
-					reason: `海康系统存在重名（共 ${hikByName[name].length} 人），无法确定匹配对象`
-				});
-				continue;
-			}
-			if (dupNamesInEmp.has(name)) {
-				skipped.push({
-					accountIndex: account.appKey,
-					personName: name,
-					personNo,
-					oldJobNumber,
-					reason: `人事系统存在重名（共 ${empByName[name].length} 人），无法确定匹配对象`
-				});
-				continue;
-			}
-			const empList = empByName[name];
-			if (!empList || empList.length === 0) {
-				skipped.push({
-					accountIndex: account.appKey,
-					personName: name,
-					personNo,
-					oldJobNumber,
-					reason: '人事系统未找到同名员工'
-				});
-				continue;
-			}
-
-			const emp = empList[0];
-			const newJobNumber = String(emp.employee_id || '').replace(/-/g, '').trim();
-			if (!newJobNumber) {
-				skipped.push({
-					accountIndex: account.appKey,
-					personName: name,
-					personNo,
-					oldJobNumber,
-					reason: '人事系统员工 employee_id 为空'
-				});
-				continue;
-			}
-			if (oldJobNumber === newJobNumber) continue;
-
-			if (dryRun) {
-				updated.push({
-					accountIndex: account.appKey,
-					personNo,
-					personName: name,
-					oldJobNumber,
-					newJobNumber,
-					employeeId: emp.employee_id,
-					dryRun: true
-				});
-				continue;
-			}
-
-			try {
-				await hikPost(vk, account, tokenInfo, '/team/v1/person/update', {
-					personNo,
-					personName: name,
-					sex: String(person.sex || 0)
-				});
-				updated.push({
-					accountIndex: account.appKey,
-					personNo,
-					personName: name,
-					oldJobNumber,
-					newJobNumber,
-					employeeId: emp.employee_id
-				});
-				await new Promise(r => setTimeout(r, 50));
-			} catch (e) {
-				skipped.push({
-					accountIndex: account.appKey,
-					personName: name,
-					personNo,
-					oldJobNumber,
-					reason: `更新接口调用失败: ${e.message}`
-				});
-			}
-		}
 	}
 
+	// ========== 5. 批量并发更新 hrm-employees ==========
+	const updateBatchSize = 20;
+
+	for (let i = 0; i < toUpdate.length; i += updateBatchSize) {
+		const batch = toUpdate.slice(i, i + updateBatchSize);
+
+		await Promise.all(batch.map(async (u) => {
+			try {
+				await vk.baseDao.update({
+					dbName: 'hrm-employees',
+					whereJson: { _id: u.employeeDocId },
+					dataJson: {
+						personHKNo: u.personNo,
+						update_date: Date.now(),
+						update_id: uid
+					}
+				});
+				updated.push({
+					accountIndex: u.accountIndex,
+					personName: u.personName,
+					personNo: u.personNo,
+					employeeId: u.employeeId,
+					employeeDocId: u.employeeDocId,
+					oldPersonHKNo: u.oldPersonHKNo,
+					newPersonHKNo: u.personNo
+				});
+			} catch (e) {
+				skipped.push({
+					accountIndex: u.accountIndex,
+					personName: u.personName,
+					personNo: u.personNo,
+					employeeId: u.employeeId,
+					oldPersonHKNo: u.oldPersonHKNo,
+					reason: `更新 hrm-employees 失败: ${e.message}`
+				});
+			}
+		}));
+	}
+
+	// ========== 6. 汇总 ==========
 	const summary = {
 		totalUpdated: updated.length,
 		totalSkipped: skipped.length,
-		skipByReason: {}
+		skipByReason: {},
+		dateRange: `${begin} ~ ${end}`
 	};
+
 	skipped.forEach(s => {
 		summary.skipByReason[s.reason] = (summary.skipByReason[s.reason] || 0) + 1;
 	});
 
-	console.log(`[hikSyncJobNumber] 更新 ${updated.length} 人，跳过 ${skipped.length} 人`);
-	return {
-		updated,
-		skipped,
-		summary
-	};
+	console.log(`[hikSyncJobNumber] 日期 ${begin}~${end}，更新 ${updated.length} 人，跳过 ${skipped.length} 人`);
+
+	return { updated, skipped, summary };
 }

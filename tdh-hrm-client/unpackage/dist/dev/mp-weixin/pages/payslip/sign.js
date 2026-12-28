@@ -206,7 +206,7 @@ const _sfc_main = {
         }
       } catch (e) {
         this.$refs.toast.showToast("网络异常");
-        common_vendor.index.__f__("error", "at pages/payslip/sign.vue:299", e);
+        common_vendor.index.__f__("error", "at pages/payslip/sign.vue:300", e);
       } finally {
         this.loading = false;
         if (fromRefresh) {
@@ -382,7 +382,7 @@ const _sfc_main = {
       } catch (e) {
         this.$refs.toast.hide();
         this.$refs.toast.showToast("操作失败");
-        common_vendor.index.__f__("error", "at pages/payslip/sign.vue:496", e);
+        common_vendor.index.__f__("error", "at pages/payslip/sign.vue:497", e);
       }
     },
     getPickerColor(color) {
@@ -664,7 +664,7 @@ const _sfc_main = {
           this.ctx.draw(true);
         },
         fail: (err) => {
-          common_vendor.index.__f__("error", "at pages/payslip/sign.vue:790", "加载历史签名失败", err);
+          common_vendor.index.__f__("error", "at pages/payslip/sign.vue:791", "加载历史签名失败", err);
         }
       });
     },
@@ -821,7 +821,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   }, $data.salaryData ? {} : {}, {
     l: $data.refreshing,
     m: common_vendor.o((...args) => $options.onRefresh && $options.onRefresh(...args), "59"),
-    n: common_vendor.o($options.openSignBoard, "b8"),
+    n: common_vendor.o($options.openSignBoard, "a0"),
     o: common_vendor.p({
       shape: "circle",
       customStyle: {
@@ -834,21 +834,21 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       }
     })
   }) : {
-    p: common_vendor.o(($event) => $options.selectColorEvent("black", "#1A1A1A"), "f2"),
+    p: common_vendor.o(($event) => $options.selectColorEvent("black", "#1A1A1A"), "d8"),
     q: $data.selectColor === "black" ? "/static/other/color_black_selected.png" : "/static/other/color_black.png",
     r: $data.selectColor === "red" ? "/static/other/color_red_selected.png" : "/static/other/color_red.png",
-    s: common_vendor.o((...args) => $options.clear && $options.clear(...args), "f0"),
+    s: common_vendor.o((...args) => $options.clear && $options.clear(...args), "b7"),
     t: $data.lastSignatureUrl,
-    v: common_vendor.o((...args) => $options.previewCanvasImg && $options.previewCanvasImg(...args), "3a"),
+    v: common_vendor.o((...args) => $options.previewCanvasImg && $options.previewCanvasImg(...args), "60"),
     w: $data.lastSignatureUrl,
-    x: common_vendor.o((...args) => $options.undo && $options.undo(...args), "a5"),
+    x: common_vendor.o((...args) => $options.undo && $options.undo(...args), "f8"),
     y: $data.lastSignatureUrl,
-    z: common_vendor.o((...args) => $options.closeSignBoard && $options.closeSignBoard(...args), "a9"),
-    A: common_vendor.o((...args) => $options.submitSign && $options.submitSign(...args), "77"),
-    B: common_vendor.o((...args) => $options.uploadScaleStart && $options.uploadScaleStart(...args), "ae"),
-    C: common_vendor.o((...args) => $options.uploadScaleMove && $options.uploadScaleMove(...args), "1b"),
-    D: common_vendor.o((...args) => $options.uploadScaleEnd && $options.uploadScaleEnd(...args), "72"),
-    E: common_vendor.o($options.getPickerColor, "a5"),
+    z: common_vendor.o((...args) => $options.closeSignBoard && $options.closeSignBoard(...args), "e3"),
+    A: common_vendor.o((...args) => $options.submitSign && $options.submitSign(...args), "52"),
+    B: common_vendor.o((...args) => $options.uploadScaleStart && $options.uploadScaleStart(...args), "1b"),
+    C: common_vendor.o((...args) => $options.uploadScaleMove && $options.uploadScaleMove(...args), "49"),
+    D: common_vendor.o((...args) => $options.uploadScaleEnd && $options.uploadScaleEnd(...args), "c5"),
+    E: common_vendor.o($options.getPickerColor, "da"),
     F: common_vendor.p({
       isShow: $data.showPickerColor,
       bottom: 0

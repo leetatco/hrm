@@ -19,6 +19,12 @@
 			"description": "员工工号唯一标识，不可修改，不允许重复",
 			"trim": "both"
 		},
+		"personHKNo":{
+			"title": "海康成员编号",
+			"bsonType": "string",			
+			"description": "海康成员编号",
+			"trim": "both"
+		},
 		"center_id": {
 			"title": "中心代码",
 			"bsonType": "string",

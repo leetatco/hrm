@@ -72,46 +72,147 @@ class IExcel {
 		})
 	}
 
-	//导入excel  ------ 将二进制转json (file是文件流，typeObj是传给后端的表格字段，suc是成功的回调，err是错误的回调）
+	//导入excel  ------ 将二进制转json (file是文件流，typeObj是传给后端的表格字段，suc是成功的回调，err是错误的回调）		
 	async importExcel(file, typeObj, suc, err) {
-		const data = await this.readFile(file);
-		const workbook = XLSX.read(data, {
-			type: "array",
-			cellText: false, // 禁用富文本格式
-			cellHTML: false, // 禁用 HTML 内容
-			raw: true
-		});
+		const fail = (e) => {
+			console.error("importExcel 失败:", e);
+			if (typeof err === "function") err(e);
+			else vk.alert(e?.message || "导入 Excel 失败", "数据解析失败", "确定");
+		};
 
-		this.parseWorkbook(workbook);
-		const worksheet = workbook.Sheets[workbook.SheetNames[0]];
-		const wkData = XLSX.utils.sheet_to_json(worksheet);
-		let arr = [];
-		console.log("excel原始数据:", wkData);
-		wkData.forEach((item) => {
-			let obj = {};
-			for (let key in typeObj) {
-				let v = typeObj[key];
-				let text = v.text || v.title;
-				let type = v.type;
-				// if (!item.hasOwnProperty(text)) break;						
-				v = item[text] || "";
-				if (type === "text" && vk.pubfn.isNotNull(v)) {
-					v = String(v).trim();
-				}
-				if (type === "number" && vk.pubfn.isNotNull(v)) {
-					v = this.toExcelSerial(v);
-				}
-				obj[key] = v;
+		// 统一去除回车、换行、空格、不间断空格、全角空格
+		const normalizeKey = (str) => String(str ?? "").replace(/[\r\n\s\u00A0\u3000]+/g, "");
+
+		try {
+			const data = await this.readFile(file);
+			const workbook = XLSX.read(data, {
+				type: "array",
+				cellText: false,
+				cellHTML: false,
+				raw: true
+			});
+
+			const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+			if (!worksheet || !worksheet["!ref"]) {
+				return fail(new Error("Excel 工作表为空"));
 			}
-			arr.push(obj);
-		});
-		if (arr.length != 0) {
+
+			const range = XLSX.utils.decode_range(worksheet["!ref"]);
+			const headerRowIndex = range.s.r;
+
+			// 建立 表头名 -> 列号 映射（同时自动忽略表头里的回车换行）
+			const headerMap = {};
+			for (let c = range.s.c; c <= range.e.c; c++) {
+				const cell = worksheet[XLSX.utils.encode_cell({
+					r: headerRowIndex,
+					c
+				})];
+				if (!cell) continue;
+				const rawHeader = (cell.v !== undefined && cell.v !== null) ? cell.v : cell.w;
+				const headerText = normalizeKey(rawHeader);
+				if (headerText) {
+					headerMap[headerText] = c;
+				}
+			}
+
+			const parseErrors = [];
+			const arr = [];
+
+			// 从表头下一行开始逐行读取
+			for (let r = headerRowIndex + 1; r <= range.e.r; r++) {
+				const obj = {};
+				let hasAnyValue = false;
+
+				for (const key in typeObj) {
+					const cfg = typeObj[key];
+					const text = cfg.text || cfg.title;
+					const type = cfg.type;
+
+					const colIdx = headerMap[normalizeKey(text)];
+					if (colIdx === undefined) {
+						obj[key] = "";
+						continue;
+					}
+
+					const cell = worksheet[XLSX.utils.encode_cell({
+						r,
+						c: colIdx
+					})];
+
+					// 空单元格
+					if (!cell || cell.t === "z") {
+						obj[key] = "";
+						continue;
+					}
+
+					// Excel 错误值，如 #N/A、#VALUE!
+					if (cell.t === "e") {
+						parseErrors.push(
+							`第 ${r + 1} 行「${text}」列是 Excel 错误值 "${cell.w || cell.v}"`
+						);
+						obj[key] = "";
+						continue;
+					}
+
+					// ✅ 关键：只读 cell.v / cell.w，完全忽略 cell.c（批注）
+					let raw = (cell.v !== undefined && cell.v !== null) ? cell.v : cell.w;
+					if (raw && typeof raw === "object") {
+						raw = cell.w ?? "";
+					}
+
+					if (vk.pubfn.isNull(raw)) {
+						obj[key] = "";
+						continue;
+					}
+
+					if (type === "text") {
+						obj[key] = String(raw).trim();
+						hasAnyValue = true;
+					} else if (type === "number") {
+						try {
+							const cleanedRaw = typeof raw === "string" ?
+								raw.replace(/[\r\n\s\u00A0\u3000]+/g, "") :
+								raw;
+							obj[key] = this.toExcelSerial(cleanedRaw);
+							hasAnyValue = true;
+						} catch (e) {
+							parseErrors.push(
+								`第 ${r + 1} 行「${text}」列的值 "${raw}" 格式不正确（应为数字或日期）`
+							);
+							obj[key] = "";
+						}
+					} else {
+						obj[key] = raw;
+						hasAnyValue = true;
+					}
+				}
+
+				// 跳过完全空白的行（整行没有任何有效数据）
+				if (hasAnyValue) {
+					arr.push(obj);
+				}
+			}
+
+			// ✅ 只要采集到任何错误，就阻断，绝不调用 suc
+			if (parseErrors.length > 0) {
+				const showMsg = parseErrors.slice(0, 10).join("\n");
+				const more = parseErrors.length > 10 ?
+					`\n...还有 ${parseErrors.length - 10} 条错误` :
+					"";
+				return fail(
+					new Error(`Excel 共发现 ${parseErrors.length} 处格式错误，已取消导入：\n${showMsg}${more}`)
+				);
+			}
+
+			if (arr.length === 0) {
+				return fail(new Error("Excel 中未包含有效数据"));
+			}
+
 			console.log("excel转换后数据:", arr);
-			return new Promise(resolve => {
-				resolve(suc(arr));
-			})
-		} else {
-			err();
+			return await suc(arr);
+
+		} catch (e) {
+			return fail(e);
 		}
 	}
 	//导出excel --------
@@ -143,44 +244,43 @@ class IExcel {
 	}
 
 	toExcelSerial(dateStr) {
-		// 非字符串先兜底：本来就是数字直接返回
-		if (typeof dateStr === 'number') {
-			if (!Number.isFinite(dateStr)) throw new TypeError('数字不合法')
-			return dateStr
+		if (typeof dateStr === "number") {
+			if (!Number.isFinite(dateStr)) throw new TypeError("数字不合法");
+			return dateStr;
 		}
 
-		if (typeof dateStr !== 'string') {
-			throw new TypeError('请输入字符串或数字格式的日期/序列号')
+		if (typeof dateStr !== "string") {
+			throw new TypeError("请输入字符串或数字格式的日期/序列号");
 		}
 
-		const raw = dateStr.trim()
+		const raw = dateStr.replace(/[\r\n\s\u00A0\u3000]+/g, "");
 
-		// ✅ 纯数字字符串（整数或小数，可选前后空格）直接转数字返回
+		if (raw === "") {
+			throw new RangeError(`日期格式不合法: ${dateStr}`);
+		}
+
 		if (/^-?\d+(\.\d+)?$/.test(raw)) {
-			return Number(raw)
+			return Number(raw);
 		}
 
-		// 1. 统一把 / 换成 -，再按 - 拆分
 		const parts = raw
-			.replace(/\//g, '-')
-			.split('-')
+			.replace(/\//g, "-")
+			.split("-")
 			.filter(Boolean)
-			.map(Number)
+			.map(Number);
 
 		if (parts.length !== 3 || parts.some(Number.isNaN)) {
-			throw new RangeError(`日期格式不合法: ${dateStr}`)
+			throw new RangeError(`日期格式不合法: ${dateStr}`);
 		}
 
-		const [y, m, d] = parts
+		const [y, m, d] = parts;
 		if (m < 1 || m > 12 || d < 1 || d > 31) {
-			throw new RangeError(`日期数值越界: ${dateStr}`)
+			throw new RangeError(`日期数值越界: ${dateStr}`);
 		}
 
-		// 2. Excel 基准日（兼容 1900 闰年 bug）
-		const base = Date.UTC(1899, 11, 30)
-		const target = Date.UTC(y, m - 1, d)
-
-		return Math.round((target - base) / 86400000)
+		const base = Date.UTC(1899, 11, 30);
+		const target = Date.UTC(y, m - 1, d);
+		return Math.round((target - base) / 86400000);
 	}
 }
 export function initExcel() {

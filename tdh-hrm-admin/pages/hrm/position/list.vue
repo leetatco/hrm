@@ -164,6 +164,7 @@
 								"key": "position_id",
 								"title": "职位代码",
 								"type": "text",
+								"disabled": true,
 								"width": colWidth
 							},
 							{
@@ -211,7 +212,7 @@
 			};
 		},
 		// 监听 - 页面每次【加载时】执行(如：前进)
-		onLoad(options = {}) {			
+		onLoad(options = {}) {
 			this.options = options;
 			this.init(options);
 		},
@@ -277,11 +278,25 @@
 				});
 			},
 			// 显示添加页面
-			addBtn() {
+			async addBtn() {
 				this.resetForm();
 				this.form1.props.action = 'admin/hrm/position/sys/add';
 				this.form1.props.formType = 'add';
 				this.form1.props.title = '添加';
+
+				const res = await vk.callFunction({
+					url: "common/sys/nextCode/index",
+					title: "生成编码...",
+					data: {
+						dbName: "hrm-positions",
+						fieldName: "position_id",
+						digits: 3
+					}
+				});
+				if (res.code === 0 && res.nextCode) {
+					this.$set(this.form1.data, "position_id", res.nextCode);
+				}
+
 				this.form1.props.show = true;
 			},
 			// 显示修改页面

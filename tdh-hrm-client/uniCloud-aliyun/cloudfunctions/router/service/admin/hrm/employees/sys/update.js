@@ -33,6 +33,7 @@ module.exports = {
 		let {
 			_id,
 			employee_id,
+			personHKNo,
 			center_id,
 			point_id,
 			employee_name,
@@ -183,6 +184,7 @@ module.exports = {
 			id: _id,
 			dataJson: {
 				employee_id,
+				personHKNo,
 				center_id,
 				point_id,
 				employee_name,

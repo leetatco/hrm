@@ -32,6 +32,7 @@ module.exports = {
 		// 获取前端传过来的参数
 		let {
 			employee_id,
+			personHKNo,
 			center_id,
 			point_id,
 			employee_name,
@@ -115,6 +116,7 @@ module.exports = {
 			dbName,
 			dataJson: {
 				employee_id,
+				personHKNo,
 				center_id,
 				point_id,
 				employee_name,

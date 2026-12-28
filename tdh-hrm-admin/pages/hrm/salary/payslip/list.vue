@@ -475,7 +475,7 @@
 								list: "rows",
 								value: "department_name",
 								label: "department_name"
-							},							
+							},
 							showAll: true,
 							actionData: {
 								otherWhereJson: {
@@ -1059,154 +1059,155 @@
 				};
 
 				try {
+					await this.$iexcel.importExcel(
+						file.raw,
+						typeObj,
+						async (res) => {
+								if (!res || res.length === 0) {
+									return vk.alert('Excel中没有数据！');
+								}
 
-					this.$iexcel.importExcel(file.raw, typeObj, async (res) => {
-						if (!res || res.length === 0) {
-							return vk.alert('Excel中没有数据！');
-						}
+								// 1. 数据验证
+								const validationResult = this.validateExcelData(res);
+								if (!validationResult.valid) {
+									return vk.alert(validationResult.message, "数据验证失败", "确定");
+								}
 
-						// 1. 数据验证
-						const validationResult = this.validateExcelData(res);
-						if (!validationResult.valid) {
-							return vk.alert(validationResult.message, "数据验证失败", "确定");
-						}
+								// 2. 提取所有身份证号码
+								const cards = [],
+									keys = [];
+								for (const item of res) {
+									if (item.card) cards.push(item.card);
+									const key = vk.myfn.toFormatDate(item.attendance_ym);
+									item.attendance_ym = key;
+									if (key) keys.push(key);
+								}
 
-						// 2. 提取所有身份证号码
-						const cards = [],
-							keys = [];
-						for (const item of res) {
-							if (item.card) cards.push(item.card);
-							const key = vk.myfn.toFormatDate(item.attendance_ym);
-							item.attendance_ym = key;
-							if (key) keys.push(key);
-						}
+								if (cards.length === 0 || keys.length === 0) {
+									return vk.alert('Excel中没有有效的身份证号码或月份！');
+								}
 
-						if (cards.length === 0 || keys.length === 0) {
-							return vk.alert('Excel中没有有效的身份证号码或月份！');
-						}
-
-						// 删除旧数据
-						let delRes = await vk.callFunction({
-							url: 'admin/hrm/salary/sys/payslip/all/deleteAll',
-							title: '删除中...',
-							data: {
-								cards,
-								keys
-							}
-						})
-
-						if (delRes.code != 0) {
-							return vk.alert(`${attendance_ym}月工资条明细删除失败！`);
-						}
-
-
-
-						// 3. 准备要处理的数据
-						const validData = [];
-						const errorData = [];
-
-						for (const item of res) {
-							console.log(item)
-							//状态
-							const STATUS_MAP = {
-								'未签名': 0,
-								'已签名': 1,
-								'其他': 2
-							};
-							item.status = STATUS_MAP[item.status] ? STATUS_MAP[item.status] : 0;
-
-							// 验证必要字段
-							if (!item.attendance_ym) {
-								errorData.push({
-									item,
-									reason: '时间不能为空'
+								// 删除旧数据
+								let delRes = await vk.callFunction({
+									url: 'admin/hrm/salary/sys/payslip/all/deleteAll',
+									title: '删除中...',
+									data: {
+										cards,
+										keys
+									}
 								});
-								continue;
-							}
-							if (!item.card) {
-								errorData.push({
-									item,
-									reason: '身份证号码不能为空'
-								});
-								continue;
-							}
 
-							//处理保留两位小数
-							item.real_salary = vk.pubfn.toDecimal(item.real_salary, 2);
+								// ✅ BUG 修复：原来这里写了 ${attendance_ym}，但该变量不在作用域
+								if (delRes.code != 0) {
+									return vk.alert(`旧数据删除失败！`, "系统错误", "确定");
+								}
 
-							//修改新增人员和时间									
-							item.update_date = new Date().getTime();
-							item.update_id = vk.getVuex('$user.userInfo._id');
+								// 3. 准备要处理的数据
+								const validData = [];
+								const errorData = [];
 
-							if (vk.pubfn.isNotNull(item.hire_date)) {
-								let utcDate = new Date(Date.UTC(1900, 0, item.hire_date - 1));
-								item.hire_date = utcDate.toISOString().slice(0, 10);
-							}
+								for (const item of res) {
+									const STATUS_MAP = {
+										'未签名': 0,
+										'已签名': 1,
+										'其他': 2
+									};
+									// ✅ BUG 修复：原来写成 STATUS_MAP[item.status] ? ... : 0，值为 0 时也会被误判成 0，虽然结果一样，但语义不清；用 ?? 更严谨
+									item.status = STATUS_MAP[item.status] ?? 0;
 
-							validData.push(item);
-						}
+									if (!item.attendance_ym) {
+										errorData.push({
+											item,
+											reason: '时间不能为空'
+										});
+										continue;
+									}
+									if (!item.card) {
+										errorData.push({
+											item,
+											reason: '身份证号码不能为空'
+										});
+										continue;
+									}
 
-						console.log(validData);
+									item.real_salary = vk.pubfn.toDecimal(item.real_salary, 2);
+									item.update_date = new Date().getTime();
+									item.update_id = vk.getVuex('$user.userInfo._id');
 
-						if (errorData.length > 0) {
-							let errorMsg = errorData.slice(0, 5).map(err =>
-								`姓名: ${err.item.employee_name} - ${err.reason}`
-							).join('\n');
-							if (errorData.length > 5) {
-								errorMsg += `\n...还有${errorData.length - 5}条错误数据`;
-							}
-							vk.confirm(`数据验证失败:\n${errorMsg}`, "是否继续导入数据", "是", "否", async (res) => {
-								if (res.confirm) {
-									// 点击确定按钮后的回调	
-									// 6. 批量处理数据
+									if (vk.pubfn.isNotNull(item.hire_date)) {
+										let utcDate = new Date(Date.UTC(1900, 0, item.hire_date - 1));
+										item.hire_date = utcDate.toISOString().slice(0, 10);
+									}
+
+									validData.push(item);
+								}
+
+								if (errorData.length > 0) {
+									let errorMsg = errorData.slice(0, 5).map(err =>
+										`姓名: ${err.item.employee_name} - ${err.reason}`
+									).join('\n');
+									if (errorData.length > 5) {
+										errorMsg += `\n...还有${errorData.length - 5}条错误数据`;
+									}
+									// ✅ 改名避免遮蔽外层 res（虽然当前没影响，但习惯上要避免）
+									vk.confirm(`数据验证失败:\n${errorMsg}`, "是否继续导入数据", "是", "否", async (
+										confirmRes) => {
+										if (confirmRes.confirm) {
+											vk.toast('开始导入数据...');
+											const result = await vk.callFunction({
+												url: 'admin/hrm/salary/sys/payslip/all/addAll',
+												title: '请求中...',
+												data: {
+													items: validData
+												},
+											});
+
+											if (result.code === 0) {
+												return vk.alert(
+													`导入完成！成功: ${result.id.length}条`,
+													"导入成功", "确定",
+													() => {
+														this.refresh();
+													}
+												);
+											} else {
+												return vk.alert(`导入Excel失败!`, "系统错误", "确定");
+											}
+										}
+									});
+								} else {
 									vk.toast('开始导入数据...');
 									const result = await vk.callFunction({
 										url: 'admin/hrm/salary/sys/payslip/all/addAll',
 										title: '请求中...',
 										data: {
+											cards,
 											items: validData
 										},
 									});
 
 									if (result.code === 0) {
-										let resultMessage =
-											`导入完成！成功: ${result.id.length}条`;
-										return vk.alert(resultMessage, "导入成功", "确定",
+										return vk.alert(
+											`导入完成！成功: ${result.id.length}条`,
+											"导入成功", "确定",
 											() => {
 												this.refresh();
-											})
+											}
+										);
 									} else {
 										return vk.alert(`导入Excel失败!`, "系统错误", "确定");
 									}
-								} else {
-									return;
 								}
-							})
-						} else {
-							vk.toast('开始导入数据...');
-							const result = await vk.callFunction({
-								url: 'admin/hrm/salary/sys/payslip/all/addAll',
-								title: '请求中...',
-								data: {
-									cards,
-									items: validData
-								},
-							});
-
-							if (result.code === 0) {
-								let resultMessage = `导入完成！成功: ${result.id.length}条`;
-								return vk.alert(resultMessage, "导入成功", "确定", () => {
-									this.refresh();
-								})
-							} else {
-								return vk.alert(`导入Excel失败!`, "系统错误", "确定");
+							},
+							// ✅ 关键改动：新增第 4 个参数 err 回调，接收解析阶段的错误（如"没领"这类非数字）
+							(error) => {
+								console.error('Excel 解析失败:', error);
+								vk.alert(error?.message || '导入Excel失败', '数据解析失败', '确定');
 							}
-						}
-					})
+					);
 				} catch (error) {
 					console.error('导入Excel失败:', error);
-					vk.alert(`导入Excel失败: ${error.message}`, "系统错误", "确定");
-					this.fileList = [];
+					vk.alert(`导入Excel失败: ${error?.message || '未知错误'}`, "系统错误", "确定");
 				} finally {
 					this.fileList = [];
 				}
@@ -1260,8 +1261,10 @@
 			},
 			// 搜索
 			async search() {
-				if (this.queryForm1.formData.attendance_ym && this.queryForm1.formData.attendance_ym.length > 0) {
-					this.queryForm1.formData.attendance_ym = [...this.queryForm1.formData.attendance_ym].sort()
+				if (this.queryForm1.formData.attendance_ym && this.queryForm1.formData.attendance_ym
+					.length > 0) {
+					this.queryForm1.formData.attendance_ym = [...this.queryForm1.formData.attendance_ym]
+						.sort()
 				}
 				this.$refs.table1.search();
 			},

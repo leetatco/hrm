@@ -7,7 +7,8 @@
  *   data: {
  *     items: [ ...打卡记录数组... ],
  *     beginDate: '2026-10-14',
- *     endDate: '2026-10-14'
+ *     endDate: '2026-10-14',
+ *     personNos: ['CY0001', 'CY0002']   // 可选；有值则只删除这些人该时间段的旧数据
  *   }
  * })
  */
@@ -31,7 +32,7 @@ module.exports = {
 		let dbName = "hrm-clockin";
 
 		let {
-			items = [], beginDate, endDate
+			items = [], beginDate, endDate, personNos = []
 		} = data;
 
 		if (!Array.isArray(items) || items.length === 0) {
@@ -47,20 +48,33 @@ module.exports = {
 			};
 		}
 
+		// personNos 归一化：只保留非空字符串，去重
+		const personNoList = Array.isArray(personNos) ?
+			[...new Set(personNos.map(s => String(s).trim()).filter(Boolean))] :
+			[];
+
 		// 1. 日期字符串转毫秒时间戳（beginDate 取当天 00:00:00，endDate 取当天 23:59:59）
 		const beginTime = pubFun.dateToTimestamp(beginDate, false);
 		const endTime = pubFun.dateToTimestamp(endDate, true);
 
-		// 2. 删除该时间段内已有的打卡记录（clockintime 是数字时间戳）
+		// 2. 构建删除条件：时间段 + 可选人员范围
+		const whereJson = {
+			clockintime: _.gte(beginTime).lte(endTime)
+		};
+		if (personNoList.length > 0) {
+			whereJson.personNo = _.in(personNoList);
+		}
+
+		// 3. 删除该时间段内（可选：指定人员）已有的打卡记录（clockintime 是数字时间戳）
 		const delRes = await vk.baseDao.delete({
 			dbName,
-			whereJson: {
-				clockintime: _.gte(beginTime).lte(endTime)
-			}
+			whereJson
 		});
-		console.log(`[batchAdd] 删除旧数据 ${delRes} 条`);
+		console.log(
+			`[batchAdd] 删除旧数据 ${delRes} 条，personNos=${personNoList.length > 0 ? personNoList.join(',') : '全部'}`
+			);
 
-		// 3. 批量插入新数据
+		// 4. 批量插入新数据
 		const batchSize = 100;
 		let addCount = 0;
 		for (let i = 0; i < items.length; i += batchSize) {
@@ -72,9 +86,12 @@ module.exports = {
 			addCount += batch.length;
 		}
 
-		res.msg = `删除旧数据，新增 ${addCount} 条`;
+		res.msg = personNoList.length > 0 ?
+			`删除指定人员旧数据 ${delRes} 条，新增 ${addCount} 条` :
+			`删除旧数据 ${delRes} 条，新增 ${addCount} 条`;
 		res.addCount = addCount;
 		res.delCount = delRes;
+		res.personNos = personNoList;
 
 		return res;
 	}

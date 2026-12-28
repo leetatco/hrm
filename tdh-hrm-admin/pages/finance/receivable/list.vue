@@ -46,7 +46,7 @@
 			@selection-change="selectionChange"></vk-data-table>
 
 		<!-- 添加/编辑 -->
-		<vk-data-dialog v-model="form1.props.show" :title="form1.props.title" width="900px" mode="form"
+		<vk-data-dialog v-model="form1.props.show" :title="form1.props.title" width="750px" mode="form"
 			:close-on-click-modal="false">
 			<vk-data-form ref="form1" v-model="form1.data" :rules="form1.props.rules" :action="form1.props.action"
 				:form-type="form1.props.formType" :columns="form1.props.columns" label-width="110px" :inline="true"

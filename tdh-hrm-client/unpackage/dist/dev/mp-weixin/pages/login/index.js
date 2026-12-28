@@ -514,7 +514,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       color: "#2D503E"
     }),
     c: $data.backHomeTop + 6 + "px",
-    d: common_vendor.o((...args) => $options.goHome && $options.goHome(...args), "04"),
+    d: common_vendor.o((...args) => $options.goHome && $options.goHome(...args), "27"),
     e: common_assets._imports_0,
     f: $data.logoMarginTop + "rpx",
     g: common_vendor.p({
@@ -525,7 +525,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         marginRight: "10rpx"
       }
     }),
-    h: common_vendor.o(($event) => $data.form.username = $event, "c8"),
+    h: common_vendor.o(($event) => $data.form.username = $event, "6e"),
     i: common_vendor.p({
       placeholder: "请输入账号",
       clearable: true,
@@ -549,7 +549,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         marginRight: "10rpx"
       }
     }),
-    l: common_vendor.o(($event) => $data.form.password = $event, "c9"),
+    l: common_vendor.o(($event) => $data.form.password = $event, "bd"),
     m: common_vendor.p({
       type: "password",
       placeholder: "请输入密码",
@@ -566,7 +566,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       prop: "password",
       borderBottom: true
     }),
-    o: common_vendor.o($options.handleLogin, "86"),
+    o: common_vendor.o($options.handleLogin, "8e"),
     p: common_vendor.p({
       shape: "circle",
       customStyle: {
@@ -592,7 +592,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       size: "52",
       color: "#ffffff"
     }),
-    w: common_vendor.o((...args) => $options.login_weixin && $options.login_weixin(...args), "af")
+    w: common_vendor.o((...args) => $options.login_weixin && $options.login_weixin(...args), "cd")
   } : {}, {
     x: $data.agreementChecked
   }, $data.agreementChecked ? {
@@ -603,12 +603,12 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     })
   } : {}, {
     z: $data.agreementChecked ? 1 : "",
-    A: common_vendor.o((...args) => $options.showAgreementPopup && $options.showAgreementPopup(...args), "6d"),
-    B: common_vendor.o((...args) => $options.showPrivacyPopup && $options.showPrivacyPopup(...args), "80"),
-    C: common_vendor.o((...args) => $options.toggleAgreement && $options.toggleAgreement(...args), "23"),
+    A: common_vendor.o((...args) => $options.showAgreementPopup && $options.showAgreementPopup(...args), "ca"),
+    B: common_vendor.o((...args) => $options.showPrivacyPopup && $options.showPrivacyPopup(...args), "5b"),
+    C: common_vendor.o((...args) => $options.toggleAgreement && $options.toggleAgreement(...args), "19"),
     D: common_vendor.t($data.agreementTitle),
     E: $data.agreementContent,
-    F: common_vendor.o(($event) => $data.agreementPopupVisible = $event, "20"),
+    F: common_vendor.o(($event) => $data.agreementPopupVisible = $event, "1c"),
     G: common_vendor.p({
       mode: "bottom",
       closeable: true,
@@ -626,9 +626,9 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         marginRight: "12rpx"
       }
     }),
-    I: common_vendor.o((...args) => $options.getPhoneNumber && $options.getPhoneNumber(...args), "0a"),
-    J: common_vendor.o($options.onInputPopupClose, "7c"),
-    K: common_vendor.o(($event) => $data.inputModalVisible = $event, "8b"),
+    I: common_vendor.o((...args) => $options.getPhoneNumber && $options.getPhoneNumber(...args), "e9"),
+    J: common_vendor.o($options.onInputPopupClose, "29"),
+    K: common_vendor.o(($event) => $data.inputModalVisible = $event, "4f"),
     L: common_vendor.p({
       mode: "bottom",
       closeable: true,

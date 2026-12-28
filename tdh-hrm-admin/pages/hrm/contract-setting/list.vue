@@ -193,6 +193,7 @@
 								key: "contract_sign_id",
 								title: "合同代码",
 								type: "text",
+								disabled: true,
 								width: colWidth
 							},
 							{
@@ -299,14 +300,28 @@
 				this.table1.multipleSelection = list;
 			},
 
-			addBtn() {
+			async addBtn() {
 				this.resetForm();
 				this.form1.props.action = 'admin/hrm/contract-sign/sys/setting/add';
 				this.form1.props.formType = 'add';
 				this.form1.props.title = '添加合同配置';
 
+				let fieldName = "contract_sign_id";
+				const res = await vk.callFunction({
+					url: "common/sys/nextCode/index",
+					title: "生成编码...",
+					data: {
+						dbName: "hrm-contract-setting",
+						fieldName,
+						digits: 2
+					}
+				});
+				if (res.code === 0 && res.nextCode) {
+					this.$set(this.form1.data, fieldName, res.nextCode);
+				}
+
 				this.form1.data = {
-					contract_sign_id: "",
+					contract_sign_id: res.nextCode || "",
 					contract_sign_name: "",
 					company_id: "",
 					template_file: "",

@@ -870,6 +870,7 @@
 				transition: transform 0.2s, box-shadow 0.2s;
 
 				&.wechat {
+					border: 2rpx solid var(--color-gold);
 					background: #2D503E;
 				}
 

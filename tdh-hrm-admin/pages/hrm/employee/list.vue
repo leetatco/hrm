@@ -440,6 +440,12 @@
 							"width": colWidth - 100
 						},
 						{
+							"key": "personHKNo",
+							"title": "海康编号",
+							"type": "text",
+							"width": colWidth - 50
+						},
+						{
 							"key": "file_attachments",
 							"title": "证明文件",
 							"type": "html",
@@ -654,6 +660,12 @@
 							"type": "text",
 							"width": colWidth - 100,
 							"mode": "%%"
+						},{
+							"key": "personHKNo",
+							"title": "海康编号",
+							"type": "text",
+							"width": colWidth - 100,
+							"mode": "%%"
 						}
 						// ===== 新增结束 =====
 					]
@@ -741,7 +753,7 @@
 										this.$set(this.form1.data, "birth_date", les.data.birthday);
 									}
 								}
-							},							
+							},
 							// ===== 新增结束 =====
 							{
 								"key": "bank_card",
@@ -1265,6 +1277,12 @@
 										status: 1
 									}
 								}
+							},
+							{
+								"key": "personHKNo",
+								"title": "海康编号",
+								"type": "text",
+								"width": colWidth								
 							},
 							{
 								"key": "avatar",
@@ -2743,6 +2761,11 @@
 							formatter: (val, row, column, index) => {
 								return val == 1 ? '在职' : '离职';
 							}
+						},
+						{
+							"key": "personHKNo",
+							"title": "海康编号",
+							"type": "text"							
 						}
 					],
 					pageIndex: 1,
