@@ -2,9 +2,31 @@
 /*文字颜色*/
 /* 边框颜色 */
 /* 图片加载中颜色 */
-/* 样式保持不变 */
+.dynamic-form-wrapper.data-v-2b16f33b {
+  /* ★ 新增：撑满弹窗高度 + 纵向 flex */
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  /* ★ 修改：form-container 撑满、去掉 padding（移到 form-scroll 里） */
+  /* ★ 新增：真正可滚动的表单区域（小程序里唯一能滚的层） */
+  /* ★ 修改：固定在底部，不随表单滚动 */
+}
 .dynamic-form-wrapper .form-container.data-v-2b16f33b {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+}
+.dynamic-form-wrapper .form-scroll.data-v-2b16f33b {
+  flex: 1;
+  height: 0;
+  min-height: 0;
+  /* 小程序 flex 必加，否则拉不动 */
+  box-sizing: border-box;
   padding: 30rpx;
+  /* 从 form-container 迁移过来 */
+  -webkit-overflow-scrolling: touch;
 }
 .dynamic-form-wrapper .form-group.data-v-2b16f33b {
   margin-bottom: 40rpx;
@@ -18,13 +40,16 @@
   color: #303133;
 }
 .dynamic-form-wrapper .form-buttons.data-v-2b16f33b {
+  flex-shrink: 0;
   display: flex;
   justify-content: center;
   flex-wrap: nowrap;
   gap: 20rpx;
-  margin-top: 40rpx;
-  padding-top: 20rpx;
+  /* 原 margin-top: 40rpx 去掉：滚动区域自己带 padding，不需要额外间距 */
+  padding: 20rpx 30rpx calc(20rpx + env(safe-area-inset-bottom));
   border-top: 1px solid #e4e7ed;
+  background: #FFFFFF;
+  box-shadow: 0 -4rpx 16rpx rgba(0, 0, 0, 0.04);
 }
 .dynamic-form-wrapper .form-buttons .u-button.data-v-2b16f33b {
   margin: 0;

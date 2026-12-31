@@ -60,7 +60,7 @@
 
 		<!-- 底部按钮 -->
 		<view class="dflex-c">
-			<u-button type="primary" @click="handleSubmit" :loading="loading">确定</u-button>
+			<u-button type="primary" @click="handleSubmit" :loading="loading" shape="circle">确定</u-button>
 		</view>
 	</view>
 
@@ -69,7 +69,7 @@
 		<view class="transfer-picker">
 			<view class="picker-header">
 				<text class="picker-title">选择转办人员</text>
-				<u-button type="text" @click="showTransferUserPicker = false">取消</u-button>
+				<u-button type="text" @click="showTransferUserPicker = false" shape="circle">取消</u-button>
 			</view>
 			<u-search v-model="transferSearchKeyword" placeholder="搜索姓名" @search="onTransferSearchTrigger"
 				@clear="onTransferSearchClear" :show-action="false"></u-search>
@@ -86,7 +86,7 @@
 			</scroll-view>
 			<view class="dflex">
 				<u-button type="primary" @click="confirmTransferUser"
-					:custom-style="{ width: '100%', height: '80rpx' }">确定</u-button>
+					:custom-style="{ width: '100%', height: '80rpx' }" shape="circle">确定</u-button>
 			</view>
 		</view>
 	</u-popup>
@@ -96,7 +96,7 @@
 		<view class="transfer-picker">
 			<view class="picker-header">
 				<text class="picker-title">选择加签人员</text>
-				<u-button type="text" @click="showAddSignUserPicker = false">取消</u-button>
+				<u-button type="text" @click="showAddSignUserPicker = false" shape="circle">取消</u-button>
 			</view>
 			<u-search v-model="addSignSearchKeyword" placeholder="搜索姓名" @search="onAddSignSearchTrigger"
 				@clear="onAddSignSearchClear" :show-action="false"></u-search>
@@ -112,7 +112,7 @@
 				</view>
 			</scroll-view>
 			<view class="dflex">
-				<u-button type="primary" @click="confirmAddSignUser"
+				<u-button type="primary" @click="confirmAddSignUser" shape="circle"
 					:custom-style="{ width: '100%', height: '80rpx' }">确定</u-button>
 			</view>
 		</view>

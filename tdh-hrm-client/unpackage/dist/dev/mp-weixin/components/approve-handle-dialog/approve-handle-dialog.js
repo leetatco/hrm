@@ -484,15 +484,17 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     v: common_vendor.o($options.handleSubmit, "e0"),
     w: common_vendor.p({
       type: "primary",
-      loading: $props.loading
+      loading: $props.loading,
+      shape: "circle"
     }),
-    x: common_vendor.o(($event) => $data.showTransferUserPicker = false, "2a"),
+    x: common_vendor.o(($event) => $data.showTransferUserPicker = false, "35"),
     y: common_vendor.p({
-      type: "text"
+      type: "text",
+      shape: "circle"
     }),
-    z: common_vendor.o($options.onTransferSearchTrigger, "04"),
-    A: common_vendor.o($options.onTransferSearchClear, "13"),
-    B: common_vendor.o(($event) => $data.transferSearchKeyword = $event, "13"),
+    z: common_vendor.o($options.onTransferSearchTrigger, "85"),
+    A: common_vendor.o($options.onTransferSearchClear, "f3"),
+    B: common_vendor.o(($event) => $data.transferSearchKeyword = $event, "36"),
     C: common_vendor.p({
       placeholder: "搜索姓名",
       ["show-action"]: false,
@@ -522,28 +524,30 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       text: "暂无匹配人员"
     })
   } : {}, {
-    H: common_vendor.o($options.confirmTransferUser, "3a"),
+    H: common_vendor.o($options.confirmTransferUser, "9b"),
     I: common_vendor.p({
       type: "primary",
       ["custom-style"]: {
         width: "100%",
         height: "80rpx"
-      }
+      },
+      shape: "circle"
     }),
-    J: common_vendor.o(($event) => $data.showTransferUserPicker = $event, "dc"),
+    J: common_vendor.o(($event) => $data.showTransferUserPicker = $event, "d3"),
     K: common_vendor.p({
       mode: "bottom",
       round: 20,
       height: "70%",
       modelValue: $data.showTransferUserPicker
     }),
-    L: common_vendor.o(($event) => $data.showAddSignUserPicker = false, "b1"),
+    L: common_vendor.o(($event) => $data.showAddSignUserPicker = false, "2e"),
     M: common_vendor.p({
-      type: "text"
+      type: "text",
+      shape: "circle"
     }),
-    N: common_vendor.o($options.onAddSignSearchTrigger, "f2"),
-    O: common_vendor.o($options.onAddSignSearchClear, "95"),
-    P: common_vendor.o(($event) => $data.addSignSearchKeyword = $event, "6a"),
+    N: common_vendor.o($options.onAddSignSearchTrigger, "a8"),
+    O: common_vendor.o($options.onAddSignSearchClear, "32"),
+    P: common_vendor.o(($event) => $data.addSignSearchKeyword = $event, "40"),
     Q: common_vendor.p({
       placeholder: "搜索姓名",
       ["show-action"]: false,
@@ -573,15 +577,16 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       text: "暂无匹配人员"
     })
   } : {}, {
-    V: common_vendor.o($options.confirmAddSignUser, "55"),
+    V: common_vendor.o($options.confirmAddSignUser, "d5"),
     W: common_vendor.p({
       type: "primary",
+      shape: "circle",
       ["custom-style"]: {
         width: "100%",
         height: "80rpx"
       }
     }),
-    X: common_vendor.o(($event) => $data.showAddSignUserPicker = $event, "b5"),
+    X: common_vendor.o(($event) => $data.showAddSignUserPicker = $event, "80"),
     Y: common_vendor.p({
       mode: "bottom",
       round: 20,

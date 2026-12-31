@@ -1,279 +1,284 @@
 <template>
 	<view class="dynamic-form-wrapper">
 		<view class="form-container">
-			<u-form ref="uForm" :model="formData" :rules="formRules" label-position="top" label-width="150"
-				:label-style="{ fontSize: '28rpx' }" :error-type="['toast']">
-				<template v-for="(group, groupIndex) in formLayoutGroups" :key="groupIndex">
-					<view class="form-group">
-						<view class="group-title" v-if="group.title">{{ group.title }}</view>
-						<template v-for="field in getGroupFields(group)" :key="field.name">
-							<!-- 文本输入 -->
-							<u-form-item v-if="field.type === 'text'" :label="field.label" :prop="field.name"
-								:required="field.required" class="custom-form-item">
-								<!-- total_minutes 特殊处理：只读展示 -->
-								<view v-if="field.name === 'total_minutes'">
-									{{ vk.myfn.formatMinutes(formData[field.name]) }}
-								</view>
-								<!-- 其他普通文本字段 -->
-								<u-input v-else v-model="formData[field.name]" :placeholder="field.placeholder || '请输入'"
-									:disabled="field.disabled" :type="field.inputType || 'text'"
-									:maxlength="field.maxLength" :clearable="true" />
-							</u-form-item>
 
-							<!-- 数字输入 -->
-							<u-form-item v-else-if="field.type === 'number'" :label="field.label" :prop="field.name"
-								:required="field.required" class="custom-form-item">
-								<u-input v-model="formData[field.name]" :placeholder="field.placeholder || '请输入数字'"
-									:disabled="field.disabled" type="number"
-									@input="(e) => onNumberInput(field.name, e)" :clearable="true" />
-							</u-form-item>
+			<!-- ★ 新增：scroll-view 包裹整张表单，小程序里唯一能滚动的容器 -->
+			<scroll-view scroll-y class="form-scroll">
+				<u-form ref="uForm" :model="formData" :rules="formRules" label-position="top" label-width="150"
+					:label-style="{ fontSize: '28rpx' }" :error-type="['toast']">
+					<template v-for="(group, groupIndex) in formLayoutGroups" :key="groupIndex">
+						<view class="form-group">
+							<view class="group-title" v-if="group.title">{{ group.title }}</view>
+							<template v-for="field in getGroupFields(group)" :key="field.name">
+								<!-- 文本输入 -->
+								<u-form-item v-if="field.type === 'text'" :label="field.label" :prop="field.name"
+									:required="field.required" class="custom-form-item">
+									<!-- total_minutes 特殊处理：只读展示 -->
+									<view v-if="field.name === 'total_minutes'">
+										{{ vk.myfn.formatMinutes(formData[field.name]) }}
+									</view>
+									<!-- 其他普通文本字段 -->
+									<u-input v-else v-model="formData[field.name]" :placeholder="field.placeholder || '请输入'"
+										:disabled="field.disabled" :type="field.inputType || 'text'"
+										:maxlength="field.maxLength" :clearable="true" />
+								</u-form-item>
 
-							<!-- 多选字段 -->
-							<u-form-item v-else-if="isSelectField(field) && field.multiple" :label="field.label"
-								:prop="field.name + '_label'" :required="field.required" class="custom-form-item">
+								<!-- 数字输入 -->
+								<u-form-item v-else-if="field.type === 'number'" :label="field.label" :prop="field.name"
+									:required="field.required" class="custom-form-item">
+									<u-input v-model="formData[field.name]" :placeholder="field.placeholder || '请输入数字'"
+										:disabled="field.disabled" type="number"
+										@input="(e) => onNumberInput(field.name, e)" :clearable="true" />
+								</u-form-item>
 
-								<!-- ★ 直接把整个 field 传进去，让它自己解析 action 和 columns -->
-								<SelectMultiple :modelValue="formData[field.name]"
-									@update:modelValue="val => $set(formData, field.name, val)"
-									:namesValue="formData[field.name + '_label']"
-									@update:namesValue="val => $set(formData, field.name + '_label', val)"
-									:field="field" :disabled="field.disabled" />
-							</u-form-item>
+								<!-- 多选字段 -->
+								<u-form-item v-else-if="isSelectField(field) && field.multiple" :label="field.label"
+									:prop="field.name + '_label'" :required="field.required" class="custom-form-item">
 
-							<!-- 其他普通选择字段（单选 table-select, select, remote-select 等） -->
-							<u-form-item v-else-if="isSelectField(field)" :label="field.label" :prop="field.name"
-								:required="field.required" class="custom-form-item">
-								<u-input v-model="formData[getDisplayKeyForField(field)]" type="select"
-									:placeholder="field.placeholder || '请选择'" :disabled="field.disabled"
-									:clearable="true" @click="showTopSelectPicker(field)" />
-								<u-input v-model="formData[field.name]" type="text" style="display: none" />
-							</u-form-item>
+									<!-- ★ 直接把整个 field 传进去，让它自己解析 action 和 columns -->
+									<SelectMultiple :modelValue="formData[field.name]"
+										@update:modelValue="val => $set(formData, field.name, val)"
+										:namesValue="formData[field.name + '_label']"
+										@update:namesValue="val => $set(formData, field.name + '_label', val)"
+										:field="field" :disabled="field.disabled" />
+								</u-form-item>
 
-							<!-- 多行文本 -->
-							<u-form-item v-else-if="field.type === 'textarea'" :label="field.label" :prop="field.name"
-								:required="field.required" class="custom-form-item textarea-form-item">
-								<u-input v-model="formData[field.name]" :placeholder="field.placeholder || '请输入'"
-									:disabled="field.disabled" :type="field.type"
-									:height="field.rows ? field.rows * 40 : 120" :maxlength="field.maxLength" />
-							</u-form-item>
+								<!-- 其他普通选择字段（单选 table-select, select, remote-select 等） -->
+								<u-form-item v-else-if="isSelectField(field)" :label="field.label" :prop="field.name"
+									:required="field.required" class="custom-form-item">
+									<u-input v-model="formData[getDisplayKeyForField(field)]" type="select"
+										:placeholder="field.placeholder || '请选择'" :disabled="field.disabled"
+										:clearable="true" @click="showTopSelectPicker(field)" />
+									<u-input v-model="formData[field.name]" type="text" style="display: none" />
+								</u-form-item>
 
-							<!-- 日期选择 -->
-							<u-form-item v-else-if="field.type === 'date'" :label="field.label" :prop="field.name"
-								:required="field.required" class="custom-form-item">
-								<u-input v-model="formData[field.name]" type="select"
-									:placeholder="field.placeholder || '请选择日期'" :disabled="field.disabled"
-									:clearable="true" @click="showDatePicker(field)" />
-							</u-form-item>
+								<!-- 多行文本 -->
+								<u-form-item v-else-if="field.type === 'textarea'" :label="field.label" :prop="field.name"
+									:required="field.required" class="custom-form-item textarea-form-item">
+									<u-input v-model="formData[field.name]" :placeholder="field.placeholder || '请输入'"
+										:disabled="field.disabled" :type="field.type"
+										:height="field.rows ? field.rows * 40 : 120" :maxlength="field.maxLength" />
+								</u-form-item>
 
-							<!-- 时间选择 -->
-							<u-form-item v-else-if="field.type === 'time'" :label="field.label" :prop="field.name"
-								:required="field.required" class="custom-form-item">
-								<u-input v-model="formData[field.name]" type="select"
-									:placeholder="field.placeholder || '请选择时间'" :disabled="field.disabled"
-									:clearable="true" @click="showTimePicker(field.name)" />
-							</u-form-item>
+								<!-- 日期选择 -->
+								<u-form-item v-else-if="field.type === 'date'" :label="field.label" :prop="field.name"
+									:required="field.required" class="custom-form-item">
+									<u-input v-model="formData[field.name]" type="select"
+										:placeholder="field.placeholder || '请选择日期'" :disabled="field.disabled"
+										:clearable="true" @click="showDatePicker(field)" />
+								</u-form-item>
 
-							<!-- 文件上传 -->
-							<u-form-item v-else-if="field.type === 'file'" :label="field.label" :prop="field.name"
-								:required="field.required" class="custom-form-item file-form-item">
-								<view class="file-upload-container">
-									<uni-file-picker ref="fileUploadRef" :disabled="field.disabled"
-										:value="formData[field.name]"
-										@input="(val) => onFilePickerInput(val, field.name)"
-										:limit="field.maxCount || 10" :del-icon="true" :auto-upload="false"
-										:disable-preview="true" :dir="fileDir"
-										:file-mediatype="getFileMediaType(field.accept)"
-										@select="(e) => onFileSelect(e, field.name)"
-										@success="(e) => onFileUploadSuccess(e, field.name)" @fail="onFileUploadFail"
-										@delete="(e) => onFileDelete(e, field.name)" />
-									<view class="file-list">
-										<view v-for="(file, index) in formData[field.name]" :key="index"
-											class="file-item">
-											<view class="file-item-inner">
-												<view class="file-info" @click="handleFilePreview(file, field.name)">
-													<u-icon name="file-text" class="file-icon"></u-icon>
-													<text class="file-name">{{ getFileName(file) }}</text>
-													<text class="file-size"
-														v-if="file.size">({{ formatFileSize(file.size) }})</text>
-												</view>
-												<view class="file-actions">
-													<u-button type="primary" size="mini"
-														@click="downloadFile(file)">下载</u-button>
-													<u-button type="text" size="mini" :plain="true"
-														class="margin-left-xs"
-														@click="handleFilePreview(file, field.name)">预览</u-button>
+								<!-- 时间选择 -->
+								<u-form-item v-else-if="field.type === 'time'" :label="field.label" :prop="field.name"
+									:required="field.required" class="custom-form-item">
+									<u-input v-model="formData[field.name]" type="select"
+										:placeholder="field.placeholder || '请选择时间'" :disabled="field.disabled"
+										:clearable="true" @click="showTimePicker(field.name)" />
+								</u-form-item>
+
+								<!-- 文件上传 -->
+								<u-form-item v-else-if="field.type === 'file'" :label="field.label" :prop="field.name"
+									:required="field.required" class="custom-form-item file-form-item">
+									<view class="file-upload-container">
+										<uni-file-picker ref="fileUploadRef" :disabled="field.disabled"
+											:value="formData[field.name]"
+											@input="(val) => onFilePickerInput(val, field.name)"
+											:limit="field.maxCount || 10" :del-icon="true" :auto-upload="false"
+											:disable-preview="true" :dir="fileDir"
+											:file-mediatype="getFileMediaType(field.accept)"
+											@select="(e) => onFileSelect(e, field.name)"
+											@success="(e) => onFileUploadSuccess(e, field.name)" @fail="onFileUploadFail"
+											@delete="(e) => onFileDelete(e, field.name)" />
+										<view class="file-list">
+											<view v-for="(file, index) in formData[field.name]" :key="index"
+												class="file-item">
+												<view class="file-item-inner">
+													<view class="file-info" @click="handleFilePreview(file, field.name)">
+														<u-icon name="file-text" class="file-icon"></u-icon>
+														<text class="file-name">{{ getFileName(file) }}</text>
+														<text class="file-size"
+															v-if="file.size">({{ formatFileSize(file.size) }})</text>
+													</view>
+													<view class="file-actions">
+														<u-button type="primary" size="mini"
+															@click="downloadFile(file)">下载</u-button>
+														<u-button type="text" size="mini" :plain="true"
+															class="margin-left-xs"
+															@click="handleFilePreview(file, field.name)">预览</u-button>
+													</view>
 												</view>
 											</view>
 										</view>
 									</view>
-								</view>
-							</u-form-item>
+								</u-form-item>
 
-							<!-- array<object> 卡片部分 -->
-							<u-form-item v-else-if="field.type === 'array<object>'" :label="field.label"
-								:prop="field.name" :required="field.required" class="custom-form-item array-form-item">
-								<view class="array-container">
-									<view class="array-actions">
-										<u-button type="primary" size="mini" @click="addArrayItem(field)">＋
-											添加</u-button>
-										<u-button v-if="formTypeCode === 'LEAVE_APPLICATION' && field.name === 'items'"
-											type="primary" size="mini" @click="openBatchDatePicker(field)">
-											<u-icon name="calendar" size="25"></u-icon> 批量生成日期
-										</u-button>
-										<u-button v-if="field.showClear !== false" type="error" size="mini"
-											@click="clearArray(field.name)">清空</u-button>
-									</view>
+								<!-- array<object> 卡片部分 -->
+								<u-form-item v-else-if="field.type === 'array<object>'" :label="field.label"
+									:prop="field.name" :required="field.required" class="custom-form-item array-form-item">
+									<view class="array-container">
+										<view class="array-actions">
+											<u-button type="primary" size="mini" @click="addArrayItem(field)">＋
+												添加</u-button>
+											<u-button v-if="formTypeCode === 'LEAVE_APPLICATION' && field.name === 'items'"
+												type="primary" size="mini" @click="openBatchDatePicker(field)">
+												<u-icon name="calendar" size="25"></u-icon> 批量生成日期
+											</u-button>
+											<u-button v-if="field.showClear !== false" type="error" size="mini"
+												@click="clearArray(field.name)">清空</u-button>
+										</view>
 
-									<view class="array-cards">
-										<view v-for="(item, index) in formData[field.name]" :key="index"
-											class="array-card">
-											<view class="card-header">
-												<text class="card-index">第 {{ index + 1 }} 项</text>
-												<view class="card-ops">
-													<u-button
-														v-if="field.showSort !== false && index > 0 && !item.batchGenerated && !formData[field.name][index-1].batchGenerated"
-														type="text" size="mini"
-														@click="moveArrayItem(field.name, index, -1)">上移</u-button>
-													<u-button
-														v-if="field.showSort !== false && index < formData[field.name].length - 1 && !item.batchGenerated && !formData[field.name][index+1].batchGenerated"
-														type="text" size="mini"
-														@click="moveArrayItem(field.name, index, 1)">下移</u-button>
-													<u-button type="text" size="mini" v-if="!item.batchGenerated"
-														@click="removeArrayItem(field.name, index)">删除</u-button>
-													<text class="card-index"
-														v-if="item.batchGenerated">{{index==0?'开始日期':'结束日期'}}</text>
+										<view class="array-cards">
+											<view v-for="(item, index) in formData[field.name]" :key="index"
+												class="array-card">
+												<view class="card-header">
+													<text class="card-index">第 {{ index + 1 }} 项</text>
+													<view class="card-ops">
+														<u-button
+															v-if="field.showSort !== false && index > 0 && !item.batchGenerated && !formData[field.name][index-1].batchGenerated"
+															type="text" size="mini"
+															@click="moveArrayItem(field.name, index, -1)">上移</u-button>
+														<u-button
+															v-if="field.showSort !== false && index < formData[field.name].length - 1 && !item.batchGenerated && !formData[field.name][index+1].batchGenerated"
+															type="text" size="mini"
+															@click="moveArrayItem(field.name, index, 1)">下移</u-button>
+														<u-button type="text" size="mini" v-if="!item.batchGenerated"
+															@click="removeArrayItem(field.name, index)">删除</u-button>
+														<text class="card-index"
+															v-if="item.batchGenerated">{{index==0?'开始日期':'结束日期'}}</text>
+													</view>
+												</view>
+
+												<view class="card-body">
+													<template v-for="subField in field.columns" :key="subField.key">
+														<template v-if="subField.show === false" />
+
+														<!-- 选择类子字段 -->
+														<view class="sub-field" v-else-if="isSubSelectField(subField)">
+															<view class="sub-label">
+																<text v-if="subField.required"
+																	style="color: #f56c6c; margin-right: 4rpx;">*</text>
+																{{ subField.title }}
+															</view>
+															<u-input v-model="item[getDisplayKey(subField)]" type="select"
+																:placeholder="subField.placeholder || '请选择'"
+																:disabled="subField.disabled" size="mini" :clearable="true"
+																@click="showSubRemoteSelect(subField, field.name, index)" />
+														</view>
+
+														<!-- 子字段日期时间选择 -->
+														<view class="sub-field"
+															v-else-if="subField.type === 'date' && subField.dateType === 'datetime'">
+															<view class="sub-label">
+																<text v-if="subField.required"
+																	style="color: #f56c6c; margin-right: 4rpx;">*</text>
+																{{ subField.title }}
+															</view>
+															<u-input v-model="item[subField.key]" type="select"
+																:placeholder="subField.placeholder || '请选择日期'"
+																:disabled="subField.disabled" :clearable="true"
+																@click="showSubDateTimePicker(field.name, index, subField)" />
+														</view>
+
+														<!-- 子字段日期选择 -->
+														<view class="sub-field" v-else-if="subField.type === 'date'">
+															<view class="sub-label">
+																<text v-if="subField.required"
+																	style="color: #f56c6c; margin-right: 4rpx;">*</text>
+																{{ subField.title }}
+															</view>
+															<u-input v-model="item[subField.key]" type="select"
+																:placeholder="subField.placeholder || '请选择日期'"
+																:disabled="subField.disabled" :clearable="true"
+																@click="!isItemBatchDisabled(item, subField.key) && showSubDatePicker(field.name, index, subField)" />
+														</view>
+
+														<!-- 子字段时间范围 -->
+														<view class="sub-field"
+															v-else-if="subField.type === 'time' && subField.isRange">
+															<view class="sub-label">
+																<text v-if="subField.required"
+																	style="color: #f56c6c; margin-right: 4rpx;">*</text>
+																{{ subField.title }}
+															</view>
+															<view class="time-range">
+																<u-input v-model="item[subField.key][0]" type="select"
+																	:placeholder="subField.startPlaceholder || '开始'"
+																	:clearable="true"
+																	@click="!isItemBatchDisabled(item, subField.key) && showSubTimePicker(field.name, index, subField, 'start')" />
+																<text class="range-separator">~</text>
+																<u-input v-model="item[subField.key][1]" type="select"
+																	:placeholder="subField.endPlaceholder || '结束'"
+																	:clearable="true"
+																	@click="!isItemBatchDisabled(item, subField.key) && showSubTimePicker(field.name, index, subField, 'end')" />
+															</view>
+														</view>
+
+														<!-- 普通文本 -->
+														<view class="sub-field" v-else-if="subField.type === 'text'">
+															<view class="sub-label">
+																<text v-if="subField.required"
+																	style="color: #f56c6c; margin-right: 4rpx;">*</text>
+																{{ subField.title }}
+															</view>
+															<u-input v-model="item[subField.key]"
+																:placeholder="subField.placeholder || '请输入'"
+																:disabled="subField.disabled" :type="subField.type"
+																size="mini" :clearable="true" />
+														</view>
+														<!-- 数字子字段 -->
+														<view class="sub-field" v-else-if="subField.type === 'number'">
+															<view class="sub-label">
+																<text v-if="subField.required"
+																	style="color: #f56c6c; margin-right: 4rpx;">*</text>
+																{{ subField.title }}
+															</view>
+															<u-input v-model="item[subField.key]"
+																:placeholder="subField.placeholder || '请输入'"
+																:disabled="subField.disabled" :type="subField.type"
+																@input="(e) => onArrayNumberInput(field.name, index, subField.key, e)"
+																size="mini" :clearable="true" />
+														</view>
+														<!-- 多行文本子字段 -->
+														<view class="sub-field" v-else-if="subField.type === 'textarea'">
+															<view class="sub-label">
+																<text v-if="subField.required"
+																	style="color: #f56c6c; margin-right: 4rpx;">*</text>
+																{{ subField.title }}
+															</view>
+															<u-input v-model="item[subField.key]"
+																:placeholder="subField.placeholder || '请输入'"
+																:disabled="subField.disabled" type="text"
+																:maxlength="subField.maxLength" :clearable="true" />
+														</view>
+													</template>
 												</view>
 											</view>
+										</view>
 
-											<view class="card-body">
-												<template v-for="subField in field.columns" :key="subField.key">
-													<template v-if="subField.show === false" />
-
-													<!-- 选择类子字段 -->
-													<view class="sub-field" v-else-if="isSubSelectField(subField)">
-														<view class="sub-label">
-															<text v-if="subField.required"
-																style="color: #f56c6c; margin-right: 4rpx;">*</text>
-															{{ subField.title }}
-														</view>
-														<u-input v-model="item[getDisplayKey(subField)]" type="select"
-															:placeholder="subField.placeholder || '请选择'"
-															:disabled="subField.disabled" size="mini" :clearable="true"
-															@click="showSubRemoteSelect(subField, field.name, index)" />
-													</view>
-
-													<!-- 子字段日期时间选择 -->
-													<view class="sub-field"
-														v-else-if="subField.type === 'date' && subField.dateType === 'datetime'">
-														<view class="sub-label">
-															<text v-if="subField.required"
-																style="color: #f56c6c; margin-right: 4rpx;">*</text>
-															{{ subField.title }}
-														</view>
-														<u-input v-model="item[subField.key]" type="select"
-															:placeholder="subField.placeholder || '请选择日期'"
-															:disabled="subField.disabled" :clearable="true"
-															@click="showSubDateTimePicker(field.name, index, subField)" />
-													</view>
-
-													<!-- 子字段日期选择 -->
-													<view class="sub-field" v-else-if="subField.type === 'date'">
-														<view class="sub-label">
-															<text v-if="subField.required"
-																style="color: #f56c6c; margin-right: 4rpx;">*</text>
-															{{ subField.title }}
-														</view>
-														<u-input v-model="item[subField.key]" type="select"
-															:placeholder="subField.placeholder || '请选择日期'"
-															:disabled="subField.disabled" :clearable="true"
-															@click="!isItemBatchDisabled(item, subField.key) && showSubDatePicker(field.name, index, subField)" />
-													</view>
-
-													<!-- 子字段时间范围 -->
-													<view class="sub-field"
-														v-else-if="subField.type === 'time' && subField.isRange">
-														<view class="sub-label">
-															<text v-if="subField.required"
-																style="color: #f56c6c; margin-right: 4rpx;">*</text>
-															{{ subField.title }}
-														</view>
-														<view class="time-range">
-															<u-input v-model="item[subField.key][0]" type="select"
-																:placeholder="subField.startPlaceholder || '开始'"
-																:clearable="true"
-																@click="!isItemBatchDisabled(item, subField.key) && showSubTimePicker(field.name, index, subField, 'start')" />
-															<text class="range-separator">~</text>
-															<u-input v-model="item[subField.key][1]" type="select"
-																:placeholder="subField.endPlaceholder || '结束'"
-																:clearable="true"
-																@click="!isItemBatchDisabled(item, subField.key) && showSubTimePicker(field.name, index, subField, 'end')" />
-														</view>
-													</view>
-
-													<!-- 普通文本 -->
-													<view class="sub-field" v-else-if="subField.type === 'text'">
-														<view class="sub-label">
-															<text v-if="subField.required"
-																style="color: #f56c6c; margin-right: 4rpx;">*</text>
-															{{ subField.title }}
-														</view>
-														<u-input v-model="item[subField.key]"
-															:placeholder="subField.placeholder || '请输入'"
-															:disabled="subField.disabled" :type="subField.type"
-															size="mini" :clearable="true" />
-													</view>
-													<!-- 数字子字段 -->
-													<view class="sub-field" v-else-if="subField.type === 'number'">
-														<view class="sub-label">
-															<text v-if="subField.required"
-																style="color: #f56c6c; margin-right: 4rpx;">*</text>
-															{{ subField.title }}
-														</view>
-														<u-input v-model="item[subField.key]"
-															:placeholder="subField.placeholder || '请输入'"
-															:disabled="subField.disabled" :type="subField.type"
-															@input="(e) => onArrayNumberInput(field.name, index, subField.key, e)"
-															size="mini" :clearable="true" />
-													</view>
-													<!-- 多行文本子字段 -->
-													<view class="sub-field" v-else-if="subField.type === 'textarea'">
-														<view class="sub-label">
-															<text v-if="subField.required"
-																style="color: #f56c6c; margin-right: 4rpx;">*</text>
-															{{ subField.title }}
-														</view>
-														<u-input v-model="item[subField.key]"
-															:placeholder="subField.placeholder || '请输入'"
-															:disabled="subField.disabled" type="text"
-															:maxlength="subField.maxLength" :clearable="true" />
-													</view>
-												</template>
-											</view>
+										<view v-if="!formData[field.name] || formData[field.name].length === 0"
+											class="array-empty">
+											<u-empty text="暂无数据" mode="list"></u-empty>
 										</view>
 									</view>
+								</u-form-item>
+							</template>
+						</view>
+					</template>
+				</u-form>
+			</scroll-view>
+			<!-- ★ 结束 scroll-view -->
 
-									<view v-if="!formData[field.name] || formData[field.name].length === 0"
-										class="array-empty">
-										<u-empty text="暂无数据" mode="list"></u-empty>
-									</view>
-								</view>
-							</u-form-item>
-						</template>
-					</view>
-				</template>
-			</u-form>
-
-			<!-- 按钮区域 -->
+			<!-- 按钮区域：固定在底部，不随表单滚动 -->
 			<view class="form-buttons">
-				<u-button @click="handleCancel">取消</u-button>
+				<u-button @click="handleCancel" shape="circle">取消</u-button>
 				<u-button v-if="!butVisible" type="primary" :loading="saveLoadingLocal"
-					@click="handleSave()">保存</u-button>
+					@click="handleSave()" shape="circle">保存</u-button>
 				<u-button v-if="butVisible" type="info" :loading="simulateLoadingLocal"
-					@click="handleSimulate">流程</u-button>
+					@click="handleSimulate" shape="circle">流程</u-button>
 				<u-button v-if="butVisible" type="primary" :loading="saveLoadingLocal"
-					@click="handleSave('draft')">草稿</u-button>
+					@click="handleSave('draft')" shape="circle">草稿</u-button>
 				<u-button v-if="butVisible" type="success" :loading="submitLoadingLocal"
-					@click="handleSubmit">提交</u-button>
+					@click="handleSubmit" shape="circle">提交</u-button>
 			</view>
 		</view>
 
@@ -1921,10 +1926,29 @@
 </script>
 
 <style lang="scss" scoped>
-	/* 样式保持不变 */
 	.dynamic-form-wrapper {
+		/* ★ 新增：撑满弹窗高度 + 纵向 flex */
+		height: 100%;
+		display: flex;
+		flex-direction: column;
+
+		/* ★ 修改：form-container 撑满、去掉 padding（移到 form-scroll 里） */
 		.form-container {
-			padding: 30rpx;
+			height: 100%;
+			display: flex;
+			flex-direction: column;
+			overflow: hidden;
+			padding: 0;
+		}
+
+		/* ★ 新增：真正可滚动的表单区域（小程序里唯一能滚的层） */
+		.form-scroll {
+			flex: 1;
+			height: 0;
+			min-height: 0;                 /* 小程序 flex 必加，否则拉不动 */
+			box-sizing: border-box;
+			padding: 30rpx;                /* 从 form-container 迁移过来 */
+			-webkit-overflow-scrolling: touch;
 		}
 
 		.form-group {
@@ -1940,14 +1964,18 @@
 			}
 		}
 
+		/* ★ 修改：固定在底部，不随表单滚动 */
 		.form-buttons {
+			flex-shrink: 0;
 			display: flex;
 			justify-content: center;
 			flex-wrap: nowrap;
 			gap: 20rpx;
-			margin-top: 40rpx;
-			padding-top: 20rpx;
+			/* 原 margin-top: 40rpx 去掉：滚动区域自己带 padding，不需要额外间距 */
+			padding: 20rpx 30rpx calc(20rpx + env(safe-area-inset-bottom));
 			border-top: 1px solid #e4e7ed;
+			background: #FFFFFF;
+			box-shadow: 0 -4rpx 16rpx rgba(0, 0, 0, 0.04);
 
 			.u-button {
 				margin: 0;

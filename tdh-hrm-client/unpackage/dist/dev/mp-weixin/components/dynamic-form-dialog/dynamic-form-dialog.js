@@ -213,7 +213,7 @@ const _sfc_main = {
           try {
             this.$refs.uForm.clearValidate([fieldName, fieldName + "_label"]);
           } catch (e) {
-            common_vendor.index.__f__("warn", "at components/dynamic-form-dialog/dynamic-form-dialog.vue:613", "clearValidate error", e);
+            common_vendor.index.__f__("warn", "at components/dynamic-form-dialog/dynamic-form-dialog.vue:618", "clearValidate error", e);
           }
         }
       });
@@ -244,7 +244,7 @@ const _sfc_main = {
             }
           }
         } catch (e) {
-          common_vendor.index.__f__("error", "at components/dynamic-form-dialog/dynamic-form-dialog.vue:645", `加载字段 ${field.name} 默认标签失败`, e);
+          common_vendor.index.__f__("error", "at components/dynamic-form-dialog/dynamic-form-dialog.vue:650", `加载字段 ${field.name} 默认标签失败`, e);
         }
       }
     },
@@ -393,7 +393,7 @@ const _sfc_main = {
           this.subRemote.total = res.total || 0;
         }
       } catch (e) {
-        common_vendor.index.__f__("error", "at components/dynamic-form-dialog/dynamic-form-dialog.vue:812", "获取远程选项失败", e);
+        common_vendor.index.__f__("error", "at components/dynamic-form-dialog/dynamic-form-dialog.vue:817", "获取远程选项失败", e);
       } finally {
         this.subRemote.loading = false;
       }
@@ -420,7 +420,7 @@ const _sfc_main = {
           this.subRemote.cascaderData.companies = companies;
         }
       } catch (e) {
-        common_vendor.index.__f__("error", "at components/dynamic-form-dialog/dynamic-form-dialog.vue:839", "获取级联数据失败", e);
+        common_vendor.index.__f__("error", "at components/dynamic-form-dialog/dynamic-form-dialog.vue:844", "获取级联数据失败", e);
       } finally {
         this.subRemote.loading = false;
       }
@@ -1258,7 +1258,7 @@ const _sfc_main = {
         });
       } catch (error) {
         common_vendor.index.hideLoading();
-        common_vendor.index.__f__("error", "at components/dynamic-form-dialog/dynamic-form-dialog.vue:1669", "文件上传失败:", error);
+        common_vendor.index.__f__("error", "at components/dynamic-form-dialog/dynamic-form-dialog.vue:1674", "文件上传失败:", error);
         common_vendor.index.showToast({
           title: "上传失败: " + (error.message || "未知错误"),
           icon: "none"
@@ -1272,10 +1272,10 @@ const _sfc_main = {
       return parts[parts.length - 1];
     },
     onFileUploadSuccess(e, fieldName) {
-      common_vendor.index.__f__("log", "at components/dynamic-form-dialog/dynamic-form-dialog.vue:1683", "文件上传成功回调:", e);
+      common_vendor.index.__f__("log", "at components/dynamic-form-dialog/dynamic-form-dialog.vue:1688", "文件上传成功回调:", e);
     },
     onFileUploadFail(err) {
-      common_vendor.index.__f__("error", "at components/dynamic-form-dialog/dynamic-form-dialog.vue:1686", "文件上传失败:", err);
+      common_vendor.index.__f__("error", "at components/dynamic-form-dialog/dynamic-form-dialog.vue:1691", "文件上传失败:", err);
       common_vendor.index.showToast({
         title: "上传失败",
         icon: "none"
@@ -1304,7 +1304,7 @@ const _sfc_main = {
           icon: "success"
         });
       } catch (error) {
-        common_vendor.index.__f__("error", "at components/dynamic-form-dialog/dynamic-form-dialog.vue:1714", "删除文件失败:", error);
+        common_vendor.index.__f__("error", "at components/dynamic-form-dialog/dynamic-form-dialog.vue:1719", "删除文件失败:", error);
         common_vendor.index.showToast({
           title: "删除失败",
           icon: "none"
@@ -1996,70 +1996,77 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       },
       ["error-type"]: ["toast"]
     }),
-    d: common_vendor.o($options.handleCancel, "63"),
-    e: !$props.butVisible
+    d: common_vendor.o($options.handleCancel, "69"),
+    e: common_vendor.p({
+      shape: "circle"
+    }),
+    f: !$props.butVisible
   }, !$props.butVisible ? {
-    f: common_vendor.o(($event) => $options.handleSave(), "bb"),
-    g: common_vendor.p({
+    g: common_vendor.o(($event) => $options.handleSave(), "44"),
+    h: common_vendor.p({
       type: "primary",
-      loading: $data.saveLoadingLocal
+      loading: $data.saveLoadingLocal,
+      shape: "circle"
     })
   } : {}, {
-    h: $props.butVisible
+    i: $props.butVisible
   }, $props.butVisible ? {
-    i: common_vendor.o($options.handleSimulate, "60"),
-    j: common_vendor.p({
+    j: common_vendor.o($options.handleSimulate, "5a"),
+    k: common_vendor.p({
       type: "info",
-      loading: $data.simulateLoadingLocal
+      loading: $data.simulateLoadingLocal,
+      shape: "circle"
     })
   } : {}, {
-    k: $props.butVisible
+    l: $props.butVisible
   }, $props.butVisible ? {
-    l: common_vendor.o(($event) => $options.handleSave("draft"), "d4"),
-    m: common_vendor.p({
+    m: common_vendor.o(($event) => $options.handleSave("draft"), "f9"),
+    n: common_vendor.p({
       type: "primary",
-      loading: $data.saveLoadingLocal
+      loading: $data.saveLoadingLocal,
+      shape: "circle"
     })
   } : {}, {
-    n: $props.butVisible
+    o: $props.butVisible
   }, $props.butVisible ? {
-    o: common_vendor.o($options.handleSubmit, "d2"),
-    p: common_vendor.p({
+    p: common_vendor.o($options.handleSubmit, "9f"),
+    q: common_vendor.p({
       type: "success",
-      loading: $data.submitLoadingLocal
+      loading: $data.submitLoadingLocal,
+      shape: "circle"
     })
   } : {}, {
-    q: common_vendor.o($options.onDateConfirm, "91"),
-    r: common_vendor.o(($event) => $data.datePickerShow = $event, "ef"),
-    s: common_vendor.p({
+    r: common_vendor.o($options.onDateConfirm, "07"),
+    s: common_vendor.o(($event) => $data.datePickerShow = $event, "3f"),
+    t: common_vendor.p({
       mode: "time",
       params: $data.datePickerParams,
       modelValue: $data.datePickerShow
     }),
-    t: common_vendor.o($options.onTimeConfirm, "a7"),
-    v: common_vendor.o(($event) => $data.timePickerShow = $event, "4b"),
-    w: common_vendor.p({
+    v: common_vendor.o($options.onTimeConfirm, "de"),
+    w: common_vendor.o(($event) => $data.timePickerShow = $event, "79"),
+    x: common_vendor.p({
       mode: "time",
       params: $data.timePickerParams,
       modelValue: $data.timePickerShow
     }),
-    x: common_vendor.t($data.subRemote.currentField && $data.subRemote.currentField.label || "请选择"),
-    y: common_vendor.o(($event) => $data.subRemoteSelectVisible = false, "60"),
-    z: common_vendor.p({
+    y: common_vendor.t($data.subRemote.currentField && $data.subRemote.currentField.label || "请选择"),
+    z: common_vendor.o(($event) => $data.subRemoteSelectVisible = false, "e5"),
+    A: common_vendor.p({
       name: "close",
       size: "32",
       color: "#909399"
     }),
-    A: $data.subRemote.mode === "single"
+    B: $data.subRemote.mode === "single"
   }, $data.subRemote.mode === "single" ? common_vendor.e({
-    B: common_vendor.o($options.onSubRemoteSearch, "00"),
-    C: common_vendor.o(($event) => $data.subRemote.keyword = $event, "a4"),
-    D: common_vendor.p({
+    C: common_vendor.o($options.onSubRemoteSearch, "e6"),
+    D: common_vendor.o(($event) => $data.subRemote.keyword = $event, "35"),
+    E: common_vendor.p({
       placeholder: "输入关键词搜索",
       ["show-action"]: false,
       modelValue: $data.subRemote.keyword
     }),
-    E: common_vendor.f($data.subRemote.options, (item, k0, i0) => {
+    F: common_vendor.f($data.subRemote.options, (item, k0, i0) => {
       return common_vendor.e({
         a: common_vendor.t(item.label),
         b: item.value === $data.subRemote.selectedValue
@@ -2075,23 +2082,23 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         f: common_vendor.o(($event) => $options.selectSubRemoteItem(item), item.value)
       });
     }),
-    F: $data.subRemote.loading
+    G: $data.subRemote.loading
   }, $data.subRemote.loading ? {
-    G: common_vendor.p({
+    H: common_vendor.p({
       mode: "circle",
       size: "30"
     })
   } : {}, {
-    H: !$data.subRemote.loading && $data.subRemote.options.length === 0
+    I: !$data.subRemote.loading && $data.subRemote.options.length === 0
   }, !$data.subRemote.loading && $data.subRemote.options.length === 0 ? {} : {}) : $data.subRemote.mode === "cascader" ? common_vendor.e({
-    J: $data.subRemote.loading
+    K: $data.subRemote.loading
   }, $data.subRemote.loading ? {
-    K: common_vendor.p({
+    L: common_vendor.p({
       mode: "circle",
       size: "30"
     })
   } : {}, {
-    L: common_vendor.f($data.subRemote.cascaderData.companies, (company, k0, i0) => {
+    M: common_vendor.f($data.subRemote.cascaderData.companies, (company, k0, i0) => {
       return common_vendor.e({
         a: common_vendor.t(company.label),
         b: company.children && company.children.length
@@ -2108,10 +2115,10 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         g: common_vendor.o(($event) => $options.selectCascaderCompany(company), company.value)
       });
     }),
-    M: common_vendor.t($data.subRemote.cascaderData.selectedCompany ? $data.subRemote.cascaderData.selectedCompany.label : "选择部门"),
-    N: $data.subRemote.cascaderData.selectedCompany
+    N: common_vendor.t($data.subRemote.cascaderData.selectedCompany ? $data.subRemote.cascaderData.selectedCompany.label : "选择部门"),
+    O: $data.subRemote.cascaderData.selectedCompany
   }, $data.subRemote.cascaderData.selectedCompany ? {
-    O: common_vendor.f($data.subRemote.cascaderData.selectedCompany.children, (dept, k0, i0) => {
+    P: common_vendor.f($data.subRemote.cascaderData.selectedCompany.children, (dept, k0, i0) => {
       return common_vendor.e({
         a: common_vendor.t(dept.label),
         b: ($data.subRemote.cascaderData.selectedDept && $data.subRemote.cascaderData.selectedDept.value) === dept.value
@@ -2129,64 +2136,64 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       });
     })
   } : {}) : {}, {
-    I: $data.subRemote.mode === "cascader",
-    P: common_vendor.o(($event) => $data.subRemoteSelectVisible = $event, "f5"),
-    Q: common_vendor.p({
+    J: $data.subRemote.mode === "cascader",
+    Q: common_vendor.o(($event) => $data.subRemoteSelectVisible = $event, "34"),
+    R: common_vendor.p({
       mode: "bottom",
       height: "70%",
       ["border-radius"]: "20",
       modelValue: $data.subRemoteSelectVisible
     }),
-    R: common_vendor.o($options.onSubDateConfirm, "7a"),
-    S: common_vendor.o(($event) => $data.subDatePickerShow[$data.currentSubDateInfo.fieldName + "_" + $data.currentSubDateInfo.itemIndex + "_" + ($data.currentSubDateInfo.subField ? $data.currentSubDateInfo.subField.key : "")] = $event, "be"),
-    T: common_vendor.p({
+    S: common_vendor.o($options.onSubDateConfirm, "e6"),
+    T: common_vendor.o(($event) => $data.subDatePickerShow[$data.currentSubDateInfo.fieldName + "_" + $data.currentSubDateInfo.itemIndex + "_" + ($data.currentSubDateInfo.subField ? $data.currentSubDateInfo.subField.key : "")] = $event, "a8"),
+    U: common_vendor.p({
       mode: "time",
       params: $data.subDatePickerParams,
       modelValue: $data.subDatePickerShow[$data.currentSubDateInfo.fieldName + "_" + $data.currentSubDateInfo.itemIndex + "_" + ($data.currentSubDateInfo.subField ? $data.currentSubDateInfo.subField.key : "")]
     }),
-    U: common_vendor.o($options.onSubDateTimeConfirm, "a4"),
-    V: common_vendor.o(($event) => $data.subDateTimePickerShow[$data.currentSubDateTimeInfo.fieldName + "_" + $data.currentSubDateTimeInfo.itemIndex + "_" + ($data.currentSubDateTimeInfo.subField ? $data.currentSubDateTimeInfo.subField.key : "")] = $event, "32"),
-    W: common_vendor.p({
+    V: common_vendor.o($options.onSubDateTimeConfirm, "ce"),
+    W: common_vendor.o(($event) => $data.subDateTimePickerShow[$data.currentSubDateTimeInfo.fieldName + "_" + $data.currentSubDateTimeInfo.itemIndex + "_" + ($data.currentSubDateTimeInfo.subField ? $data.currentSubDateTimeInfo.subField.key : "")] = $event, "35"),
+    X: common_vendor.p({
       mode: "time",
       params: $data.subDateTimePickerParams,
       modelValue: $data.subDateTimePickerShow[$data.currentSubDateTimeInfo.fieldName + "_" + $data.currentSubDateTimeInfo.itemIndex + "_" + ($data.currentSubDateTimeInfo.subField ? $data.currentSubDateTimeInfo.subField.key : "")]
     }),
-    X: common_vendor.o($options.onSubTimeConfirm, "47"),
-    Y: common_vendor.o(($event) => $data.subTimePickerShow[$data.currentSubTimeInfo.fieldName + "_" + $data.currentSubTimeInfo.itemIndex + "_" + ($data.currentSubTimeInfo.subField ? $data.currentSubTimeInfo.subField.key : "") + "_" + $data.currentSubTimeInfo.range] = $event, "a0"),
-    Z: common_vendor.p({
+    Y: common_vendor.o($options.onSubTimeConfirm, "d5"),
+    Z: common_vendor.o(($event) => $data.subTimePickerShow[$data.currentSubTimeInfo.fieldName + "_" + $data.currentSubTimeInfo.itemIndex + "_" + ($data.currentSubTimeInfo.subField ? $data.currentSubTimeInfo.subField.key : "") + "_" + $data.currentSubTimeInfo.range] = $event, "80"),
+    aa: common_vendor.p({
       mode: "time",
       params: $data.subTimePickerParams,
       modelValue: $data.subTimePickerShow[$data.currentSubTimeInfo.fieldName + "_" + $data.currentSubTimeInfo.itemIndex + "_" + ($data.currentSubTimeInfo.subField ? $data.currentSubTimeInfo.subField.key : "") + "_" + $data.currentSubTimeInfo.range]
     }),
-    aa: common_vendor.o(($event) => $options.onBatchDatePickerShow("start"), "6e"),
-    ab: common_vendor.o(($event) => $data.batchStartDate = $event, "6c"),
-    ac: common_vendor.p({
+    ab: common_vendor.o(($event) => $options.onBatchDatePickerShow("start"), "4a"),
+    ac: common_vendor.o(($event) => $data.batchStartDate = $event, "4e"),
+    ad: common_vendor.p({
       type: "select",
       placeholder: "请选择",
       modelValue: $data.batchStartDate
     }),
-    ad: common_vendor.o(($event) => $options.onBatchDatePickerShow("end"), "3d"),
-    ae: common_vendor.o(($event) => $data.batchEndDate = $event, "81"),
-    af: common_vendor.p({
+    ae: common_vendor.o(($event) => $options.onBatchDatePickerShow("end"), "fb"),
+    af: common_vendor.o(($event) => $data.batchEndDate = $event, "5e"),
+    ag: common_vendor.p({
       type: "select",
       placeholder: "请选择",
       modelValue: $data.batchEndDate
     }),
-    ag: common_vendor.o(($event) => $data.showBatchDatePicker = false, "a4"),
-    ah: common_vendor.o($options.generateBatchDates, "55"),
-    ai: common_vendor.p({
+    ah: common_vendor.o(($event) => $data.showBatchDatePicker = false, "92"),
+    ai: common_vendor.o($options.generateBatchDates, "eb"),
+    aj: common_vendor.p({
       type: "primary"
     }),
-    aj: common_vendor.o(($event) => $data.showBatchDatePicker = $event, "79"),
-    ak: common_vendor.p({
+    ak: common_vendor.o(($event) => $data.showBatchDatePicker = $event, "bf"),
+    al: common_vendor.p({
       mode: "bottom",
       ["border-radius"]: "20",
       closeable: true,
       modelValue: $data.showBatchDatePicker
     }),
-    al: common_vendor.o($options.onBatchDateConfirm, "08"),
-    am: common_vendor.o(($event) => $data.batchPickerShow = $event, "69"),
-    an: common_vendor.p({
+    am: common_vendor.o($options.onBatchDateConfirm, "07"),
+    an: common_vendor.o(($event) => $data.batchPickerShow = $event, "1a"),
+    ao: common_vendor.p({
       mode: "time",
       params: $data.batchDatePickerParams,
       modelValue: $data.batchPickerShow

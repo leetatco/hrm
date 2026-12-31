@@ -23,7 +23,7 @@
 					v-if="$hasRole('admin') || $hasPermission('hrm-attendance-delete')"
 					:disabled="table1.multipleSelection.length === 0" @click="batchDelete">批量删除</el-button>
 				<!-- ★ 同步海康人员编号 -->
-				<el-button type="warning" size="small" icon="el-icon-refresh" v-if="$hasRole('admin')"
+				<el-button type="warning" size="small" icon="el-icon-refresh" v-if="$hasRole('admin') || $hasPermission('hrm-attendance-add')"
 					@click="openSyncJobNumberDialog">同步海康人员编号</el-button>
 			</el-row>
 		</view>
@@ -50,14 +50,34 @@
 					<vk-data-input-date-time v-model="importForm.data.clockintime"
 						type="daterange"></vk-data-input-date-time>
 				</el-form-item>
-				<el-form-item label="海康编号">
-					<el-input v-model="importForm.data.personNo" placeholder="请输入海康编号（多个用英文逗号分隔,留空表示全部）"
-						clearable></el-input>
+				<el-form-item label="海康编号" required>
+					<vk-data-input-table-select v-model="importForm.data.personNo"
+						action="admin/hrm/employees/sys/getPersonNoList" placeholder="选择海康编号(可多选)" multiple :columns="[
+					    { key: 'employee_name', title: '员工姓名', type: 'text', nameKey: true },
+					    { key: 'personHKNo', title: '海康编号', type: 'text', idKey: true },
+						{ key: 'departments.department_name', title: '部门名称', type: 'text' },
+					    { key: 'companys.company_name', title: '公司名称', type: 'text' }						
+					  ]"></vk-data-input-table-select>
 				</el-form-item>
 			</el-form>
 			<view slot="footer" class="dialog-footer">
 				<el-button @click="importForm.props.show = false">取 消</el-button>
 				<el-button type="primary" :loading="importForm.props.loading" @click="importHKDates">确 定</el-button>
+			</view>
+		</vk-data-dialog>
+
+		<!-- ★ 导入结果弹窗（未匹配人员提示） -->
+		<vk-data-dialog v-model="importResultForm.props.show" title="导入结果" width="900px" mode="form"
+			:close-on-click-modal="false">
+			<el-alert :title="importResultForm.summary" type="warning" :closable="false"
+				style="margin-bottom:12px;"></el-alert>
+			<el-table :data="importResultForm.unmatched" border size="mini" max-height="400">
+				<el-table-column prop="personName" label="姓名" width="140"></el-table-column>
+				<el-table-column prop="personNo" label="海康personNo" width="180"></el-table-column>
+				<el-table-column prop="count" label="打卡记录数" width="120"></el-table-column>
+			</el-table>
+			<view slot="footer" class="dialog-footer">
+				<el-button type="primary" @click="importResultForm.props.show = false">知道了</el-button>
 			</view>
 		</vk-data-dialog>
 
@@ -67,8 +87,10 @@
 			<el-form label-width="120px">
 				<el-form-item label="同步说明">
 					<view style="color:#909399;font-size:12px;line-height:1.6;">
-						从海康拉取指定日期的打卡记录，按 personName 匹配人事员工，把打卡记录中的 personNo 写入 hrm-employees.personHKNo。
-						重名或冲突会跳过并提示，留空日期默认取前一天。
+						从本地 hrm-clockin 抓取 employee_id 为空的打卡记录，按 personName 匹配人事员工，
+						把 personNo 写入 hrm-employees.personHKNo，并回填这些打卡记录的员工/公司/部门信息。
+						人事系统重名时，若员工 personHKNo 与打卡 personNo 一致则放行匹配；否则跳过并提示。
+						日期留空表示处理全部空记录。
 					</view>
 				</el-form-item>
 				<el-form-item label="打卡日期">
@@ -76,8 +98,15 @@
 						type="daterange"></vk-data-input-date-time>
 				</el-form-item>
 				<el-form-item label="人员姓名">
-					<el-input v-model="syncJobForm.data.personNames" placeholder="请输入人员姓名（多个用英文逗号分隔，留空表示全体）"
-						clearable></el-input>
+					<vk-data-input-table-select v-model="importForm.data.personNames"
+						action="admin/hrm/employees/sys/getList" placeholder="选择人员姓名(可多选)" multiple :columns="[							    
+								{ key: 'employee_name', title: '员工姓名', type: 'text', nameKey: true },
+							    { key: 'employee_name', title: '员工姓名', type: 'text', idKey: true, show:['none']},
+								{ key: 'departments.department_name', title: '部门名称', type: 'text' },
+							    { key: 'companys.company_name', title: '公司名称', type: 'text' }						
+							  ]" :queryColumns="[
+							{ key: 'employee_name', title: '员工姓名', type: 'text', mode: '%%' },
+						]"></vk-data-input-table-select>
 				</el-form-item>
 				<el-form-item label="预演模式">
 					<el-switch v-model="syncJobForm.data.dryRun"></el-switch>
@@ -98,12 +127,11 @@
 			<el-alert :title="syncResultForm.summary.title" type="info" :closable="false"
 				style="margin-bottom:12px;"></el-alert>
 			<el-table :data="syncResultForm.skipped" border size="mini" max-height="400">
-				<el-table-column prop="accountIndex" label="海康账号" width="160"></el-table-column>
 				<el-table-column prop="personName" label="姓名" width="110"></el-table-column>
 				<el-table-column prop="personNo" label="海康personNo" width="150"></el-table-column>
 				<el-table-column prop="employeeId" label="员工工号" width="120"></el-table-column>
 				<el-table-column prop="oldPersonHKNo" label="原personHKNo" width="150"></el-table-column>
-				<el-table-column prop="reason" label="跳过原因" min-width="260"></el-table-column>
+				<el-table-column prop="reason" label="跳过原因" min-width="260"></el-table-column>				
 			</el-table>
 			<view slot="footer" class="dialog-footer">
 				<el-button type="primary" @click="syncResultForm.props.show = false">知道了</el-button>
@@ -150,7 +178,7 @@
 							title: "员工姓名",
 							type: "text",
 							width: colWidth - 100,
-							formatter: (val, row) => row.employees ? row.employees.employee_name : ''
+							formatter: (val, row) => row.employees ? row.employees.employee_name : val
 						},
 						{
 							key: "clockintime",
@@ -218,9 +246,14 @@
 					formData: {},
 					columns: [{
 							key: "employee_id",
-							title: "工号",
+							title: "员工工号",
 							type: "text",
-							mode: "%*"
+							mode: "="
+						}, {
+							key: "employee_name",
+							title: "员工姓名",
+							type: "text",
+							mode: "%%"
 						},
 						{
 							key: "company_id",
@@ -396,18 +429,26 @@
 				importForm: {
 					data: {
 						clockintime: [],
-						personNo: ""
+						personNo: []
 					},
 					props: {
 						show: false,
 						loading: false
 					}
 				},
+				// ★ 导入结果弹窗（未匹配人员提示）
+				importResultForm: {
+					summary: "",
+					unmatched: [],
+					props: {
+						show: false
+					}
+				},
 				// ★ 同步海康人员编号弹窗
 				syncJobForm: {
 					data: {
 						clockintime: [],
-						personNames: "",
+						personNames: [],
 						dryRun: false
 					},
 					props: {
@@ -525,16 +566,18 @@
 			},
 			openImportDialog() {
 				this.importForm.data.clockintime = [];
-				this.importForm.data.personNo = "";
+				this.importForm.data.personNo = [];
 				this.importForm.props.loading = false;
 				this.importForm.props.show = true;
 			},
 			async importHKDates() {
 				const clockintime = this.importForm.data.clockintime || [];
 				if (vk.pubfn.isNull(clockintime) || clockintime.length < 2) return vk.alert('打卡日期不能为空！');
-				let personNos = [];
-				const personNoStr = (this.importForm.data.personNo || '').trim();
-				if (personNoStr) personNos = personNoStr.split(',').map(s => s.trim()).filter(Boolean);
+
+				const personNos = this.importForm.data.personNo || [];
+
+				if (personNos.length === 0) return vk.alert('海康编号不能为空！');
+
 				try {
 					this.importForm.props.loading = true;
 					const hikRes = await vk.callFunction({
@@ -548,6 +591,10 @@
 						}
 					});
 					if (hikRes.code === 0 && hikRes.rows.length > 0) {
+						// 记录未匹配员工（hikOpenApi 返回）
+						const unmatched = hikRes.unmatchedEmployees || [];
+						const unmatchedCount = hikRes.unmatchedCount || 0;
+
 						const addRes = await vk.callFunction({
 							url: 'admin/hrm/clockin/sys/batchAdd',
 							data: {
@@ -559,10 +606,21 @@
 						});
 						if (addRes.code === 0) {
 							this.importForm.props.show = false;
-							vk.alert(addRes.msg);
+							if (unmatchedCount > 0) {
+								// 有未匹配员工 → 弹窗展示明细
+								this.importResultForm.unmatched = unmatched;
+								this.importResultForm.summary =
+									`${addRes.msg}，但有 ${unmatchedCount} 位人员未匹配到员工（personHKNo 为空）。` +
+									`请先使用「同步海康人员编号」补齐 personHKNo 后重新导入。`;
+								this.importResultForm.props.show = true;
+							} else {
+								vk.alert(addRes.msg);
+							}
 							this.search();
 						} else vk.alert('导入失败');
-					} else vk.alert('未拉取到打卡数据');
+					} else {
+						vk.alert(hikRes.msg || '未拉取到打卡数据');
+					}
 				} catch (error) {
 					console.error('导入打卡机数据失败:', error);
 					vk.alert(`导入失败: ${error.message}`);
@@ -573,53 +631,52 @@
 
 			// ==================== ★ 同步海康人员编号相关 ====================
 			openSyncJobNumberDialog() {
-				// 默认前一天（时间戳区间）
-				const now = new Date();
-				const yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1).getTime();
-				this.syncJobForm.data.clockintime = [yest, yest];
-				this.syncJobForm.data.personNames = "";
+				// 默认不限制日期，处理全部 employee_id 为空的打卡记录
+				this.syncJobForm.data.clockintime = [];
+				this.syncJobForm.data.personNames = [];
 				this.syncJobForm.data.dryRun = false;
 				this.syncJobForm.props.loading = false;
 				this.syncJobForm.props.show = true;
 			},
 			async doSyncJobNumber() {
 				const clockintime = this.syncJobForm.data.clockintime || [];
-				if (vk.pubfn.isNull(clockintime) || clockintime.length < 2) {
-					return vk.alert('打卡日期不能为空！');
+				const personNames = this.syncJobForm.data.personNames || [];
+				const callData = {
+					action: 'syncPersonHKNo',
+					dryRun: this.syncJobForm.data.dryRun,
+					personNames
+				};
+				// 只有选择了日期才传 beginDate/endDate
+				if (!vk.pubfn.isNull(clockintime) && clockintime.length >= 2) {
+					callData.beginDate = vk.pubfn.timeFormat(new Date(clockintime[0]), 'yyyy-MM-dd');
+					callData.endDate = vk.pubfn.timeFormat(new Date(clockintime[1]), 'yyyy-MM-dd');
 				}
-				let personNames = [];
-				const nameStr = (this.syncJobForm.data.personNames || '').trim();
-				if (nameStr) personNames = nameStr.split(',').map(s => s.trim()).filter(Boolean);
+
 				try {
 					this.syncJobForm.props.loading = true;
 					const res = await vk.callFunction({
 						url: 'admin/hrm/clockin/pub/hikSyncJobNumber',
 						title: "正在同步海康人员编号...",
-						data: {
-							action: 'syncPersonHKNo',
-							dryRun: this.syncJobForm.data.dryRun,
-							personNames,
-							beginDate: vk.pubfn.timeFormat(new Date(clockintime[0]), 'yyyy-MM-dd'),
-							endDate: vk.pubfn.timeFormat(new Date(clockintime[1]), 'yyyy-MM-dd')
-						}
+						data: callData
 					});
 					if (res.code === 0) {
 						this.syncJobForm.props.show = false;
 						const {
 							skipped = [],
-							summary = {}
+								summary = {}
 						} = res.rows || {};
+						const title =
+							`更新成功 ${summary.totalUpdated || 0} 人，跳过 ${summary.totalSkipped || 0} 人，` +
+							`回填打卡记录 ${summary.totalClockinBackfilled || 0} 条` +
+							(this.syncJobForm.data.dryRun ? '（预演模式，未实际更新）' : '');
 						if (skipped.length > 0) {
 							this.syncResultForm.skipped = skipped;
-							this.syncResultForm.summary.title =
-								`更新成功 ${summary.totalUpdated || 0} 人，跳过 ${summary.totalSkipped || 0} 人` +
-								(this.syncJobForm.data.dryRun ? '（预演模式，未实际更新）' : '') +
-								'。请根据下方跳过原因手动处理：';
+							this.syncResultForm.summary.title = title + '。请根据下方跳过原因手动处理：';
 							this.syncResultForm.props.show = true;
 						} else {
-							vk.alert(`更新成功 ${summary.totalUpdated || 0} 人` +
-								(this.syncJobForm.data.dryRun ? '（预演模式，未实际更新）' : ''));
+							vk.alert(title);
 						}
+						this.refresh();
 					} else {
 						vk.alert(res.msg || '同步失败');
 					}
